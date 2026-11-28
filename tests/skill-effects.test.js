@@ -102,6 +102,35 @@ test('bonus allocations become real combat attributes and derived resources', ()
   ctx.HeroProgression.allocate(progression,'int',2,1,skills);
   ctx.HeroProgression.allocate(progression,'int',2,1,skills);
   const hero=ctx.createCreature('wizard',{x:2,y:1},{progression,skills});
-  assert.equal(hero.attributes.int,36);assert.equal(hero.initialStats.int,36);
+  assert.equal(hero.attributes.int,26);assert.equal(hero.initialStats.int,26);
   assert.equal(hero.level,16);assert.equal(hero.hp,8+4*16);
+});
+
+test('soft cap counts only invested points, independently of equipment bonuses and debuffs', () => {
+  const {ctx}=setup(),p=ctx.HeroProgression.create(30);
+  p.allocations.int.two=7;
+  const make=()=>ctx.createCreature('wizard',{x:2,y:1},{progression:p,equipment:{chest:'star-robe'}});
+  assert.equal(ctx.getEffectiveStat(make(),'int'),18);
+  ctx.HeroProgression.allocate(p,'int',2,1);
+  assert.equal(ctx.getEffectiveStat(make(),'int'),20,'gear above 16 does not increase allocation costs');
+  const debuffed=ctx.createCreature('wizard',{x:3,y:1},{progression:p,equipment:{}});
+  ctx.applyState(debuffed,{id:'old-age',duration:2,casterId:'enemy'});
+  assert.equal(ctx.getEffectiveStat(debuffed,'int'),14);
+  ctx.HeroProgression.allocate(p,'int',2,1);
+  assert.equal(ctx.getEffectiveStat(make(),'int'),21);
+  const next=ctx.createCreature('wizard',{x:3,y:1},{progression:p,equipment:{}});
+  ctx.applyState(next,{id:'old-age',duration:2,casterId:'enemy'});
+  assert.equal(ctx.getEffectiveStat(next,'int'),15,'a stat penalty below 16 does not restore the old cost');
+});
+
+test('pending points never become fractional combat stats and intrinsic stats are not capped', () => {
+  const {ctx}=setup(),p=ctx.HeroProgression.create(30);
+  p.allocations.int={two:8,one:1};
+  const hero=ctx.createCreature('wizard',{x:2,y:1},{progression:p});
+  assert.equal(hero.attributes.int,16);assert.equal(hero.initialStats.int,16);
+  assert.equal(ctx.HeroProgression.investment(p,'int').pending,1);
+  ctx.CREATURE_TEMPLATES.wolf.attributes.int=25;
+  ctx.CREATURE_TEMPLATES.wizard.attributes.int=25;
+  assert.equal(ctx.createCreature('wolf',{x:3,y:1}).attributes.int,25);
+  assert.equal(ctx.createCreature('wizard',{x:4,y:1}).attributes.int,25);
 });

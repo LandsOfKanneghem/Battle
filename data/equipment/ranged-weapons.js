@@ -136,4 +136,36 @@ Object.assign(window.EQUIPMENT_ITEMS, {
       "bonusDamage": [{"damage": 3, "damageType": "air"}],
     },
   },
+
+  "throwing-darts": {
+    id: "throwing-darts", name: "Дротики", weaponType: "dart", hands: 1,
+    allowedSlots: ["rightHand"], itemType: "Оружие", iconPath: "assets/equipment/throwing-darts.png",
+    attack: {
+      id: "throwing-darts-attack", name: "Бросок дротика", abilityType: "weapon-strike", magicSchool: null, isShot: true,
+      damageBase: 2, damagePerStr: 1, damageType: "physical", baseAccuracy: 80, baseCritChance: 10,
+      apCost: 3, maxUsesPerTurn: 2, maxCooldown: 0,
+      range: 5, minRange: 1, modifiable: true, noLOS: false, isAOE: false, aoeSize: 1,
+      projectileType: "dart",
+      target: "any",
+      iconPath: "assets/equipment/throwing-darts.png",
+      svg: "<svg viewBox=\"0 0 64 64\" aria-hidden=\"true\"><image href=\"assets/equipment/throwing-darts.png\" width=\"64\" height=\"64\"/></svg>",
+      equipmentAnimation: "dart"
+    }
+  },
+  "venom-darts": {
+    id: "venom-darts", name: "Ядовитые дротики", weaponType: "dart", hands: 1,
+    allowedSlots: ["rightHand"], itemType: "Оружие", iconPath: "assets/equipment/venom-darts.png",
+    attack: {
+      id: "venom-darts-attack", name: "Бросок дротика", abilityType: "weapon-strike", magicSchool: null, isShot: true,
+      damageBase: 4, damagePerStr: 1, damageType: "physical", baseAccuracy: 85, baseCritChance: 10,
+      apCost: 3, maxUsesPerTurn: 2, maxCooldown: 0,
+      range: 5, minRange: 1, modifiable: true, noLOS: false, isAOE: false, aoeSize: 1,
+      bonusDamage: [{"damage": 2, "damageType": "poison"}],
+      projectileType: "dart",
+      target: "any",
+      iconPath: "assets/equipment/venom-darts.png",
+      svg: "<svg viewBox=\"0 0 64 64\" aria-hidden=\"true\"><image href=\"assets/equipment/venom-darts.png\" width=\"64\" height=\"64\"/></svg>",
+      equipmentAnimation: "dart"
+    }
+  },
 });

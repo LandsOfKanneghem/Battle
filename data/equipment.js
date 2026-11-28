@@ -2,6 +2,7 @@ window.EQUIPMENT_ITEMS = {};
 window.STARTER_BACKPACK_IDS = ["patched-cap", "apprentice-hood", "padded-coif", "leather-cap", "iron-kettle-helm", "worn-shoes", "ankle-boots", "adventurer-boots", "wrapped-shoes", "fur-boots", "fingerless-gloves", "cloth-gloves", "work-gloves", "padded-mitts", "reinforced-gloves", "worn-belt", "rope-belt", "broad-belt", "utility-belt", "hunter-belt", "patched-tunic", "quilted-gambeson", "leather-vest", "apprentice-robe", "short-chainmail", "iron-dagger", "worn-shortsword", "woodcutter-axe", "simple-sling", "shortbow", "wood-buckler", "wicker-shield", "plank-shield", "hide-shield", "iron-rim-shield", "copper-ring", "wood-beads", "green-stone-ring", "bone-pendant", "cloth-charm", "patched-cloak", "copper-brooch", "green-cape", "brass-medallion", "blue-pebble-ring"];
 window.STARTER_BACKPACK_IDS.push("sun-amulet", "wind-ring", "potion-holder", "toxic-dagger", "ember-sword", "frost-bow", "earth-sling", "healing-potion", "healing-potion", "healing-potion", "healing-potion", "healing-potion");
 window.STARTER_BACKPACK_IDS.push("dawn-crown","star-robe","dragon-scale-armor","windwalker-boots","scarlet-grasp","noon-blade","moon-hunter-bow","lion-shield","ancient-root-ring","moon-seal","antidote","antidote","antidote","antidote","antidote","bandages","bandages","bandages","bandages","bandages","volatile-mixture","volatile-mixture","volatile-mixture","volatile-mixture","volatile-mixture");
+window.STARTER_BACKPACK_IDS.push('wooden-club','thunder-club','iron-greatsword','dawn-greatsword','iron-greataxe','ember-greataxe','iron-spear','frost-spear','throwing-darts','venom-darts');
 // Экипировка копируется на каждый бой; предмет брони и источник AC — один объект.
 window.EQUIPMENT_SLOTS = Object.freeze({head:'Голова',boots:'Обувь',gloves:'Перчатки',belt:'Пояс',chest:'Нагрудник',rightHand:'Правая рука',leftHand:'Левая рука',other1:'Прочее 1',other2:'Прочее 2'});
 window.createEquipment = function(definition = {}) {
@@ -29,7 +30,7 @@ window.equipmentSpellDefinitions = function(template, equipment, defaults) {
     const properties = Object.fromEntries(['damagePerStr','damageType','baseAccuracy','baseCritChance','isShot','bonusDamage'].map(key => [key,weapon[key]]));
     return {...spell,...properties,damageBase:spell.isMaimingStrike ? 0 : weapon.damageBase,
       apCost:weapon.apCost+(spell.isCharge ? 1 : 0),
-      ...(spell.isMaimingStrike ? {range:weapon.range,minRange:weapon.minRange,modifiable:weapon.modifiable} : {})};
+      ...(spell.isMaimingStrike ? {range:weapon.range,minRange:weapon.minRange,modifiable:weapon.modifiable,rangeShape:weapon.rangeShape} : {})};
   });
 };
 

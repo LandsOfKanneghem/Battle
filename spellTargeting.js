@@ -73,10 +73,15 @@ window.effectiveSpellRange = function(spell, caster = window.gameState.activeEnt
     : spell.range;
 };
 
+window.spellDistance = function(spell, from, to) {
+  const dx = Math.abs(to.x - from.x), dy = Math.abs(to.y - from.y);
+  return spell.rangeShape === 'square' ? Math.max(dx, dy) : dx + dy;
+};
+
 window.inSpellReach = function(target, spell) {
   const caster = window.gameState.activeEntity();
   if (!caster || !spell || !window.isCasterSpell(caster,spell) || window.isJumpBlocked(spell, caster)) return false;
-  const distance = Math.abs(target.x - caster.position.x) + Math.abs(target.y - caster.position.y);
+  const distance = window.spellDistance(spell, caster.position, target);
   return target.x >= 0 && target.x < window.gameState.SIZE && target.y >= 0 && target.y < window.gameState.HEIGHT
     && window.gameState.terrain.get(window.gameState.keyOf(target)) !== 'void'
     // Даже без LOS ящик в самой целевой клетке остаётся недопустимым.

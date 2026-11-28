@@ -29,11 +29,11 @@
     if(!item)line('Слот для',allowed[slot]);
     else if(item.attack){
       const a=item.attack;
-      const types={dagger:'Кинжал',sword:item.hands===2?'Двуручный меч':'Одноручный меч',axe:item.hands===2?'Двуручный топор':'Одноручный топор',bow:'Лук',crossbow:'Арбалет',sling:'Праща',staff:'Посох',wand:'Жезл',orb:'Магическая сфера'};
+      const types={dagger:'Кинжал',sword:item.hands===2?'Двуручный меч':'Одноручный меч',axe:item.hands===2?'Двуручный топор':'Одноручный топор',club:'Дубина',spear:item.hands===2?'Двуручное копьё':'Копьё',dart:'Дротики',bow:'Лук',crossbow:'Арбалет',sling:'Праща',staff:'Посох',wand:'Жезл',orb:'Магическая сфера'};
       line('Оружие',types[item.weaponType]??item.weaponType??(item.hands===2?'Двуручное':'Одноручное'));line('ОД',a.apCost);
       line('Урон',`${a.damageBase} + ${a.damagePerStr??0} × STR (физический)`);
       line('Точность',`${a.baseAccuracy}%`);line('Крит шанс',`${a.baseCritChance}%`);
-      line('Дальность',`${a.minRange===a.range||a.minRange===undefined?a.range:`${a.minRange}–${a.range}`}${a.modifiable?' [изменяемая]':' [неизменяемая]'}`);
+      line('Дальность',`${a.minRange===a.range||a.minRange===undefined?a.range:`${a.minRange}–${a.range}`}${a.modifiable?' [изменяемая]':' [неизменяемая]'}${a.rangeShape==='square'?' [включая диагональ]':''}`);
     }else if(item.ac!==undefined){
       line('AC',window.getArmorSourceAC(item));line('Прочность',item.indestructible?'Несокрушимый':`${item.durability} / ${item.maxDurability}`);
       if(window.isArmorBroken(item))line('Состояние','Сломано');

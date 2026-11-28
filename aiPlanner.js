@@ -19,7 +19,7 @@
   const land = (point, world) => !world.map.isWater(world.map.terrain.get(world.map.keyOf(point)));
   function canAttack(world, spell) {
     const range = window.effectiveSpellRange(spell, world.actor);
-    const d = distance(world.actor.position, world.target.position);
+    const d = window.spellDistance(spell, world.actor.position, world.target.position);
     const charge = spell.isCharge ? window.getChargeRoute(world.actor, world.target.position, occupants(world)) : null;
     if (spell.isCharge && (!charge || charge.blocked)) return false;
     return world.actor.hp > 0 && world.target.hp > 0 && usable(world.actor, spell)

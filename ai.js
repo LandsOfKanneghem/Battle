@@ -35,7 +35,7 @@
         state().entities.filter(unit => !state().isHiddenFrom(unit, entity)));
       if (!route || route.blocked) return false;
     }
-    const distance = manhattan(from, target.position);
+    const distance = window.spellDistance(spell, from, target.position);
     const range = spell.modifiable ? window.effectiveSpellRange(spell, entity) : spell.range;
     return distance >= (spell.minRange ?? 1) && distance <= range
       && (spell.noLOS || window.checkLOS(from, target.position, entity.id));

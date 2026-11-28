@@ -134,4 +134,125 @@ Object.assign(window.EQUIPMENT_ITEMS, {
       "bonusDamage": [{"damage": 2, "damageType": "fire"}, {"damage": 3, "damageType": "light"}],
     },
   },
+
+  "wooden-club": {
+    id: "wooden-club", name: "Дубина", weaponType: "club", hands: 1,
+    allowedSlots: ["rightHand"], itemType: "Оружие", iconPath: "assets/equipment/wooden-club.png",
+    attack: {
+      id: "wooden-club-attack", name: "Удар дубиной", abilityType: "weapon-strike", magicSchool: null, isShot: false,
+      damageBase: 3, damagePerStr: 1, damageType: "physical", baseAccuracy: 95, baseCritChance: 5,
+      apCost: 3, maxUsesPerTurn: 2, maxCooldown: 0,
+      range: 1, minRange: 1, modifiable: false, noLOS: false, isAOE: false, aoeSize: 1,
+      target: "any",
+      iconPath: "assets/equipment/wooden-club.png",
+      svg: "<svg viewBox=\"0 0 64 64\" aria-hidden=\"true\"><image href=\"assets/equipment/wooden-club.png\" width=\"64\" height=\"64\"/></svg>",
+      equipmentAnimation: "melee"
+    }
+  },
+  "thunder-club": {
+    id: "thunder-club", name: "Громовая палица", weaponType: "club", hands: 1,
+    allowedSlots: ["rightHand"], itemType: "Оружие", iconPath: "assets/equipment/thunder-club.png",
+    modifiers: {"str": 2},
+    attack: {
+      id: "thunder-club-attack", name: "Удар дубиной", abilityType: "weapon-strike", magicSchool: null, isShot: false,
+      damageBase: 6, damagePerStr: 1, damageType: "physical", baseAccuracy: 95, baseCritChance: 5,
+      apCost: 3, maxUsesPerTurn: 2, maxCooldown: 0,
+      range: 1, minRange: 1, modifiable: false, noLOS: false, isAOE: false, aoeSize: 1,
+      bonusDamage: [{"damage": 3, "damageType": "air"}],
+      target: "any",
+      iconPath: "assets/equipment/thunder-club.png",
+      svg: "<svg viewBox=\"0 0 64 64\" aria-hidden=\"true\"><image href=\"assets/equipment/thunder-club.png\" width=\"64\" height=\"64\"/></svg>",
+      equipmentAnimation: "melee"
+    }
+  },
+  "iron-greatsword": {
+    id: "iron-greatsword", name: "Двуручный меч", weaponType: "sword", hands: 2,
+    allowedSlots: ["rightHand"], itemType: "Оружие", iconPath: "assets/equipment/iron-greatsword.png",
+    attack: {
+      id: "iron-greatsword-attack", name: "Удар мечом", abilityType: "weapon-strike", magicSchool: null, isShot: false,
+      damageBase: 4, damagePerStr: 1, damageType: "physical", baseAccuracy: 90, baseCritChance: 0,
+      apCost: 4, maxUsesPerTurn: 2, maxCooldown: 0,
+      range: 1, minRange: 1, modifiable: false, noLOS: false, isAOE: false, aoeSize: 1, rangeShape: "square",
+      target: "any",
+      iconPath: "assets/equipment/iron-greatsword.png",
+      svg: "<svg viewBox=\"0 0 64 64\" aria-hidden=\"true\"><image href=\"assets/equipment/iron-greatsword.png\" width=\"64\" height=\"64\"/></svg>",
+      equipmentAnimation: "melee"
+    }
+  },
+  "dawn-greatsword": {
+    id: "dawn-greatsword", name: "Меч рассвета", weaponType: "sword", hands: 2,
+    allowedSlots: ["rightHand"], itemType: "Оружие", iconPath: "assets/equipment/dawn-greatsword.png",
+    modifiers: {"str": 2},
+    attack: {
+      id: "dawn-greatsword-attack", name: "Удар мечом", abilityType: "weapon-strike", magicSchool: null, isShot: false,
+      damageBase: 8, damagePerStr: 1, damageType: "physical", baseAccuracy: 95, baseCritChance: 0,
+      apCost: 4, maxUsesPerTurn: 2, maxCooldown: 0,
+      range: 1, minRange: 1, modifiable: false, noLOS: false, isAOE: false, aoeSize: 1, rangeShape: "square",
+      bonusDamage: [{"damage": 3, "damageType": "light"}],
+      target: "any",
+      iconPath: "assets/equipment/dawn-greatsword.png",
+      svg: "<svg viewBox=\"0 0 64 64\" aria-hidden=\"true\"><image href=\"assets/equipment/dawn-greatsword.png\" width=\"64\" height=\"64\"/></svg>",
+      equipmentAnimation: "melee"
+    }
+  },
+  "iron-greataxe": {
+    id: "iron-greataxe", name: "Двуручный топор", weaponType: "axe", hands: 2,
+    allowedSlots: ["rightHand"], itemType: "Оружие", iconPath: "assets/equipment/iron-greataxe.png",
+    attack: {
+      id: "iron-greataxe-attack", name: "Удар топором", abilityType: "weapon-strike", magicSchool: null, isShot: false,
+      damageBase: 5, damagePerStr: 1, damageType: "physical", baseAccuracy: 90, baseCritChance: 0,
+      apCost: 4, maxUsesPerTurn: 2, maxCooldown: 0,
+      range: 1, minRange: 1, modifiable: false, noLOS: false, isAOE: false, aoeSize: 1, rangeShape: "square",
+      target: "any",
+      iconPath: "assets/equipment/iron-greataxe.png",
+      svg: "<svg viewBox=\"0 0 64 64\" aria-hidden=\"true\"><image href=\"assets/equipment/iron-greataxe.png\" width=\"64\" height=\"64\"/></svg>",
+      equipmentAnimation: "melee"
+    }
+  },
+  "ember-greataxe": {
+    id: "ember-greataxe", name: "Топор пепельного владыки", weaponType: "axe", hands: 2,
+    allowedSlots: ["rightHand"], itemType: "Оружие", iconPath: "assets/equipment/ember-greataxe.png",
+    modifiers: {"str": 2},
+    attack: {
+      id: "ember-greataxe-attack", name: "Удар топором", abilityType: "weapon-strike", magicSchool: null, isShot: false,
+      damageBase: 9, damagePerStr: 1, damageType: "physical", baseAccuracy: 90, baseCritChance: 0,
+      apCost: 4, maxUsesPerTurn: 2, maxCooldown: 0,
+      range: 1, minRange: 1, modifiable: false, noLOS: false, isAOE: false, aoeSize: 1, rangeShape: "square",
+      bonusDamage: [{"damage": 4, "damageType": "fire"}],
+      target: "any",
+      iconPath: "assets/equipment/ember-greataxe.png",
+      svg: "<svg viewBox=\"0 0 64 64\" aria-hidden=\"true\"><image href=\"assets/equipment/ember-greataxe.png\" width=\"64\" height=\"64\"/></svg>",
+      equipmentAnimation: "melee"
+    }
+  },
+  "iron-spear": {
+    id: "iron-spear", name: "Копьё", weaponType: "spear", hands: 2,
+    allowedSlots: ["rightHand"], itemType: "Оружие", iconPath: "assets/equipment/iron-spear.png",
+    attack: {
+      id: "iron-spear-attack", name: "Удар копьём", abilityType: "weapon-strike", magicSchool: null, isShot: false,
+      damageBase: 3, damagePerStr: 1, damageType: "physical", baseAccuracy: 90, baseCritChance: 0,
+      apCost: 3, maxUsesPerTurn: 2, maxCooldown: 0,
+      range: 2, minRange: 1, modifiable: false, noLOS: false, isAOE: false, aoeSize: 1,
+      target: "any",
+      iconPath: "assets/equipment/iron-spear.png",
+      svg: "<svg viewBox=\"0 0 64 64\" aria-hidden=\"true\"><image href=\"assets/equipment/iron-spear.png\" width=\"64\" height=\"64\"/></svg>",
+      equipmentAnimation: "melee"
+    }
+  },
+  "frost-spear": {
+    id: "frost-spear", name: "Копьё зимы", weaponType: "spear", hands: 2,
+    allowedSlots: ["rightHand"], itemType: "Оружие", iconPath: "assets/equipment/frost-spear.png",
+    modifiers: {"att": 2},
+    attack: {
+      id: "frost-spear-attack", name: "Удар копьём", abilityType: "weapon-strike", magicSchool: null, isShot: false,
+      damageBase: 6, damagePerStr: 1, damageType: "physical", baseAccuracy: 90, baseCritChance: 0,
+      apCost: 3, maxUsesPerTurn: 2, maxCooldown: 0,
+      range: 2, minRange: 1, modifiable: false, noLOS: false, isAOE: false, aoeSize: 1,
+      bonusDamage: [{"damage": 3, "damageType": "water"}],
+      target: "any",
+      iconPath: "assets/equipment/frost-spear.png",
+      svg: "<svg viewBox=\"0 0 64 64\" aria-hidden=\"true\"><image href=\"assets/equipment/frost-spear.png\" width=\"64\" height=\"64\"/></svg>",
+      equipmentAnimation: "melee"
+    }
+  },
 });

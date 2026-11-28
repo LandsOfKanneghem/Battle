@@ -25,7 +25,7 @@
   }
   function equipmentSkill(item) {
     if (!item) return null;
-    const weapons = { sword: 'sword', axe: 'axe', bow: 'shooting', crossbow: 'shooting', sling: 'throwing',
+    const weapons = { sword: 'sword', axe: 'axe', spear: 'spear', club: 'blunt', bow: 'shooting', crossbow: 'shooting', sling: 'throwing', dart: 'throwing',
       staff: 'magic-items', wand: 'magic-items', orb: 'magic-items', 'magic-orb': 'magic-items', 'magic-sphere': 'magic-items' };
     const branch = weapons[item.weaponType] ?? (item.equipmentType === 'shield' ? 'shield' : item.armorType === 'medium' ? 'medium-armor' : null);
     return branch ? `${branch}-1` : null;

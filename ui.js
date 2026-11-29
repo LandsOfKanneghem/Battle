@@ -132,13 +132,13 @@ window.showSpellTooltip = function(icon, spell) {
       || (isNonSpell && window.hasActiveState(caster, 'weakness')));
     const mult = hasDebuff ? 0.8 : 1;
     const finalDamage = Math.floor(damage * mult);
-    if (finalDamage > 0) {
+    if (finalDamage >= 0) {
       const showFormula = window.shiftHeld && spell.damageBase !== undefined;
       const damageText = showFormula ? (isNonSpell ? `${spell.damageBase} + ${spell.damagePerStr ?? 0}*STR`
         : `${spell.damageBase} + ${spell.damagePerInt ?? 0}*INT`)
         : `${finalDamage} ${elements[spell.damageType] ?? spell.damageType}`;
       const isDamageModifiable = spell.damageBase !== undefined;
-      const damageColor = showFormula ? '' : !isDamageModifiable ? '' : hasDebuff ? '#ff4d4d' : '#4ade80';
+      const damageColor = showFormula ? '' : !isDamageModifiable ? '' : hasDebuff || isNonSpell && !window.getWeaponProficiency(spell,caster).strength ? '#ff4d4d' : '#4ade80';
       addLine('Урон', damageText, damageColor);
     }
   }
@@ -152,7 +152,7 @@ window.showSpellTooltip = function(icon, spell) {
     const baseCritChance = spell.baseCritChance;
     // В книге нет конкретной цели: избыток точности против её уклонения не учитываем.
     const critChance = window.shiftHeld || !caster ? baseCritChance
-      : Math.max(0, Math.min(100, baseCritChance + window.getEffectiveStat(caster, 'cri')));
+      : Math.max(0, Math.min(100, baseCritChance + window.getWeaponProficiency(spell,caster).crit + window.getEffectiveStat(caster, 'cri')));
     const color = window.shiftHeld || critChance === baseCritChance ? ''
       : critChance > baseCritChance ? '#4ade80' : '#ff4d4d';
     addLine('Крит шанс', `${critChance}%`, color);

@@ -332,11 +332,13 @@ window.isMagicalDamage = function(damageType) {
 };
 
 // Базовый урон: INT для заклинаний, STR для атак/умений — до штрафов, сопротивлений и ES.
+window.getWeaponProficiency = (spell, caster) => spell.weaponType
+  ? window.HeroSkillRules.proficiency(caster, spell.weaponType) : { strength: true, accuracy: 0, crit: 0 };
 window.getSpellDamage = function(spell, caster, movementCells = 0) {
   if (spell.damageBase === undefined) return 0;
   const isNonSpell = spell.abilityType === 'ability' || spell.abilityType === 'weapon-strike';
   const stat = window.getEffectiveStat(caster, isNonSpell ? 'str' : 'int');
-  const per = isNonSpell ? (spell.damagePerStr ?? 0) : (spell.damagePerInt ?? 0);
+  const per = isNonSpell ? (window.getWeaponProficiency(spell, caster).strength ? spell.damagePerStr ?? 0 : 0) : (spell.damagePerInt ?? 0);
   return Math.floor(spell.damageBase + per * stat * (spell.isCharge ? 1 + movementCells : 1));
 };
 
@@ -436,7 +438,7 @@ window.applyDamage = function(spell, entity, attacker = null) {
 window.getRawHitChance = function(spell, caster, target) {
   // База принадлежит атаке; ATT и бонусы действуют на оружие и выстрелы.
   const negativeLuck = Math.max(0, -getEffectiveStat(caster, 'luc'));
-  return (spell.baseAccuracy ?? 0) + getEffectiveStat(caster, 'att')
+  return (spell.baseAccuracy ?? 0) + window.getWeaponProficiency(spell, caster).accuracy + getEffectiveStat(caster, 'att')
     + getEffectiveStat(caster, 'accuracyBonus') - getEffectiveStat(target, 'eva') - 5 * negativeLuck;
 };
 
@@ -456,7 +458,7 @@ window.getCritChance = function(spell, caster, target) {
   const base = spell.abilityType === 'weapon-strike' || spell.isShot ? (spell.baseCritChance ?? 0) : 0;
   const overflow = spell.abilityType !== 'spell' || spell.isShot
     ? Math.max(0, window.getRawHitChance(spell, caster, target) - 100) : 0;
-  return Math.max(0, Math.min(100, base + getEffectiveStat(caster, 'cri') + overflow));
+  return Math.max(0, Math.min(100, base + window.getWeaponProficiency(spell, caster).crit + getEffectiveStat(caster, 'cri') + overflow));
 };
 
 window.shotHits = function(spell, caster, target) {

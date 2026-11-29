@@ -10,6 +10,7 @@ Object.assign(window.EQUIPMENT_ITEMS, {
   },
   "quilted-gambeson": {
     "id": "quilted-gambeson",
+    "armorType": "light",
     "name": "Стёганка",
     "allowedSlots": ["chest"],
     "itemType": "Нагрудная броня",
@@ -19,6 +20,7 @@ Object.assign(window.EQUIPMENT_ITEMS, {
   },
   "leather-vest": {
     "id": "leather-vest",
+    "armorType": "light",
     "name": "Кожаный жилет",
     "allowedSlots": ["chest"],
     "itemType": "Нагрудная броня",
@@ -55,6 +57,7 @@ Object.assign(window.EQUIPMENT_ITEMS, {
   },
   "lightweight-chest-protector": {
     "id": "lightweight-chest-protector",
+    "armorType": "light",
     "name": "Легкий нагрудник",
     "iconPath": "assets/equipment/light-chest.png",
     "ac": 1,
@@ -70,6 +73,7 @@ Object.assign(window.EQUIPMENT_ITEMS, {
   },
   "dragon-scale-armor": {
     "id": "dragon-scale-armor",
+    "armorType": "heavy",
     "name": "Драконий доспех",
     "allowedSlots": ["chest"],
     "iconPath": "assets/equipment/dragon-scale-armor.png",

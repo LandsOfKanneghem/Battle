@@ -11,12 +11,34 @@
   const has = (entity, id) => Array.isArray(entity?.skills) && entity.skills.includes(id);
   const hasRank = (entity, branch, rank) => (Array.isArray(entity?.skills) ? entity.skills : []).some(id =>
     typeof id === 'string' && id.startsWith(`${branch}-`) && Number(id.slice(branch.length + 1)) >= rank);
+  const weaponSkills = { sword: 'sword', axe: 'axe', spear: 'spear', club: 'blunt', dagger: 'dagger',
+    bow: 'shooting', crossbow: 'shooting', sling: 'throwing', dart: 'throwing' };
+  function proficiency(entity, weaponType) {
+    const branch = weaponSkills[weaponType];
+    const trained = !isHero(entity) || !branch || hasRank(entity, branch, 1);
+    const accuracy = trained || weaponType === 'club' ? 0 : ['dagger','bow','crossbow','sling','dart'].includes(weaponType) ? -30 : -25;
+    const crit = trained ? 0 : weaponType === 'dagger' ? -20 : ['bow','crossbow'].includes(weaponType) ? -10 : 0;
+    return { trained, strength: trained, accuracy, crit };
+  }
+  function proficiencyDescription(entity, weaponType) {
+    const result = proficiency(entity, weaponType);
+    if (result.trained) return '';
+    return ['Нет бонуса STR', result.accuracy ? `точность ${result.accuracy}%` : '', result.crit ? `крит ${result.crit}%` : ''].filter(Boolean).join(', ');
+  }
+  function isScroll(item) {
+    return item?.equipmentType === 'scroll' || item?.itemType === 'Свиток' || item?.consumable?.isScroll === true;
+  }
+  function canUseScroll(entity, spell) {
+    return !isHero(entity) || hasRank(entity, 'magic-items', 1) && Number.isInteger(spell?.level) && spell.level >= 1 && spell.level <= 2;
+  }
   function spellRequirement(spell) {
+    if (spell?.scrollCast) return { id: 'magic-items-1', name: 'Магические предметы [Ученик]' };
     if (spell?.level === undefined || !schools[spell.magicSchool]) return null;
     const [branch, name] = schools[spell.magicSchool];
     return { id: `${branch}-${spell.level}`, name: `${name} [${ranks[spell.level - 1] ?? spell.level}]` };
   }
   function canUseSpell(entity, spell) {
+    if (spell?.scrollCast) return canUseScroll(entity, spell);
     const requirement = spellRequirement(spell);
     return !isHero(entity) || !requirement || hasRank(entity, schools[spell.magicSchool][0], spell.level);
   }
@@ -25,19 +47,26 @@
   }
   function equipmentSkill(item) {
     if (!item) return null;
-    const weapons = { sword: 'sword', axe: 'axe', spear: 'spear', club: 'blunt', bow: 'shooting', crossbow: 'shooting', sling: 'throwing', dart: 'throwing',
+    const weapons = { ...weaponSkills,
       staff: 'magic-items', wand: 'magic-items', orb: 'magic-items', 'magic-orb': 'magic-items', 'magic-sphere': 'magic-items' };
     const branch = weapons[item.weaponType] ?? (item.equipmentType === 'shield' ? 'shield' : item.armorType === 'medium' ? 'medium-armor' : null);
     return branch ? `${branch}-1` : null;
   }
   function canEquip(entity, item) {
     const required = equipmentSkill(item);
-    return !isHero(entity) || !required || hasRank(entity, required.slice(0, -2), 1);
+    return !isHero(entity) || !requiresEquipmentSkill(item) || !required || hasRank(entity, required.slice(0, -2), 1);
+  }
+  function requiresEquipmentSkill(item) {
+    return !!equipmentSkill(item) && !Object.hasOwn(weaponSkills, item?.weaponType);
+  }
+  function equipmentSpellFailure(item) {
+    return item?.spellFailure ?? (item?.equipmentType === 'shield' ? 10 : { light: 10, medium: 20, heavy: 35 }[item?.armorType] ?? 0);
   }
   function consumableCost(entity, item) {
     return Math.max(0, (item?.consumable?.apCost ?? 2) - (has(entity, 'quick-hands') ? 1 : 0));
   }
-  const api = Object.freeze({ isHero, has, spellRequirement, canUseSpell, spellName, equipmentSkill, canEquip, consumableCost });
+  const api = Object.freeze({ isHero, has, proficiency, proficiencyDescription, isScroll, canUseScroll, spellRequirement, canUseSpell, spellName,
+    equipmentSkill, requiresEquipmentSkill, canEquip, equipmentSpellFailure, consumableCost });
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.HeroSkillRules = api;
 })(typeof window === 'undefined' ? globalThis : window);

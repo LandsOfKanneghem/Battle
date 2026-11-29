@@ -21,13 +21,17 @@ window.createEquipment = function(definition = {}) {
     return [slot,item];
   }));
 };
+window.equipmentAttack = function(equipment) {
+  const item = equipment.rightHand;
+  return item?.attack ? {...item.attack, weaponType:item.weaponType} : null;
+};
 window.equipmentSpellDefinitions = function(template, equipment, defaults) {
-  const weapon = equipment.rightHand?.attack;
+  const weapon = window.equipmentAttack(equipment);
   const definitions = [...(template.spells ?? defaults)];
   if (weapon) definitions.push(weapon);
   return definitions.map(spell => {
     if (!weapon || (!spell.isMaimingStrike && !spell.isCharge)) return spell;
-    const properties = Object.fromEntries(['damagePerStr','damageType','baseAccuracy','baseCritChance','isShot','bonusDamage'].map(key => [key,weapon[key]]));
+    const properties = Object.fromEntries(['damagePerStr','damageType','baseAccuracy','baseCritChance','isShot','bonusDamage','weaponType'].map(key => [key,weapon[key]]));
     return {...spell,...properties,damageBase:spell.isMaimingStrike ? 0 : weapon.damageBase,
       apCost:weapon.apCost+(spell.isCharge ? 1 : 0),
       ...(spell.isMaimingStrike ? {range:weapon.range,minRange:weapon.minRange,modifiable:weapon.modifiable,rangeShape:weapon.rangeShape} : {})};
@@ -40,7 +44,9 @@ window.createEquipmentItem = function(source) {
 window.getEquipmentBonus = function(entity, stat) {
   return Object.values(entity?.Equipment ?? {}).reduce((sum,item) => {
     const value=item?.modifiers?.[stat] ?? 0;
-    return sum+(item?.ac !== undefined && window.isArmorBroken?.(item) ? Math.floor(value*.25) : value);
+    // Casting restrictions remain while broken armor is still worn.
+    const failure = stat === 'sfc' ? window.HeroSkillRules.equipmentSpellFailure(item) : 0;
+    return sum + failure + (item?.ac !== undefined && window.isArmorBroken?.(item) ? Math.floor(value*.25) : value);
   },0);
 };
 window.resetSharedBackpack = function() {
@@ -52,7 +58,7 @@ window.rebuildEquipmentSpells = function(entity) {
   if(!template.spellPages)return;
   const old=new Map((entity.availableSpells??[]).map(spell=>[spell.id,spell]));
   const previousWeapon=(entity.availableSpells??[]).find(spell=>spell.fromEquipment)??entity._weaponSpellState;
-  const weapon=entity.Equipment.rightHand?.attack;
+  const weapon=window.equipmentAttack(entity.Equipment);
   const definitions=window.equipmentSpellDefinitions(template,entity.Equipment,[...SPELL_DEFINITIONS,...MONK_SPELLS]);
   const pages=template.spellPages.map(page=>[...page]);
   if(weapon&&!pages.some(page=>page.includes('weapon-attack'))){
@@ -123,13 +129,14 @@ window.changeConsumable = function(entity,index,slot){
 };
 window.canUseConsumable = (entity,slot) => window.canManageEquipment(entity)
   && entity.id===window.gameState.activeEntityId && entity.ap>=window.HeroSkillRules.consumableCost(entity,entity.consumables?.[slot]) && !window.isFrozen(entity)
+  && (!window.HeroSkillRules.isScroll(entity.consumables?.[slot]) || window.HeroSkillRules.canUseScroll(entity,entity.consumables[slot].consumable?.spell))
   && slot>=0 && slot<window.getConsumableSlotCount(entity) && !!entity.consumables?.[slot]?.consumable;
 window.useConsumable = function(entity,slot){
   if(!window.canUseConsumable(entity,slot))return false;
   const item=entity.consumables[slot];
   if(item.consumable.spell){
     window.cancelSpell?.();
-    const spell={...item.consumable.spell,apCost:window.HeroSkillRules.consumableCost(entity,item),consumableCast:true,cooldown:0,usesThisTurn:0,usesTotal:0};
+    const spell={...item.consumable.spell,apCost:window.HeroSkillRules.consumableCost(entity,item),scrollCast:window.HeroSkillRules.isScroll(item),consumableCast:true,cooldown:0,usesThisTurn:0,usesTotal:0};
     window.gameState.pendingConsumable={ownerId:entity.id,slot,item,spell};
     window.gameState.preparedSpellId=spell.id;
     window.highlightSpellRange?.();window.updatePanel?.();return true;

@@ -6,6 +6,17 @@
   const Progression = node ? require('./heroProgression.js') : root.HeroProgression;
   const RANKS = Object.freeze(['Ученик', 'Эксперт', 'Мастер', 'Грандмастер']);
   const LEVELS = Object.freeze([1, 4, 8, 15]);
+  const descriptions = {
+    axe: 'Без навыка: нет бонуса STR, точность −25%. Ученик восстанавливает бонус STR и убирает штраф.',
+    sword: 'Без навыка: нет бонуса STR, точность −25%. Ученик восстанавливает бонус STR и убирает штраф.',
+    spear: 'Без навыка: нет бонуса STR, точность −25%. Ученик восстанавливает бонус STR и убирает штраф.',
+    blunt: 'Без навыка: нет бонуса STR. Ученик позволяет учитывать STR в уроне.',
+    dagger: 'Без навыка: нет бонуса STR, точность −30%, крит −20%. Ученик убирает эти штрафы.',
+    shooting: 'Без навыка: нет бонуса STR, точность −30%, крит −10%. Ученик убирает эти штрафы.',
+    throwing: 'Без навыка: нет бонуса STR, точность −30%. Ученик убирает эти штрафы.',
+    'magic-items': 'Позволяет использовать магические предметы и свитки I–II уровней.',
+    shield: 'Позволяет использовать щиты.'
+  };
   const groups = [
     { name: 'Магия и военное дело', branches: [
       ['fire-magic', 'Магия огня'], ['water-magic', 'Магия воды'], ['earth-magic', 'Магия земли'],
@@ -36,6 +47,7 @@
   const GROUPS = groups.map(group => Object.freeze({ name: group.name, branches: Object.freeze(group.branches.map(([id, name]) => {
     const skills = RANKS.map((rank, index) => Object.freeze({
       id: `${id}-${index + 1}`, name: `${name} [${rank}]`, rank, minLevel: LEVELS[index],
+      ...(descriptions[id] ? { description: descriptions[id] } : {}),
       prerequisite: index ? `${id}-${index}` : null
     }));
     catalog.push(...skills);

@@ -61,6 +61,18 @@ test('AI plans through a guaranteed dodge to a second hit without consuming live
   assert.equal(h.ctx.getGuaranteedEvasions(h.wizard),0);
 });
 
+test('AI simulates block damage and charge consumption without changing live block stock',()=>{
+  const h=setup({mp:0,ap:6,start:{x:5,y:3},mage:{x:5,y:4},warrior:{x:11,y:11}});
+  h.toad.availableSpells=h.toad.availableSpells.filter(s=>s.id==='poison-bite');
+  h.wizard.guaranteedBlocks=1;h.wizard.attributes.str=5;
+  h.wizard.baseHP=100;h.wizard.hpPerLevel=0;h.wizard.hp=h.wizard.maxHP=100;
+  assert.equal(h.plan().spellId,'poison-bite');
+  assert.equal(h.wizard.guaranteedBlocksUsed,0);
+  h.turn();
+  assert.equal(h.casts.length,2);assert.equal(h.wizard.hp,79); // blocked 8, then full 13
+  assert.equal(h.wizard.guaranteedBlocksUsed,1);
+});
+
 test('plans tongue pull then bite instead of wasting the turn attacking armor', () => {
   const h = setup({ start: { x: 5, y: 2 }, mage: { x: 5, y: 5 }, warrior: { x: 4, y: 2 }, mp: 0, ap: 6 });
   assert.equal(h.plan().spellId, 'tongue-pull');

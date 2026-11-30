@@ -189,7 +189,7 @@ window.showEffectPreview = function(area, spell, center = area[0]) {
   const isNonSpell = spell.abilityType === 'ability' || spell.abilityType === 'weapon-strike';
   const mult = !spell.fixedDamage && caster && ((spell.abilityType === 'spell' && window.hasActiveState(caster, 'exhaustion'))
     || (isNonSpell && window.hasActiveState(caster, 'weakness'))) ? 0.8 : 1;
-  const dmgSpell = { ...spell, damage: Math.floor(baseDamage * mult) };
+  const dmgSpell = { ...spell, damage: Math.floor(baseDamage * mult), damageMultiplier: mult, movementCells: chargeRoute?.path.length ?? 0 };
   const keys = new Set(area.map(window.gameState.keyOf));
   const primary = spell.isSparks ? window.gameState.entities.find(entity => window.gameState.keyOf(entity.position) === window.gameState.keyOf(center)) : null;
   for (const entity of window.gameState.entities) {

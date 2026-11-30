@@ -128,6 +128,7 @@
     },
     blocked() { write('Что-то преграждает дорогу!'); },
     miss(caster, target) { write(`${caster.name}: промах по цели ${target.name}.`); },
+    block(caster, target) { write(`${target.name} блокирует атаку${caster ? `: ${caster.name}` : ''}.`); },
     failure(caster, spell) { write(`${caster.name}: заклинание «${spell.name}» провалилось!`); },
     applied(entity, effect, kind = 'состояние', refreshed = false) {
       const source = sourceName(effect);
@@ -144,11 +145,12 @@
       terms.forEach((part, index) => {
         if (index) segments.push({ text: ' + ' });
         let value = String(part.rawDamage ?? part.amount);
+        if (part.blockReduction > 0) value += ` - ${part.blockReduction} [блок]`;
         const resistance = part.resistance ?? 0;
         if (resistance > 0) value += ` - ${resistance}`;
         else if (resistance < 0) value += ` + ${-resistance}`;
         if (part.absorbed > 0) value += ` - ${part.absorbed} [ES]`;
-        if (resistance !== 0 || part.absorbed > 0) value = `(${value})`;
+        if (resistance !== 0 || part.absorbed > 0 || part.blockReduction > 0) value = `(${value})`;
         segments.push({ text: `${value}${part.kind === 'crit' ? ' [крит]' : part.kind === 'modifier' ? ' [модификаторы]' : ''}`,
           damageType: part.damageType ?? 'other', numbers: true });
       });

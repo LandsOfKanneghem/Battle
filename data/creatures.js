@@ -99,6 +99,8 @@ window.captureInitialStats = function(creature) {
       guaranteedEvasions: template.baseGuaranteedEvasions ?? 0, guaranteedEvasionsUsed: 0,
       baseSFC: template.baseSFC, sfc: template.baseSFC,
       baseBLO: template.baseBLO, blo: template.baseBLO,
+      baseGuaranteedBlocks: template.baseGuaranteedBlocks ?? 0,
+      guaranteedBlocks: template.baseGuaranteedBlocks ?? 0, guaranteedBlocksUsed: 0,
       baseRA: template.baseRA, ra: template.baseRA,
       baseAC: armorSources.reduce((sum, source) => sum + source.ac, 0), ac: 0, armorSources,
       basePhysical: template.basePhysical, physical: template.basePhysical,

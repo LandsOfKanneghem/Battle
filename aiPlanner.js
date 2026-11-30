@@ -101,8 +101,8 @@
     }
     return next;
   }
-  function hurt(spell, target, attacker = null) {
-    const damage = window.damageBreakdown(spell, target, attacker);
+  function hurt(spell, target, attacker = null, blocked = false) {
+    const damage = window.damageBreakdown(spell, target, attacker, false, blocked);
     window.consumeES(target, damage.absorbed);
     target.hp = Math.max(0, target.hp - damage.hpDamage);
     if (spell.abilityType === 'weapon-strike' && !window.isFrozen(target)) window.wearArmor(target);
@@ -131,18 +131,25 @@
       ? window.getHitChance(spell, world.actor, world.target) / 100 : 1;
     if (probability < 1) outcomes.push({ ...copy(world), probability: world.probability * (1 - probability) });
     if (probability > 0) {
-      const hit = copy(world), actor = hit.actor, target = hit.target;
-      if (spell.isTonguePull) target.position = window.getTonguePullDestination(actor, target, occupants(hit));
-      const debuffed = active(actor, spell.abilityType === 'spell' ? 'exhaustion' : 'weakness');
-      const amount = Math.floor(window.getSpellDamage(spell, actor, charge?.path.length ?? 0) * (debuffed ? 0.8 : 1));
-      const damage = hurt({ ...spell, damage: amount }, target, actor);
-      if (damage > 0 && spell.abilityType === 'weapon-strike' && !spell.isShot && active(target, 'sharp-shell')) {
-        hurt({ damage: 3, damageType: 'physical' }, actor);
+      const blockChance = window.getBlockChance(spell, world.actor, world.target) / 100;
+      for (const blocked of [false, true]) {
+        const blockProbability = blocked ? blockChance : 1 - blockChance;
+        if (blockProbability <= 0) continue;
+        const hit = copy(world), actor = hit.actor, target = hit.target;
+        if (blocked) window.consumeGuaranteedBlock(spell, actor, target);
+        if (spell.isTonguePull) target.position = window.getTonguePullDestination(actor, target, occupants(hit));
+        const debuffed = active(actor, spell.abilityType === 'spell' ? 'exhaustion' : 'weakness');
+        const damageMultiplier = debuffed ? 0.8 : 1, movementCells = charge?.path.length ?? 0;
+        const amount = Math.floor(window.getSpellDamage(spell, actor, movementCells) * damageMultiplier);
+        const damage = hurt({ ...spell, damage: amount, damageMultiplier, movementCells }, target, actor, blocked);
+        if (damage > 0 && spell.abilityType === 'weapon-strike' && !spell.isShot && active(target, 'sharp-shell')) {
+          hurt({ damage: 3, damageType: 'physical' }, actor);
+        }
+        if (spell.stateId === 'weak-poison' && target.hp > 0 && !active(target, 'weak-poison')) {
+          target.states.push({ id: 'weak-poison', duration: window.getSpellDuration(spell, actor) });
+        }
+        hit.probability *= probability * blockProbability; outcomes.push(hit);
       }
-      if (spell.stateId === 'weak-poison' && target.hp > 0 && !active(target, 'weak-poison')) {
-        target.states.push({ id: 'weak-poison', duration: window.getSpellDuration(spell, actor) });
-      }
-      hit.probability *= probability; outcomes.push(hit);
     }
     return outcomes;
   }
@@ -205,7 +212,7 @@
         beam = candidates.filter(n => {
           const key = JSON.stringify(n.outcomes.map(w => [w.probability, w.actor.position, w.actor.ap, w.actor.mp,
             w.actor.hp, w.actor.states, w.target.position, w.target.hp, w.target.baseES, w.target.esBonuses,
-            w.target.states, w.target.armorSources, w.target.guaranteedEvasionsUsed,
+            w.target.states, w.target.armorSources, w.target.guaranteedEvasionsUsed, w.target.guaranteedBlocksUsed,
             w.actor.availableSpells.map(s => [s.usesThisTurn, s.cooldown]) ]));
           if (seen.has(key)) return false;
           seen.add(key); return true;

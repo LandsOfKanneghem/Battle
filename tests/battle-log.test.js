@@ -159,3 +159,12 @@ test('ES suffix is displayed only for a positive actual absorption', () => {
   log.damage(wolf,0,2);
   assert.equal(lines().at(-1),'Волк получил урон: 0 [-2 ES].');
 });
+
+test('block logs distinguish blocked physical damage from armor and elemental modifiers',()=>{
+  const {log,wizard,wolf,lines}=setup();
+  log.block(wizard,wolf);
+  log.damage(wolf,10,0,false,[{rawDamage:16,amount:8,blockReduction:5,resistance:3,damageType:'physical',kind:'base'},
+    {rawDamage:2,amount:2,resistance:0,damageType:'earth',kind:'modifier'}]);
+  assert.deepEqual(lines(),['Волк блокирует атаку: Волшебник.',
+    'Волк получил урон: (16 - 5 [блок] - 3) + 2 [модификаторы] = 10.']);
+});

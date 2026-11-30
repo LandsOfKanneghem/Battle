@@ -514,7 +514,7 @@ window.updatePanel = function() {
   for (const key of ['cri', 'sfc', 'eva', 'blo']) {
     const value = window.getEffectiveStat(displayed, key);
     const base = key === 'eva' ? ` / ${window.getGuaranteedEvasions(displayed)}`
-      : key === 'blo' ? ` / ${displayed?.baseBLO}` : '';
+      : key === 'blo' ? ` / ${window.getGuaranteedBlocks(displayed)}` : '';
     writeAttribute(key, `${key.toUpperCase()}: ${value}%${base}`, statColor(value, key));
   }
   const sccEl = document.getElementById('scc');

@@ -19,7 +19,7 @@
     if(type==='other')return item.allowedSlots?.some(slot=>slot==='other1'||slot==='other2');
     return item.allowedSlots?.includes(type);
   };
-  const modifierNames={maxHP:'ОЗ',maxWP:'WP',mp:'ОП',maxMP:'ОП',maxAP:'ОД',consumableSlots:'Слот расходников',vit:'VIT',str:'STR',att:'ATT',int:'INT',wis:'WIS',cha:'CHA',luc:'LUC',eva:'Уклонение (%)',guaranteedEvasions:'Гарантированное уклонение',physical:'Физическая защита',fire:'Защита от огня',water:'Защита от воды',earth:'Защита от земли',air:'Защита от воздуха',poison:'Защита от яда',mind:'Защита разума',dark:'Защита от тьмы',light:'Защита от света',cri:'Крит (%)',blo:'Блок (%)'};
+  const modifierNames={maxHP:'ОЗ',maxWP:'WP',mp:'ОП',maxMP:'ОП',maxAP:'ОД',consumableSlots:'Слот расходников',vit:'VIT',str:'STR',att:'ATT',int:'INT',wis:'WIS',cha:'CHA',luc:'LUC',eva:'Уклонение (%)',guaranteedEvasions:'Гарантированное уклонение',guaranteedBlocks:'Гарантированный блок',physical:'Физическая защита',fire:'Защита от огня',water:'Защита от воды',earth:'Защита от земли',air:'Защита от воздуха',poison:'Защита от яда',mind:'Защита разума',dark:'Защита от тьмы',light:'Защита от света',cri:'Крит (%)',blo:'Блок (%)'};
   const hide=()=>{tooltip?.remove();tooltip=null;};
   function show(anchor,item,slot,entity){
     hide();

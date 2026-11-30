@@ -154,7 +154,8 @@ window.applySpellEffect = function(spell, target, caster, deps, sparkTargets = n
   const isNonSpell = spell.abilityType === 'ability' || spell.abilityType === 'weapon-strike';
   const damageMultiplier = !spell.fixedDamage && caster && ((spell.abilityType === 'spell' && hasActiveState(caster, 'exhaustion'))
     || (isNonSpell && hasActiveState(caster, 'weakness'))) ? 0.8 : 1;
-  const adjustedSpell = { ...spell, damage: Math.floor((baseDamage ?? 0) * damageMultiplier) };
+  const adjustedSpell = { ...spell, damage: Math.floor((baseDamage ?? 0) * damageMultiplier),
+    damageMultiplier, movementCells: chargeRoute?.path.length ?? 0 };
   // Фиксируем срок один раз до эффектов: собственный бафф INT от Часа силы его не меняет.
   const duration = window.getSpellDuration(spell, caster);
   const effectArea = affectedCells(target, spell, caster, entities, obstacles, terrain, keyOf, SIZE, HEIGHT);

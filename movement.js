@@ -162,6 +162,7 @@ window.beginTurn = function() {
   entity.ap = entity.maxAP;
   entity.mp = entity.maxMP;
   entity.guaranteedEvasionsUsed = 0;
+  entity.guaranteedBlocksUsed = 0;
   entity.bonusAP = 0;
   entity.bonusMP = 0;
   // Независимые броски на каждый ход: бонус к остатку может превышать максимум на 1.

@@ -25,10 +25,22 @@ window.equipmentAttack = function(equipment) {
   const item = equipment.rightHand;
   return item?.attack ? {...item.attack, weaponType:item.weaponType} : null;
 };
-window.equipmentSpellDefinitions = function(template, equipment, defaults) {
+window.equipmentSpellDefinitions = function(template, equipment, defaults, entity) {
   const weapon = window.equipmentAttack(equipment);
   const definitions = [...(template.spells ?? defaults)];
   if (weapon) definitions.push(weapon);
+  if (window.HeroSkillRules.hasRank(entity, 'fencing', 2)) definitions.push({
+    ...weapon,
+    id: 'disarming-strike', name: 'Обезоруживание', abilityType: 'weapon-strike', magicSchool: null, isShot: weapon?.isShot ?? false, level: undefined,
+    description: 'Наносит удар оружием по врагу и обезоруживает его на 1 ход.',
+    damageBase: weapon?.damageBase ?? 0, damagePerStr: weapon?.damagePerStr ?? 0, damageType: weapon?.damageType ?? 'physical', baseAccuracy: weapon?.baseAccuracy ?? 0, baseCritChance: weapon?.baseCritChance ?? 0,
+    stateId: 'disarmed', durationBase: 1, durationPerInt: 0, stackable: false,
+    apCost: (weapon?.apCost ?? 0) + 1, maxUsesPerTurn: 1, maxCooldown: 3,
+    range: weapon?.range ?? 1, minRange: weapon?.minRange ?? 1, modifiable: weapon?.modifiable ?? false, noLOS: weapon?.noLOS ?? false, isAOE: weapon?.isAOE ?? false, aoeSize: weapon?.aoeSize ?? 1,
+    target: 'enemy', canCastOnAnyCell: true, requiresWeapon: true, requiresFencing: true, isDisarmingStrike: true,
+    effectDescription: 'Обезоружен', equipmentAnimation: 'melee',
+    iconPath: weapon?.iconPath ?? 'assets/equipment/sword.png', svg: weapon?.svg
+  });
   return definitions.map(spell => {
     if (!weapon || (!spell.isMaimingStrike && !spell.isCharge)) return spell;
     const properties = Object.fromEntries(['damagePerStr','damageType','baseAccuracy','baseCritChance','isShot','bonusDamage','weaponType'].map(key => [key,weapon[key]]));
@@ -59,7 +71,7 @@ window.rebuildEquipmentSpells = function(entity) {
   const old=new Map((entity.availableSpells??[]).map(spell=>[spell.id,spell]));
   const previousWeapon=(entity.availableSpells??[]).find(spell=>spell.fromEquipment)??entity._weaponSpellState;
   const weapon=window.equipmentAttack(entity.Equipment);
-  const definitions=window.equipmentSpellDefinitions(template,entity.Equipment,[...SPELL_DEFINITIONS,...MONK_SPELLS]);
+  const definitions=window.equipmentSpellDefinitions(template,entity.Equipment,[...SPELL_DEFINITIONS,...MONK_SPELLS],entity);
   const pages=template.spellPages.map(page=>[...page]);
   if(weapon&&!pages.some(page=>page.includes('weapon-attack'))){
     let page=pages.find(page=>page.includes(null));
@@ -67,6 +79,11 @@ window.rebuildEquipmentSpells = function(entity) {
     page[page.indexOf(null)]='weapon-attack';
   }
   const resolved=new Map();
+  if(definitions.some(spell=>spell.isDisarmingStrike)&&!pages.some(page=>page.includes('disarming-strike'))){
+    let page=pages.find(page=>page.includes(null));
+    if(!page){page=Array(20).fill(null);pages.push(page);}
+    page[page.indexOf(null)]='disarming-strike';
+  }
   entity.spellPages=pages.map(page=>page.map(id=>{
     if(id===null)return null;
     if(!resolved.has(id)){

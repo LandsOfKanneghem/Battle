@@ -124,6 +124,9 @@ window.showSpellTooltip = function(icon, spell) {
   if (skillRequirement && window.HeroSkillRules.isHero(caster)) addLine('Требуется', skillRequirement.name,
     window.HeroSkillRules.canUseSpell(caster, spell) ? undefined : '#ff4d4d');
   addLine('ОД', spell.apCost);
+  if (spell.requiresFencing) addLine('Требуется', 'Фехтование [Эксперт], одноручное оружие ближнего боя и свободная вторая рука',
+    window.HeroSkillRules.fencingRank(caster) >= 2 ? undefined : '#ff4d4d');
+  if ((spell.fromEquipment || spell.requiresWeapon) && window.HeroSkillRules.isDisarmed(caster)) addLine('Состояние', 'Обезоружен', '#ff4d4d');
   const elements = { fire: 'огонь', water: 'вода', earth: 'земля', air: 'воздух', light: 'свет', dark: 'тьма', physical: 'физический' };
   if (spell.damageBase !== undefined) {
     const damage = window.getSpellDamage(spell, caster);
@@ -134,7 +137,8 @@ window.showSpellTooltip = function(icon, spell) {
     const finalDamage = Math.floor(damage * mult);
     if (finalDamage >= 0) {
       const showFormula = window.shiftHeld && spell.damageBase !== undefined;
-      const damageText = showFormula ? (isNonSpell ? `${spell.damageBase} + ${spell.damagePerStr ?? 0}*STR`
+      const fencingFormula = window.getFencingDamageCoefficient(spell, caster) ? ' + 0.5*ATT' : '';
+      const damageText = showFormula ? (isNonSpell ? `${spell.damageBase} + ${spell.damagePerStr ?? 0}*STR${fencingFormula}`
         : `${spell.damageBase} + ${spell.damagePerInt ?? 0}*INT`)
         : `${finalDamage} ${elements[spell.damageType] ?? spell.damageType}`;
       const isDamageModifiable = spell.damageBase !== undefined;

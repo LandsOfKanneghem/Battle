@@ -11,6 +11,15 @@
   const has = (entity, id) => Array.isArray(entity?.skills) && entity.skills.includes(id);
   const hasRank = (entity, branch, rank) => (Array.isArray(entity?.skills) ? entity.skills : []).some(id =>
     typeof id === 'string' && id.startsWith(`${branch}-`) && Number(id.slice(branch.length + 1)) >= rank);
+  const isDisarmed = entity => (entity?.states ?? []).some(state => state.id === 'disarmed' && !state.suppressed
+    && (state.duration > 0 || state.permanent || state.innate));
+  function fencingRank(entity) {
+    const weapon = entity?.Equipment?.rightHand;
+    if (!isHero(entity) || isDisarmed(entity) || !weapon?.attack || weapon.attack.abilityType !== 'weapon-strike'
+      || weapon.attack.isShot || (weapon.hands ?? 1) !== 1 || entity.Equipment.leftHand) return 0;
+    for (let rank = 4; rank >= 1; rank--) if (hasRank(entity, 'fencing', rank)) return rank;
+    return 0;
+  }
   const weaponSkills = { sword: 'sword', axe: 'axe', spear: 'spear', club: 'blunt', dagger: 'dagger',
     bow: 'shooting', crossbow: 'shooting', sling: 'throwing', dart: 'throwing' };
   function proficiency(entity, weaponType) {
@@ -65,7 +74,7 @@
   function consumableCost(entity, item) {
     return Math.max(0, (item?.consumable?.apCost ?? 2) - (has(entity, 'quick-hands') ? 1 : 0));
   }
-  const api = Object.freeze({ isHero, has, proficiency, proficiencyDescription, isScroll, canUseScroll, spellRequirement, canUseSpell, spellName,
+  const api = Object.freeze({ isHero, has, isDisarmed, fencingRank, hasRank, proficiency, proficiencyDescription, isScroll, canUseScroll, spellRequirement, canUseSpell, spellName,
     equipmentSkill, requiresEquipmentSkill, canEquip, equipmentSpellFailure, consumableCost });
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.HeroSkillRules = api;

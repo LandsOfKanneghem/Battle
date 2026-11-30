@@ -334,13 +334,19 @@ window.isMagicalDamage = function(damageType) {
 // Базовый урон: INT для заклинаний, STR для атак/умений — до штрафов, сопротивлений и ES.
 window.getWeaponProficiency = (spell, caster) => spell.weaponType
   ? window.HeroSkillRules.proficiency(caster, spell.weaponType) : { strength: true, accuracy: 0, crit: 0 };
+window.isWeaponActionBlocked = (spell, caster) => !!(
+  (spell.fromEquipment || spell.requiresWeapon) && window.HeroSkillRules?.isDisarmed(caster)
+  || spell.requiresFencing && (window.HeroSkillRules?.fencingRank(caster) ?? 0) < 2);
+window.getFencingDamageCoefficient = (spell, caster) => spell.abilityType === 'weapon-strike' && !spell.isShot
+  && (spell.fromEquipment || spell.requiresWeapon) && (window.HeroSkillRules?.fencingRank(caster) ?? 0) >= 1 ? 0.5 : 0;
 window.getSpellDamage = function(spell, caster, movementCells = 0, blockedStrength = 0) {
   if (spell.damageBase === undefined) return 0;
   const isNonSpell = spell.abilityType === 'ability' || spell.abilityType === 'weapon-strike';
   const originalStat = window.getEffectiveStat(caster, isNonSpell ? 'str' : 'int');
   const stat = originalStat - (isNonSpell ? Math.min(Math.max(0, originalStat), blockedStrength) : 0);
   const per = isNonSpell ? (window.getWeaponProficiency(spell, caster).strength ? spell.damagePerStr ?? 0 : 0) : (spell.damagePerInt ?? 0);
-  return Math.floor(spell.damageBase + per * stat * (spell.isCharge ? 1 + movementCells : 1));
+  return Math.floor(spell.damageBase + per * stat * (spell.isCharge ? 1 + movementCells : 1)
+    + window.getFencingDamageCoefficient(spell, caster) * window.getEffectiveStat(caster, 'att'));
 };
 
 window.isJumpBlocked = (spell, caster) => !!spell?.isJump && !!caster && window.hasActiveState(caster, 'heavy');
@@ -556,5 +562,6 @@ window.getEffectiveStat = function(entity, statName) {
   // Удача дополняет существующие модификаторы CRI и все бонусы уклонения.
   if (statName === 'cri') return total + getEffectiveStat(entity, 'luc') * 2;
   if (statName === 'eva') return total + getEffectiveStat(entity, 'luc');
+  if (statName === 'guaranteedEvasions') return total + ((window.HeroSkillRules?.fencingRank(entity) ?? 0) >= 2 ? 1 : 0);
   return total;
 };

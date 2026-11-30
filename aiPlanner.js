@@ -8,7 +8,7 @@
       [key, (unit[key] ?? []).map(value => ({ ...value }))])),
     availableSpells: (unit.availableSpells ?? []).map(s => ({ ...s })), baseES: unit.baseES ?? 0 });
   const copy = world => ({ ...world, actor: clone(world.actor), target: clone(world.target) });
-  const usable = (actor, spell) => spell && !window.isJumpBlocked(spell, actor) && spell.apCost > 0 && actor.ap >= spell.apCost && !(spell.cooldown > 0)
+  const usable = (actor, spell) => spell && !window.isWeaponActionBlocked(spell, actor) && !window.isJumpBlocked(spell, actor) && spell.apCost > 0 && actor.ap >= spell.apCost && !(spell.cooldown > 0)
     && (spell.usesThisTurn ?? 0) < (spell.maxUsesPerTurn ?? Infinity)
     && (spell.usesTotal ?? 0) < (spell.maxUsesPerBattle ?? Infinity);
   const occupants = world => [world.actor, world.target, ...world.others].filter(unit => unit.hp > 0);

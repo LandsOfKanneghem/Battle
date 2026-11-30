@@ -48,6 +48,8 @@
     const skills = RANKS.map((rank, index) => Object.freeze({
       id: `${id}-${index + 1}`, name: `${name} [${rank}]`, rank, minLevel: LEVELS[index],
       ...(descriptions[id] ? { description: descriptions[id] } : {}),
+      ...(id === 'fencing' ? { description: 'Только с одноручным оружием ближнего боя и свободной второй рукой: +0.5 × ATT к урону оружием.'
+        + (index >= 1 ? ' +1 гарантированное уклонение, доступно Обезоруживание.' : '') } : {}),
       prerequisite: index ? `${id}-${index}` : null
     }));
     catalog.push(...skills);

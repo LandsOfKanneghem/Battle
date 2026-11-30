@@ -128,16 +128,24 @@ const WEAK_POISON = {
   casterName: '', suppressed: false, overrides: [], neutralizes: [], blocks: [], permanent: false, innate: false,
   icon: '<svg viewBox="0 0 64 64" aria-hidden="true"><image href="assets/homm2/state-weak-poison.png" width="64" height="64"/></svg>'
 };
+const DISARMED = {
+  id: 'disarmed', name: 'Обезоружен', duration: 1, stackable: false, mpBonus: 0, initiativeBonus: 0,
+  description: 'Цель не может использовать надетое оружие и приёмы от него. Не влияет на врождённые атаки.',
+  casterName: '', suppressed: false, overrides: [], neutralizes: [], blocks: [], permanent: false, innate: false,
+  icon: '<svg viewBox="0 0 64 64" aria-hidden="true"><image href="assets/equipment/sword.png" width="64" height="64"/><path d="M9 9L55 55" stroke="#601a17" stroke-width="10"/><path d="M9 9L55 55" stroke="#ff6547" stroke-width="5"/></svg>'
+};
 const MAIMED = {
   id: 'maimed', name: 'Увечье', duration: 2, stackable: false, mpBonus: -2, initiativeBonus: 0,
   description: '-2 MP', casterName: '', suppressed: false,
   overrides: [], neutralizes: [], blocks: [], permanent: false, innate: false,
   icon: '<svg viewBox="0 0 64 64" aria-hidden="true"><image href="assets/homm2/state-maimed.png" width="64" height="64"/></svg>'
 };
-const stateTypes = new Map([[MAIMED.id, MAIMED], [WEAK_POISON.id, WEAK_POISON], [INVISIBILITY.id, INVISIBILITY], [SHARP_SHELL.id, SHARP_SHELL], [OLD_AGE.id, OLD_AGE], [LEVITATION.id, LEVITATION], [WATER_ENTITY.id, WATER_ENTITY], [SPEED.id, SPEED], [SLOWNESS.id, SLOWNESS], [FREEZE.id, FREEZE], [BURNING.id, BURNING], [WET.id, WET], [HEAVY.id, HEAVY], [LIGHT.id, LIGHT], [CHILL.id, CHILL], [ADRENALINE.id, ADRENALINE], [ADRENALINE_CRASH.id, ADRENALINE_CRASH], [WEAKNESS.id, WEAKNESS], [EXHAUSTION.id, EXHAUSTION], [VIGOR.id, VIGOR], [BLEEDING.id, BLEEDING]]);
+const stateTypes = new Map([[DISARMED.id, DISARMED], [MAIMED.id, MAIMED], [WEAK_POISON.id, WEAK_POISON], [INVISIBILITY.id, INVISIBILITY], [SHARP_SHELL.id, SHARP_SHELL], [OLD_AGE.id, OLD_AGE], [LEVITATION.id, LEVITATION], [WATER_ENTITY.id, WATER_ENTITY], [SPEED.id, SPEED], [SLOWNESS.id, SLOWNESS], [FREEZE.id, FREEZE], [BURNING.id, BURNING], [WET.id, WET], [HEAVY.id, HEAVY], [LIGHT.id, LIGHT], [CHILL.id, CHILL], [ADRENALINE.id, ADRENALINE], [ADRENALINE_CRASH.id, ADRENALINE_CRASH], [WEAKNESS.id, WEAKNESS], [EXHAUSTION.id, EXHAUSTION], [VIGOR.id, VIGOR], [BLEEDING.id, BLEEDING]]);
 
 // Дополнительные связи, заданные специальными правилами боя, а не массивами overrides/blocks.
 const STATE_INTERACTION_NOTES = {
+  disarmed: ['Запрещает атаки надетым оружием, Рывок, Калечащий удар и Обезоруживание. Смена оружия не снимает запрет.',
+    'Приостанавливает эффекты Фехтования. Не блокирует врождённые атаки и заклинания.'],
   adrenaline: [
     'Не позволяет накладывать временные Слабость и Истощение. При наложении снимает их временные варианты, а перманентные — только подавляет.',
     'После окончания создаёт Адреналиновый откат на 1 ход.',

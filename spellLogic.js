@@ -130,12 +130,14 @@ window.getTonguePullDestination = function(caster, target, entities = window.gam
 window.applySpellEffect = function(spell, target, caster, deps, sparkTargets = null, shotHit = null) {
   const { entities, cells, SIZE, HEIGHT, keyOf, obstacles, terrain, isAlly } = window.gameState;
   if (terrain?.get(keyOf(target)) === 'void' || window.isJumpBlocked(spell, caster)) return;
+  if (window.isWeaponActionBlocked(spell, caster)) return;
   const {
     stateTypes, applyState, applyDamage, applySpellOnEntity, hasActiveState, shotHits, playMissAnimation,
     renderPosition, findSparkTargets, affectedCells, addElementalShield,
     resolveStateSuppression, recalculateStateStats
   } = deps;
   const directTarget = entities.find(entity => entity.hp > 0 && keyOf(entity.position) === keyOf(target));
+  if (spell.isDisarmingStrike && directTarget && isAlly(directTarget) === isAlly(caster)) return;
   const chargeRoute = spell.isCharge && caster ? window.getChargeRoute(caster, target) : null;
   if (spell.isCharge) {
     if (!chargeRoute || !directTarget) return;
@@ -346,7 +348,7 @@ window.applySpellEffect = function(spell, target, caster, deps, sparkTargets = n
           casterId: caster.id, casterName: caster.name });
       }
     }
-  } else if (spell.isMaimingStrike) {
+  } else if (spell.isMaimingStrike || spell.isDisarmingStrike) {
     if (directTarget) {
       applyDamage(adjustedSpell, directTarget, caster);
       if (directTarget.hp > 0 && isAlly(directTarget) !== isAlly(caster)) applyState(directTarget, {

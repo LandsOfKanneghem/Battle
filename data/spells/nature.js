@@ -10,7 +10,7 @@ SPELL_SCHOOLS.nature = [{
   iconPath: 'assets/homm2/spell-summon-wolf.png',
   svg: '<svg viewBox="0 0 64 64" aria-hidden="true"><image href="assets/homm2/spell-summon-wolf.png" width="64" height="64"/></svg>'
 }, {
-  id: 'summon-black-wolf', name: 'Призыв Чёрного волка', abilityType: 'spell', level: 1, magicSchool: 'nature', isShot: false,
+  id: 'summon-black-wolf', name: 'Призыв Чёрного волка', abilityType: 'spell', level: 2, magicSchool: 'nature', isShot: false,
   description: 'Призывает Чёрного волка.',
   stackable: false,
   apCost: 1, maxUsesPerTurn: 1, maxCooldown: 0,
@@ -20,7 +20,7 @@ SPELL_SCHOOLS.nature = [{
   iconPath: 'assets/homm2/spell-summon-black-wolf.png',
   svg: '<svg viewBox="0 0 64 64" aria-hidden="true"><image href="assets/homm2/spell-summon-black-wolf.png" width="64" height="64"/></svg>'
 }, {
-  id: 'summon-bear', name: 'Призыв Медведя', abilityType: 'spell', level: 1, magicSchool: 'nature', isShot: false,
+  id: 'summon-bear', name: 'Призыв Медведя', abilityType: 'spell', level: 3, magicSchool: 'nature', isShot: false,
   description: 'Призывает Медведя.',
   stackable: false,
   apCost: 1, maxUsesPerTurn: 1, maxCooldown: 0,

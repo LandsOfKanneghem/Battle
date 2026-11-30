@@ -1,6 +1,6 @@
 // Свет.
 SPELL_SCHOOLS.light = [{
-  id: 'power-hour', name: 'Час силы', abilityType: 'spell', level: 1, magicSchool: 'light',
+  id: 'power-hour', name: 'Час силы', abilityType: 'spell', level: 2, magicSchool: 'light',
   description: 'Все союзные существа в области вокруг заклинателя временно получают основные параметры.',
   durationBase: 2, durationPerInt: 0.025, stackable: false,
   apCost: 4, maxUsesPerTurn: 1, maxCooldown: 5,

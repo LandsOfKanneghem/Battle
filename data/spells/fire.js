@@ -19,7 +19,7 @@ SPELL_SCHOOLS.fire = [{
   target: 'any',
   svg: `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 2 Q24 14 32 17 Q40 29 28 36 Q10 43 6 29 Q3 20 13 12 L12 24 Q22 19 20 2" fill="#f65a25"/><path d="M22 17 Q35 34 21 35 Q11 34 15 25 L19 28 Z" fill="#ffdc36"/></svg>`
 }, {
-  id: 'fire-cube', name: 'Огненный куб', abilityType: 'spell', level: 1, magicSchool: 'fire',
+  id: 'fire-cube', name: 'Огненный куб', abilityType: 'spell', level: 2, magicSchool: 'fire',
   damageBase: 8, damagePerInt: 2, damageType: 'fire',
   durationBase: 2, durationPerInt: 0, stackable: false,
   apCost: 4, maxUsesPerTurn: 1, maxCooldown: 2,
@@ -27,7 +27,7 @@ SPELL_SCHOOLS.fire = [{
   appliesBurning: true, target: 'any',
   svg: `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M4 24 Q0 14 8 3 L12 12 L20 1 L25 12 L34 4 Q42 19 35 31" fill="#f65a25"/><path d="M8 17 L20 10 L33 17 L33 31 L20 38 L8 31 Z" fill="#ff9d28" stroke="#ffdc36" stroke-width="2"/><path d="M8 17 L20 24 L33 17 M20 24 V38" fill="none" stroke="#ffe995" stroke-width="2"/></svg>`
 }, {
-  id: 'armageddon', name: 'Армагеддон', abilityType: 'spell', level: 1, magicSchool: 'fire',
+  id: 'armageddon', name: 'Армагеддон', abilityType: 'spell', level: 4, magicSchool: 'fire',
   damageBase: 5, damageType: 'fire',
   stackable: false,
   apCost: 6, maxUsesPerTurn: 1, maxCooldown: 8,

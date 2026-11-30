@@ -1,6 +1,6 @@
 // Тьма.
 SPELL_SCHOOLS.dark = [{
-  id: 'apply-old-age', name: 'Наложить Старость', abilityType: 'spell', level: 1, magicSchool: 'dark',
+  id: 'apply-old-age', name: 'Наложить Старость', abilityType: 'spell', level: 3, magicSchool: 'dark',
   description: 'Накладывает Старость на вражескую цель.',
   stateId: 'old-age', durationBase: 2, durationPerInt: 0.025, stackable: false,
   apCost: 4, maxUsesPerTurn: 1, maxCooldown: 4,

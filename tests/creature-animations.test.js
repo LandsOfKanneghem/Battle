@@ -48,6 +48,26 @@ test('wolf atlas contains every declared frame at the expected resolution', () =
   }
 });
 
+test('standing wolves use dedicated idle poses rather than frozen walk or attack frames', () => {
+  const { ctx, create, advance } = setup(), wolf = create();
+  const directions = ctx.CREATURE_TEMPLATES.wolf.appearance.animations.directions;
+  assert.equal(directions.right.idle, 24, 'frame 24 preserves the original standing sprite');
+  assert.equal(directions.left.idle, directions.right.idle);
+  assert.equal(wolf.svg.dataset.animation, 'idle');
+  assert.equal(wolf.svg.dataset.animationFrame, directions.right.idle);
+  for (const [direction, from] of [['up', { x: 2, y: 3 }], ['down', { x: 2, y: 1 }],
+    ['right', { x: 1, y: 2 }], ['left', { x: 3, y: 2 }]]) {
+    const poses = directions[direction];
+    assert(!poses.walk.includes(poses.idle));
+    assert(!poses.attack.includes(poses.idle));
+    ctx.playCreatureWalk(wolf, from, () => {}); advance(280);
+    assert.equal(wolf.svg.dataset.animationFrame, poses.idle);
+    const target = { x: 4 - from.x, y: 4 - from.y };
+    ctx.playCreatureAttack(wolf, target, () => {}); advance(400);
+    assert.equal(wolf.svg.dataset.animationFrame, poses.idle);
+  }
+});
+
 test('four movement directions select matching frames; only left is mirrored', () => {
   const { ctx, create, advance, motions } = setup(), wolf = create();
   for (const [direction, from] of [['up', { x: 2, y: 3 }], ['down', { x: 2, y: 1 }],

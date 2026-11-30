@@ -13,13 +13,13 @@ window.CREATURE_TEMPLATES['wolf'] = {
     padding: { top: 24, right: 1, bottom: 3, left: 1 },
     animations: {
       spriteSheet: 'assets/homm2/animations/wolf.png',
-      frameWidth: 72, frameHeight: 86, columns: 4, rows: 6,
+      frameWidth: 72, frameHeight: 86, columns: 4, rows: 7,
       stepDuration: 280, attackDuration: 400,
       directions: {
-        right: { idle: 1, walk: [0, 1, 2, 3], attack: [4, 5, 6, 7] },
-        left: { idle: 1, walk: [0, 1, 2, 3], attack: [4, 5, 6, 7], mirror: true },
-        down: { idle: 11, walk: [8, 9, 10, 11], attack: [12, 13, 14, 15] },
-        up: { idle: 19, walk: [16, 17, 18, 19], attack: [20, 21, 22, 23] }
+        right: { idle: 24, walk: [0, 1, 2, 3], attack: [4, 5, 6, 7] },
+        left: { idle: 24, walk: [0, 1, 2, 3], attack: [4, 5, 6, 7], mirror: true },
+        down: { idle: 25, walk: [8, 9, 10, 11], attack: [12, 13, 14, 15] },
+        up: { idle: 26, walk: [16, 17, 18, 19], attack: [20, 21, 22, 23] }
       }
     },
     svg: `

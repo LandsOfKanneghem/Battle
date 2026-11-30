@@ -336,7 +336,8 @@ window.getWeaponProficiency = (spell, caster) => spell.weaponType
   ? window.HeroSkillRules.proficiency(caster, spell.weaponType) : { strength: true, accuracy: 0, crit: 0 };
 window.isWeaponActionBlocked = (spell, caster) => !!(
   (spell.fromEquipment || spell.requiresWeapon) && window.HeroSkillRules?.isDisarmed(caster)
-  || spell.requiresFencing && (window.HeroSkillRules?.fencingRank(caster) ?? 0) < 2);
+  || spell.requiresFencing && (window.HeroSkillRules?.fencingRank(caster) ?? 0) < 2
+  || spell.requiresShield && !window.HeroSkillRules?.canShieldBash(caster));
 window.getFencingDamageCoefficient = (spell, caster) => spell.abilityType === 'weapon-strike' && !spell.isShot
   && (spell.fromEquipment || spell.requiresWeapon) && (window.HeroSkillRules?.fencingRank(caster) ?? 0) >= 1 ? 0.5 : 0;
 window.getSpellDamage = function(spell, caster, movementCells = 0, blockedStrength = 0) {

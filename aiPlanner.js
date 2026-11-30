@@ -142,6 +142,7 @@
         const damageMultiplier = debuffed ? 0.8 : 1, movementCells = charge?.path.length ?? 0;
         const amount = Math.floor(window.getSpellDamage(spell, actor, movementCells) * damageMultiplier);
         const damage = hurt({ ...spell, damage: amount, damageMultiplier, movementCells }, target, actor, blocked);
+        if (spell.isShieldBash && target.hp > 0) target.position = window.getShieldBashDestination(actor, target, occupants(hit));
         if (damage > 0 && spell.abilityType === 'weapon-strike' && !spell.isShot && active(target, 'sharp-shell')) {
           hurt({ damage: 3, damageType: 'physical' }, actor);
         }

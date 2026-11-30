@@ -29,6 +29,16 @@ window.equipmentSpellDefinitions = function(template, equipment, defaults, entit
   const weapon = window.equipmentAttack(equipment);
   const definitions = [...(template.spells ?? defaults)];
   if (weapon) definitions.push(weapon);
+  if (window.HeroSkillRules.hasRank(entity, 'shield', 2)) definitions.push({
+    id: 'shield-bash', name: 'Удар щитом', abilityType: 'ability', magicSchool: null, isShot: false,
+    description: 'Наносит удар щитом и отталкивает цель на 2 клетки назад.',
+    damageBase: 0, damagePerStr: 1, damageType: 'physical',
+    apCost: 3, maxUsesPerTurn: 1, maxCooldown: 3,
+    range: 1, minRange: 1, modifiable: false, noLOS: false, isAOE: false, aoeSize: 1,
+    target: 'any', isShieldBash: true, requiresShield: true, equipmentAnimation: 'melee',
+    iconPath: equipment.leftHand?.iconPath ?? 'assets/equipment/shield.png',
+    svg: `<svg viewBox="0 0 64 64" aria-hidden="true"><image href="${equipment.leftHand?.iconPath ?? 'assets/equipment/shield.png'}" width="64" height="64"/></svg>`
+  });
   if (window.HeroSkillRules.hasRank(entity, 'fencing', 2)) definitions.push({
     ...weapon,
     id: 'disarming-strike', name: 'Обезоруживание', abilityType: 'weapon-strike', magicSchool: null, isShot: weapon?.isShot ?? false, level: undefined,
@@ -55,9 +65,9 @@ window.createEquipmentItem = function(source) {
 };
 window.getEquipmentBonus = function(entity, stat) {
   return Object.values(entity?.Equipment ?? {}).reduce((sum,item) => {
-    const value=item?.modifiers?.[stat] ?? 0;
+    const value=window.HeroSkillRules.equipmentModifierActive(entity,item,stat) ? item?.modifiers?.[stat] ?? 0 : 0;
     // Casting restrictions remain while broken armor is still worn.
-    const failure = stat === 'sfc' ? window.HeroSkillRules.equipmentSpellFailure(item) : 0;
+    const failure = stat === 'sfc' ? window.HeroSkillRules.equipmentSpellFailure(item,entity) : 0;
     return sum + failure + (item?.ac !== undefined && window.isArmorBroken?.(item) ? Math.floor(value*.25) : value);
   },0);
 };
@@ -79,10 +89,10 @@ window.rebuildEquipmentSpells = function(entity) {
     page[page.indexOf(null)]='weapon-attack';
   }
   const resolved=new Map();
-  if(definitions.some(spell=>spell.isDisarmingStrike)&&!pages.some(page=>page.includes('disarming-strike'))){
+  for(const skillId of ['disarming-strike','shield-bash'])if(definitions.some(spell=>spell.id===skillId)&&!pages.some(page=>page.includes(skillId))){
     let page=pages.find(page=>page.includes(null));
     if(!page){page=Array(20).fill(null);pages.push(page);}
-    page[page.indexOf(null)]='disarming-strike';
+    page[page.indexOf(null)]=skillId;
   }
   entity.spellPages=pages.map(page=>page.map(id=>{
     if(id===null)return null;

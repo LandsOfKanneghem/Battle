@@ -68,14 +68,19 @@
   function requiresEquipmentSkill(item) {
     return !!equipmentSkill(item) && !Object.hasOwn(weaponSkills, item?.weaponType);
   }
-  function equipmentSpellFailure(item) {
-    return item?.spellFailure ?? (item?.equipmentType === 'shield' ? 10 : { light: 10, medium: 20, heavy: 35 }[item?.armorType] ?? 0);
+  function equipmentModifierActive(entity, item, stat) {
+    return item?.equipmentType !== 'shield' || !['blo', 'guaranteedBlocks'].includes(stat) || hasRank(entity, 'shield', 2);
+  }
+  const canShieldBash = entity => hasRank(entity, 'shield', 2) && entity?.Equipment?.leftHand?.equipmentType === 'shield';
+  function equipmentSpellFailure(item, entity) {
+    const base = item?.spellFailure ?? (item?.equipmentType === 'shield' ? 10 : { light: 10, medium: 20, heavy: 35 }[item?.armorType] ?? 0);
+    return Math.max(0, base - (item?.equipmentType === 'shield' && hasRank(entity, 'shield', 2) ? 10 : 0));
   }
   function consumableCost(entity, item) {
     return Math.max(0, (item?.consumable?.apCost ?? 2) - (has(entity, 'quick-hands') ? 1 : 0));
   }
   const api = Object.freeze({ isHero, has, isDisarmed, fencingRank, hasRank, proficiency, proficiencyDescription, isScroll, canUseScroll, spellRequirement, canUseSpell, spellName,
-    equipmentSkill, requiresEquipmentSkill, canEquip, equipmentSpellFailure, consumableCost });
+    equipmentSkill, requiresEquipmentSkill, canEquip, equipmentModifierActive, canShieldBash, equipmentSpellFailure, consumableCost });
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.HeroSkillRules = api;
 })(typeof window === 'undefined' ? globalThis : window);

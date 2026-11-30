@@ -98,6 +98,23 @@ window.affectedCells = function(center, spell, caster, entities, obstacles, terr
   return points;
 };
 
+// Shield Bash has immutable cardinal range 1; stop before every solid obstacle.
+window.getShieldBashDestination = function(caster, target, entities = window.gameState.entities) {
+  const state = window.gameState;
+  if (window.hasActiveState(target, 'heavy')) return { ...target.position };
+  const dx = target.position.x - caster.position.x, dy = target.position.y - caster.position.y;
+  if (Math.abs(dx) + Math.abs(dy) !== 1) return { ...target.position };
+  let point = { ...target.position };
+  for (let step = 0; step < 2; step++) {
+    const next = { x: point.x + Math.sign(dx), y: point.y + Math.sign(dy) }, key = state.keyOf(next);
+    if (next.x < 0 || next.x >= state.SIZE || next.y < 0 || next.y >= state.HEIGHT
+      || state.obstacles.has(key) || state.terrain.get(key) === 'void' || state.isWater(state.terrain.get(key))
+      || entities.some(unit => unit !== target && unit.hp > 0 && state.keyOf(unit.position) === key)) break;
+    point = next;
+  }
+  return point;
+};
+
 // Ось фиксируется по исходному положению; диагональ сдвигается на одну клетку.
 window.getTonguePullDestination = function(caster, target, entities = window.gameState.entities) {
   if (window.hasActiveState(target, 'heavy')) return { ...target.position };
@@ -224,6 +241,14 @@ window.applySpellEffect = function(spell, target, caster, deps, sparkTargets = n
       renderPosition();
       // Сторона определяется относительно кастера, включая умение вражеского ИИ.
       if (isAlly(directTarget) !== isAlly(caster)) applyDamage(adjustedSpell, directTarget, caster);
+    }
+  } else if (spell.isShieldBash) {
+    if (directTarget) {
+      applyDamage(adjustedSpell, directTarget, caster);
+      if (directTarget.hp > 0) {
+        directTarget.position = window.getShieldBashDestination(caster, directTarget);
+        renderPosition();
+      }
     }
   } else if (spell.isPowerHour) {
     const area = new Set(affectedCells(target, spell, caster, entities, obstacles, terrain, keyOf, SIZE, HEIGHT).map(keyOf));

@@ -25,7 +25,7 @@
     hide();
     tooltip=document.createElement('div');tooltip.className='spell-tooltip equipment-tooltip';tooltip.setAttribute('role','tooltip');
     const heading=document.createElement('h3');heading.className='spell-title';heading.textContent=item?.name??window.EQUIPMENT_SLOTS[slot]??'Расходник';tooltip.append(heading);
-    const line=(label,value)=>{const p=document.createElement('p');p.textContent=`${label}: ${value}`;tooltip.append(p);};
+    const line=(label,value,color)=>{const p=document.createElement('p');p.textContent=`${label}: ${value}`;if(color)p.style.color=color;tooltip.append(p);};
     if(!item)line('Слот для',allowed[slot]);
     else if(item.attack){
       const a=item.attack;
@@ -53,13 +53,16 @@
     if(item?.consumableSlots!==undefined)line('Слоты расходников',item.consumableSlots);
     const requiredSkill=window.HeroSkillRules.equipmentSkill(item);
     if(requiredSkill)line(window.HeroSkillRules.requiresEquipmentSkill(item)?'Требуется':'Навык',window.HeroSkills.BY_ID[requiredSkill].name);
-    const failure=window.HeroSkillRules.equipmentSpellFailure(item);if(failure)line('SFC',`+${failure}%`);
+    const failure=window.HeroSkillRules.equipmentSpellFailure(item,entity);if(failure||item?.equipmentType==='shield')line('SFC',`+${failure}%`);
     for(const [key,value] of Object.entries(item?.modifiers??{})) {
       const effective=item.ac!==undefined&&window.isArmorBroken(item)?Math.floor(value*.25):value;
       const amount=`${effective>=0?'+':''}${effective}`;
       if(['maxHP','maxWP','maxAP','maxMP','mp'].includes(key)){
         const p=document.createElement('p');p.textContent=`${amount} ${modifierNames[key]}`;tooltip.append(p);
-      }else line(modifierNames[key]??key,amount);
+      }else {
+        const active=window.HeroSkillRules.equipmentModifierActive(entity,item,key);
+        line(modifierNames[key]??key,`${amount}${active?'':' (неактивно)'}`,active?undefined:'#999999');
+      }
     }
     (anchor.closest('dialog[open]')??document.body).append(tooltip);
     const r=anchor.getBoundingClientRect();tooltip.style.left=`${Math.max(8,Math.min(r.left,innerWidth-tooltip.offsetWidth-8))}px`;tooltip.style.top=`${Math.max(8,Math.min(r.bottom+8,innerHeight-tooltip.offsetHeight-8))}px`;

@@ -55,7 +55,8 @@
     if(requiredSkill)line(window.HeroSkillRules.requiresEquipmentSkill(item)?'Требуется':'Навык',window.HeroSkills.BY_ID[requiredSkill].name);
     const failure=window.HeroSkillRules.equipmentSpellFailure(item,entity);if(failure||item?.equipmentType==='shield')line('SFC',`+${failure}%`);
     for(const [key,value] of Object.entries(item?.modifiers??{})) {
-      const effective=item.ac!==undefined&&window.isArmorBroken(item)?Math.floor(value*.25):value;
+      const brokenBlock=window.HeroSkillRules.isShieldBroken(item)&&['blo','guaranteedBlocks'].includes(key);
+      const effective=brokenBlock?0:item.ac!==undefined&&window.isArmorBroken(item)?Math.floor(value*.25):value;
       const amount=`${effective>=0?'+':''}${effective}`;
       if(['maxHP','maxWP','maxAP','maxMP','mp'].includes(key)){
         const p=document.createElement('p');p.textContent=`${amount} ${modifierNames[key]}`;tooltip.append(p);

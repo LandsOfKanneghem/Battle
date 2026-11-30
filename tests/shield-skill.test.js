@@ -26,10 +26,29 @@ test('novice equips a shield but cannot use its block; expert enables block and 
   assert.equal(ctx.getEffectiveStat(hero,'blo'),0);assert.equal(ctx.getEffectiveStat(hero,'sfc'),20);
   hero.blo=7;assert.equal(ctx.getEffectiveStat(hero,'blo'),7,'other block sources stay active');
   hero.skills.push('shield-2');assert.equal(ctx.getEffectiveStat(hero,'blo'),22);assert.equal(ctx.getEffectiveStat(hero,'sfc'),10);
-  hero.Equipment.leftHand.durability=0;assert.equal(ctx.getEquipmentBonus(hero,'blo'),3,'broken item keeps floor(25%) bonus');
+  hero.Equipment.leftHand.durability=0;assert.equal(ctx.getEquipmentBonus(hero,'blo'),0,'a broken shield cannot block');
+  assert.equal(ctx.getEffectiveStat(hero,'blo'),7,'block from other sources remains');
   assert.equal(ctx.getEffectiveStat(hero,'sfc'),10);
   assert.equal(ctx.HeroSkillRules.equipmentSpellFailure({equipmentType:'shield',spellFailure:5},hero),0);
   assert.equal(ctx.HeroSkillRules.equipmentSpellFailure({equipmentType:'shield',spellFailure:25},hero),15);
+});
+
+test('the breaking hit can use the shield block, but subsequent hits cannot; indestructible shields keep blocking',()=>{
+  const {ctx,hero,target,bash}=setup(['shield-1','shield-2'],'lion-shield');
+  hero.Equipment.leftHand.durability=1;
+  const attack={abilityType:'weapon-strike',damageBase:10,damagePerStr:1,damage:12,damageType:'physical',noCrit:true};
+  target.attributes.str=2;ctx.Math.random=()=>0;
+  assert.equal(ctx.getBlockChance(attack,target,hero),15);
+  const before=hero.hp,expected=ctx.damageBreakdown(attack,hero,target,false,true).hpDamage;
+  ctx.applyDamage(attack,hero,target);
+  assert.equal(hero.hp,before-expected);assert.equal(hero.Equipment.leftHand.durability,0);
+  assert.equal(ctx.getEffectiveStat(hero,'blo'),0);assert.equal(ctx.getBlockChance(attack,target,hero),0);
+  const after=hero.hp,unblocked=ctx.damageBreakdown(attack,hero,target,false,false).hpDamage;
+  ctx.Math.random=()=>{throw Error('broken shield must not roll block');};
+  ctx.applyDamage(attack,hero,target);assert.equal(hero.hp,after-unblocked);
+  assert(ctx.canPrepareSpell(bash()),'the change affects blocking, not shield abilities');
+  hero.Equipment.leftHand.indestructible=true;
+  assert.equal(ctx.getEquipmentBonus(hero,'blo'),15,'zero durability does not break an indestructible item');
 });
 
 test('Shield Bash is a level-less ability with fixed range and its own AP, use and cooldown counters',()=>{

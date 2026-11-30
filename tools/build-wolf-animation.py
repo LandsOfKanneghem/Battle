@@ -31,8 +31,14 @@ half = idle.width // 2
 poses = [idle.crop((col * half, 0, (col + 1) * half, idle.height)) for col in range(2)]
 poses = [pose.crop(pose.getbbox()) for pose in poses]
 idle_scale = 50 / max(pose.height for pose in poses)
+# The front-facing resting wolf bares its teeth, matching the original side
+# pose. Keep its existing footprint and leave the rear-facing artwork intact.
+front = Image.open(ROOT / 'assets/homm2/sources/wolf-front-idle-snarl-source.png').convert('RGBA')
+front.putalpha(front.getchannel('A').point(lambda alpha: 255 if alpha >= 128 else 0))
+front = front.crop(front.getbbox())
 for col, pose in enumerate(poses, 1):
-    pose = pose.resize((round(pose.width * idle_scale), round(pose.height * idle_scale)), Image.Resampling.NEAREST)
+    size = (round(pose.width * idle_scale), round(pose.height * idle_scale))
+    pose = (front if col == 1 else pose).resize(size, Image.Resampling.NEAREST)
     sheet.alpha_composite(pose, (col * 72 + (72 - pose.width) // 2, 6 * 86 + 81 - pose.height))
 assert sheet.crop((0, 6 * 86, 72, 7 * 86)).tobytes() == original.tobytes()
 sheet.save(ROOT / 'assets/homm2/animations/wolf.png', optimize=True)

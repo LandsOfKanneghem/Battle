@@ -98,7 +98,7 @@ window.rebuildEquipmentSpells = function(entity) {
   entity.spellPages=pages.map(page=>page.map(id=>{
     if(id===null)return null;
     if(!resolved.has(id)){
-      const definition=id==='weapon-attack'?weapon:definitions.find(spell=>spell.id===id);
+      const definition=window.getSpellDefinitionForCaster(id==='weapon-attack'?weapon:definitions.find(spell=>spell.id===id),entity);
       const previous=id==='weapon-attack'?previousWeapon:old.get(id);
       const spell=definition?{...definition,cooldown:previous?.cooldown??0,usesThisTurn:previous?.usesThisTurn??0,usesTotal:previous?.usesTotal??0,
         ...(id==='weapon-attack'?{fromEquipment:true}:{}),

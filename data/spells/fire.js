@@ -16,6 +16,7 @@ SPELL_SCHOOLS.fire = [{
   stackable: false,
   apCost: 3, maxUsesPerTurn: 2, maxCooldown: 0,
   range: 6, minRange: 1, modifiable: true, noLOS: false, isAOE: false, aoeSize: 1,
+  expert: { damageBase: 4, range: 7 },
   target: 'any',
   svg: `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 2 Q24 14 32 17 Q40 29 28 36 Q10 43 6 29 Q3 20 13 12 L12 24 Q22 19 20 2" fill="#f65a25"/><path d="M22 17 Q35 34 21 35 Q11 34 15 25 L19 28 Z" fill="#ffdc36"/></svg>`
 }, {
@@ -41,6 +42,7 @@ SPELL_SCHOOLS.fire = [{
   stackable: false,
   apCost: 3, maxUsesPerTurn: 1, maxCooldown: 1,
   range: 1, minRange: 1, modifiable: false, noLOS: false, isAOE: true, aoeSize: 3,
+  expert: { damageBase: 8 },
   isCone: true, target: 'any',
   svg: `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 23 Q1 14 10 3 L14 13 L20 1 L25 13 L33 5 Q42 25 30 34 H11 Z" fill="#fa642b"/><path d="M12 34 L9 23 Q9 19 12 21 L16 25 V13 Q16 10 19 12 V22 V10 Q21 7 23 11 V23 V14 Q26 11 27 15 V25 L30 21 Q34 20 32 26 L28 35 Z" fill="#ffd18b" stroke="#a95429"/><path d="M16 38 H28" stroke="#ffe4ac" stroke-width="2"/></svg>`
 }, {
@@ -49,6 +51,7 @@ SPELL_SCHOOLS.fire = [{
   stateId: 'adrenaline', durationBase: 2, durationPerInt: 0.025, stackable: false,
   apCost: 1, maxUsesPerTurn: 1, maxCooldown: 4,
   range: 4, minRange: 0, modifiable: false, noLOS: false, isAOE: false, aoeSize: 1,
+  expert: { maxCooldown: 3, range: 5 },
   target: 'ally',
   effectDescription: 'Адреналин',
   svg: ADRENALINE.icon
@@ -59,6 +62,7 @@ SPELL_SCHOOLS.fire = [{
   durationBase: 3, durationPerInt: 0.05, stackable: false,
   apCost: 2, maxUsesPerTurn: 1, maxCooldown: 2,
   range: 4, minRange: 0, modifiable: true, isAOE: false, aoeSize: 1,
+  expert: { maxCooldown: 1, range: 5, shieldAmount: 5 },
   isElementalShield: true, target: 'ally', shieldAmount: 2, effectValuePerLvl: 0.25,
   svg: `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M7 19 Q1 10 12 2 L16 11 L25 1 L28 12 L36 7 Q41 25 26 35 H13 Z" fill="#f65a25"/><path d="M9 15 L20 10 L31 15 L29 28 Q26 34 20 37 Q14 34 11 28 Z" fill="#6d3f27" stroke="#ffce68" stroke-width="2"/><path d="M20 15 L17 23 H23 L20 31" fill="none" stroke="#ffe3a0" stroke-width="2"/></svg>`
 }];

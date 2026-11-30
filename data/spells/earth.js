@@ -5,6 +5,8 @@ SPELL_SCHOOLS.earth = [{
   durationBase: 3, durationPerInt: 0.05, stackable: false,
   apCost: 2, maxUsesPerTurn: 1, maxCooldown: 3,
   range: 4, minRange: 0, modifiable: false, noLOS: false, isAOE: false, aoeSize: 1,
+  expert: { maxCooldown: 2, range: 5, stoneDamageBonus: 4, stoneRangeBonus: 1,
+    effectDescription: '+4 урона землей и +1 дальности метательным снарядам' },
   target: 'ally', isEnchantStones: true, stoneDamageBonus: 2, stoneRangeBonus: 0,
   effectDescription: '+2 урона землей и +0 дальности метательным снарядам',
   iconPath: 'assets/homm2/spell-enchant-stones.png',
@@ -15,6 +17,7 @@ SPELL_SCHOOLS.earth = [{
   stateId: 'slowness', durationBase: 2, durationPerInt: 0.025, stackable: false,
   apCost: 3, maxUsesPerTurn: 1, maxCooldown: 3,
   range: 4, minRange: 0, modifiable: true, isAOE: false, aoeSize: 1,
+  expert: { maxCooldown: 2, range: 5 },
   target: 'enemy', canCastOnAnyCell: true,
   effectDescription: 'Медлительность',
   svg: `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M3 24 Q0 17 12 17 Q17 9 25 17 Q39 15 37 25 Q40 35 21 35 Q4 38 3 24" fill="#78522f" stroke="#bc8c50"/><ellipse cx="20" cy="24" rx="10" ry="4" fill="none" stroke="#c49e68"/><circle cx="29" cy="11" r="3" fill="#916337"/></svg>`
@@ -24,6 +27,7 @@ SPELL_SCHOOLS.earth = [{
   stateId: 'heavy', durationBase: 2, durationPerInt: 0, stackable: false,
   apCost: 2, maxUsesPerTurn: 1, maxCooldown: 3,
   range: 4, minRange: 0, modifiable: false, noLOS: false, isAOE: false, aoeSize: 1,
+  expert: { maxCooldown: 2, range: 5 },
   target: 'any', canCastOnAnyCell: true,
   effectDescription: 'Тяжесть',
   svg: HEAVY.icon
@@ -34,6 +38,7 @@ SPELL_SCHOOLS.earth = [{
   durationBase: 3, durationPerInt: 0.05, stackable: false,
   apCost: 2, maxUsesPerTurn: 1, maxCooldown: 2,
   range: 4, minRange: 0, modifiable: true, noLOS: false, isAOE: false, aoeSize: 1,
+  expert: { maxCooldown: 1, range: 5, shieldAmount: 4 },
   isElementalShield: true, target: 'ally', shieldAmount: 2, effectValuePerLvl: 0.2,
   svg: `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M9 5 L20 2 L32 7 L35 21 L29 33 L20 38 L8 32 L4 18 Z" fill="#858e98" stroke="#cdd4db" stroke-width="2"/><path d="M20 3 L17 13 L23 20 L17 28 L20 37 M17 13 L5 17 M23 20 L34 16 M17 28 L9 32 M23 20 L29 32" fill="none" stroke="#434e5a" stroke-width="2"/><path d="M10 8 L14 7 M27 9 L29 12" stroke="#e3e7eb" stroke-width="2" stroke-linecap="round"/></svg>`
 }, {
@@ -43,6 +48,7 @@ SPELL_SCHOOLS.earth = [{
   durationBase: 3, durationPerInt: 0.05, stackable: false,
   apCost: 2, maxUsesPerTurn: 1, maxCooldown: 2,
   range: 4, minRange: 0, modifiable: true, isAOE: false, aoeSize: 1,
+  expert: { maxCooldown: 1, range: 5, shieldAmount: 5 },
   isElementalShield: true, target: 'ally', shieldAmount: 2, effectValuePerLvl: 0.25,
   svg: `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M7 10 L20 3 L33 10 L31 27 Q28 34 20 38 Q12 34 9 27 Z" fill="#775035" stroke="#dfbd7d" stroke-width="2"/><path d="M12 28 L18 16 L22 21 L25 18 L30 28 Z" fill="#d5b18a" stroke="#f3d9a3"/></svg>`
 }];

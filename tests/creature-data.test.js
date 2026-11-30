@@ -96,7 +96,7 @@ test('map hero progression replaces class attributes before derived stats, equip
   assert.equal(wolf.level, ctx.CREATURE_TEMPLATES.wolf.level);
 });
 
-test('hero skills persist independently without changing combat stats or spell books', () => {
+test('hero skills persist independently without changing base stats or the spell book layout', () => {
   const ctx = setup();
   for (const file of ['mapEquipment.js', 'heroProgression.js', 'heroSkills.js', 'combat.js']) {
     vm.runInContext(fs.readFileSync(path.join(root, file), 'utf8'), ctx);
@@ -111,7 +111,14 @@ test('hero skills persist independently without changing combat stats or spell b
     assert.notEqual(skilled.skills, baseline.skills);
     for (const key of ['maxHP', 'maxWP', 'maxAP', 'maxMP', 'maxSpellCasts', 'maxHitCount']) assert.equal(skilled[key], baseline[key]);
     assert.equal(JSON.stringify(skilled.initialStats), JSON.stringify(baseline.initialStats));
-    assert.equal(JSON.stringify(skilled.availableSpells), JSON.stringify(baseline.availableSpells));
+    assert.equal(JSON.stringify(skilled.spellPages.map(page => page.map(spell => spell?.id))),
+      JSON.stringify(baseline.spellPages.map(page => page.map(spell => spell?.id))));
+    for (const spell of skilled.availableSpells) {
+      const base = baseline.availableSpells.find(other => other.id === spell.id);
+      if (spell.magicSchool === 'water' && spell.expert) {
+        for (const [key, value] of Object.entries(spell.expert)) assert.equal(spell[key], value, spell.id);
+      } else assert.equal(JSON.stringify(spell), JSON.stringify(base), spell.id);
+    }
   }
 });
 

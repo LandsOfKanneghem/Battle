@@ -1,0 +1,125 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const path = require('node:path');
+const root = path.join(__dirname, '..');
+
+function setup() {
+  let time = 0, serial = 0;
+  const timers = new Map(), motions = [];
+  const node = () => ({ attrs: {}, events: {}, dataset: {},
+    setAttribute(key, value) { this.attrs[key] = String(value); },
+    addEventListener(key, callback) { this.events[key] = callback; } });
+  const ctx = { CREATURE_TEMPLATES: {},
+    setTimeout: (callback, delay) => { const id = ++serial; timers.set(id, { callback, at: time + delay }); return id; },
+    clearTimeout: id => timers.delete(id),
+    createCreatureSvg: () => ({ ...node(), innerHTML: '<image href="static.png"/>', image: node(), group: node(),
+      querySelector(selector) { return selector === '[data-animation-atlas]' ? this.image : this.group; },
+      animate(frames, options) { const motion = { frames, options, cancelled: false, cancel() { this.cancelled = true; } }; motions.push(motion); return motion; } }),
+    gameState: { battleVersion: 1, turnVersion: 1, SIZE: 12, entities: [],
+      battlefield: { classList: { remove() {} } },
+      cells: Array.from({ length: 144 }, (_, i) => ({ getBoundingClientRect: () => ({ left: i % 12 * 48, top: Math.floor(i / 12) * 48 }) })) } };
+  ctx.window = ctx; vm.createContext(ctx);
+  for (const file of ['data/creatures/wolf.js', 'creatureAnimations.js']) vm.runInContext(fs.readFileSync(path.join(root, file), 'utf8'), ctx);
+  const create = (type = 'wolf') => {
+    const entity = { id: type, type, hp: 30, mp: 5, position: { x: 2, y: 2 }, svg: ctx.createCreatureSvg(type) };
+    ctx.gameState.entities.push(entity); return entity;
+  };
+  function advance(ms) {
+    const end = time + ms;
+    for (;;) {
+      const next = [...timers].filter(([, t]) => t.at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0];
+      if (!next) break;
+      time = next[1].at; timers.delete(next[0]); next[1].callback();
+    }
+    time = end;
+  }
+  return { ctx, create, advance, timers, motions };
+}
+
+test('wolf atlas contains every declared frame at the expected resolution', () => {
+  const { ctx } = setup(), config = ctx.CREATURE_TEMPLATES.wolf.appearance.animations;
+  const png = fs.readFileSync(path.join(root, config.spriteSheet));
+  assert.equal(png.readUInt32BE(16), config.columns * config.frameWidth);
+  assert.equal(png.readUInt32BE(20), config.rows * config.frameHeight);
+  for (const direction of Object.values(config.directions)) {
+    for (const frame of [direction.idle, ...direction.walk, ...direction.attack]) assert(frame >= 0 && frame < config.columns * config.rows);
+  }
+});
+
+test('four movement directions select matching frames; only left is mirrored', () => {
+  const { ctx, create, advance, motions } = setup(), wolf = create();
+  for (const [direction, from] of [['up', { x: 2, y: 3 }], ['down', { x: 2, y: 1 }],
+    ['right', { x: 1, y: 2 }], ['left', { x: 3, y: 2 }]]) {
+    let done = 0;
+    assert(ctx.playCreatureWalk(wolf, from, () => done++));
+    assert.equal(wolf.svg.dataset.facing, direction);
+    assert.equal(wolf.svg.group.attrs.transform.includes('scale(-1 1)'), direction === 'left');
+    const first = wolf.svg.dataset.animationFrame;
+    advance(70); assert.notEqual(wolf.svg.dataset.animationFrame, first);
+    advance(209); assert.equal(done, 0);
+    advance(1); assert.equal(done, 1); assert.equal(wolf.svg.dataset.animation, 'idle');
+    assert.equal(wolf.mp, 5); assert.deepEqual(wolf.position, { x: 2, y: 2 });
+    assert(motions.at(-1).cancelled);
+  }
+});
+
+test('attack turns toward its target, plays once and calls completion exactly once', () => {
+  const { ctx, create, advance } = setup(), wolf = create();
+  let hits = 0;
+  assert(ctx.playCreatureAttack(wolf, { x: 2, y: 1 }, () => hits++));
+  assert.equal(wolf.svg.dataset.facing, 'up');
+  assert.equal(wolf.svg.dataset.animation, 'attack');
+  advance(200); assert.equal(wolf.svg.dataset.animationFrame, 22); assert.equal(hits, 0);
+  advance(200); assert.equal(hits, 1); assert.equal(wolf.svg.dataset.animation, 'idle');
+  advance(1000); assert.equal(hits, 1);
+});
+
+test('static creatures keep their artwork and return control to the existing code', () => {
+  const { ctx, create, timers } = setup();
+  for (const type of ['black-wolf', 'hound', 'hill-giant', 'wizard']) {
+    const unit = create(type), original = unit.svg.innerHTML;
+    const unexpected = () => assert.fail('static units must use the existing callback');
+    assert.equal(ctx.playCreatureWalk(unit, { x: 1, y: 2 }, unexpected), false);
+    assert.equal(ctx.playCreatureAttack(unit, { x: 1, y: 2 }, unexpected), false);
+    assert.equal(unit.svg.innerHTML, original);
+  }
+  assert.equal(timers.size, 0);
+});
+
+test('map resets and turn changes cannot deliver delayed attacks into another battle or turn', () => {
+  for (const cancel of ['reset', 'battleVersion', 'turnVersion', 'death']) {
+    const { ctx, create, advance, timers, motions } = setup(), wolf = create();
+    let hits = 0;
+    ctx.playCreatureAttack(wolf, { x: 2, y: 3 }, () => hits++);
+    if (cancel === 'reset') ctx.resetCreatureAnimations();
+    else if (cancel === 'death') { wolf.hp = 0; ctx.stopCreatureAnimation(wolf); }
+    else ctx.gameState[cancel]++;
+    advance(1000);
+    assert.equal(hits, 0); assert.equal(timers.size, 0); assert(motions.at(-1).cancelled);
+  }
+});
+
+test('an atlas load error falls back to the static sprite and releases the pending movement', () => {
+  const { ctx, create, advance } = setup(), wolf = create();
+  let done = 0;
+  ctx.playCreatureWalk(wolf, { x: 2, y: 1 }, () => done++);
+  wolf.svg.image.events.error();
+  assert.equal(wolf.svg.innerHTML, '<image href="static.png"/>'); assert.equal(done, 1);
+  advance(1000); assert.equal(done, 1);
+  assert.equal(ctx.playCreatureWalk(wolf, { x: 2, y: 1 }, () => done++), false);
+});
+
+test('a player-controlled wolf stays movement-locked until the final frame and pays MP once per cell', () => {
+  const { ctx, create, advance } = setup(), wolf = create(), state = ctx.gameState;
+  Object.assign(state, { isAlly: () => true, activeEntityId: wolf.id, isMoving: true,
+    entryCost: () => 1, isFree: () => true, stepQueue: [{ x: 2, y: 3 }, { x: 3, y: 3 }] });
+  ctx.isFrozen = () => false; ctx.updatePanel = () => {}; ctx.renderPosition = () => {};
+  vm.runInContext(fs.readFileSync(path.join(root, 'movement.js'), 'utf8'), ctx);
+  ctx.takeStep(); assert.equal(wolf.mp, 4); assert.equal(state.isMoving, true);
+  assert.equal(wolf.svg.dataset.facing, 'down');
+  advance(280); assert.equal(wolf.mp, 3); assert.equal(state.isMoving, true);
+  assert.equal(wolf.svg.dataset.facing, 'right');
+  advance(280); assert.equal(state.isMoving, false); assert.equal(wolf.mp, 3);
+});

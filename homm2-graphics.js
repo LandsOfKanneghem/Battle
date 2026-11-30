@@ -67,6 +67,12 @@
         if (!templates[creature?.type]?.appearance.portrait) continue;
         const image = slot.querySelector('svg image');
         const url = templates[creature.type].appearance.portrait;
+        if (image?.hasAttribute('data-animation-atlas')) {
+          const thumbnail = slot.querySelector('svg');
+          thumbnail.setAttribute('viewBox', '0 0 40 40');
+          thumbnail.innerHTML = `<image href="${url}" width="40" height="40"/>`;
+          continue;
+        }
         if (image && image.getAttribute('href') !== url) {
           image.parentElement.setAttribute('viewBox', '0 0 40 40');
           image.setAttribute('href', url);

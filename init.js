@@ -129,6 +129,7 @@
     state.isSkippingTurn = false;
     state.stepQueue = [];
     state.battlefield.classList.remove('moving');
+    window.resetCreatureAnimations?.();
     state.battlefield.replaceChildren(terrainCanvas);
     const grid = document.createElement('div');
     grid.className = 'battle-grid';

@@ -205,15 +205,21 @@
       const next = path[index];
       const cost = state().entryCost(next, entity);
       if (!state().isFree(next, entity) || cost > entity.mp) { finishAITurn(entity, version); return; }
+      const previous = { ...entity.position };
       entity.position = { ...next };
       entity.mp -= cost;
       index++;
       window.renderPosition();
       window.updatePanel();
-      // Дальнобойное существо останавливается, как только появляется доступная атака.
-      const onLand = !state().isWater(state().terrain.get(state().keyOf(next)));
-      if (index >= path.length || (stopForAttack && onLand && availablePairs(entity).length)) onDone();
-      else setTimeout(step, state().STEP_MS);
+      function finishStep(animated) {
+        if (!current(entity, version)) return;
+        // Дальнобойное существо останавливается, как только появляется доступная атака.
+        const onLand = !state().isWater(state().terrain.get(state().keyOf(next)));
+        if (index >= path.length || (stopForAttack && onLand && availablePairs(entity).length)) onDone();
+        else if (animated) step();
+        else setTimeout(step, state().STEP_MS);
+      }
+      if (!window.playCreatureWalk?.(entity, previous, () => finishStep(true))) finishStep(false);
     }
     setTimeout(step, state().STEP_MS);
   }
@@ -245,6 +251,10 @@
       window.battleLog?.failure(caster, spell);
       window.playFailureAnimation(cell);
       setTimeout(() => { if (current(caster, version)) onDone(); }, 0);
+    } else if (spell.id === 'bite' && window.playCreatureAttack?.(caster, target.position, () => {
+      window.playBiteAnimation(cell); finish();
+    })) {
+      // The animated creature owns the bite timing; static creatures use the old branch below.
     } else if (spell.isCharge) {
       const route = window.getChargeRoute(caster, target.position);
       const point = route?.path.at(-1) ?? caster.position;

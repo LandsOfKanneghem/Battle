@@ -510,6 +510,9 @@ const spellAnimationHandlers = {
     ctx.setTimeout(ctx.finishCast, 500);
   },
   'bite': ctx => {
+    if (window.playCreatureAttack?.(ctx.caster, ctx.target, () => {
+      ctx.deps.playBiteAnimation(ctx.targetCell); ctx.finishCast();
+    })) return;
     ctx.deps.playBiteAnimation(ctx.targetCell);
     ctx.setTimeout(ctx.finishCast, 500);
   },

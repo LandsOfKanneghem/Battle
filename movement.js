@@ -82,16 +82,22 @@ window.takeStep = function() {
     window.updatePanel();
     return;
   }
+  const previous = { ...mover.position };
   mover.position = window.gameState.stepQueue.shift();
   mover.mp -= window.gameState.entryCost(mover.position, mover);
   window.renderPosition();
-  if (window.gameState.stepQueue.length > 0) {
-    window.scheduleBattleStep();
-  } else {
-    window.gameState.isMoving = false;
-    window.gameState.battlefield.classList.remove('moving');
+  function finishStep(animated) {
+    if (window.gameState.stepQueue.length > 0) {
+      if (animated) window.takeStep();
+      else window.scheduleBattleStep();
+    } else {
+      window.gameState.isMoving = false;
+      window.gameState.battlefield.classList.remove('moving');
+    }
+    window.updatePanel();
   }
-  window.updatePanel();
+  if (window.playCreatureWalk?.(mover, previous, () => finishStep(true))) window.updatePanel();
+  else finishStep(false);
 };
 
 window.endTurn = function() {
@@ -216,6 +222,7 @@ window.removeDefeatedEntities = function() {
     const entity = window.gameState.entities[i];
     if (entity.hp > 0) continue;
     window.battleLog?.removed(entity);
+    window.stopCreatureAnimation?.(entity);
     window.removeCasterEffects(entity.id);
     entity.svg.remove();
     window.gameState.turnSlots.get(entity.id).remove();

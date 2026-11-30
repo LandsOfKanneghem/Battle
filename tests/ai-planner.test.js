@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const root = path.join(__dirname, '..');
-function setup({ mp = 3, ap = 7, start = { x: 5, y: 3 }, mage = { x: 4, y: 6 }, warrior = { x: 5, y: 4 } } = {}) {
+function setup({ mp = 3, ap = 7, type = 'giant-toad', start = { x: 5, y: 3 }, mage = { x: 4, y: 6 }, warrior = { x: 5, y: 4 } } = {}) {
   const timers = [], casts = [], moves = [];
   const element = () => ({ hidden: true, style: {}, setAttribute() {}, appendChild() {}, remove() {},
     classList: { add() {}, remove() {} } });
@@ -23,7 +23,7 @@ function setup({ mp = 3, ap = 7, start = { x: 5, y: 3 }, mage = { x: 4, y: 6 }, 
   const state = ctx.gameState;
   for (let y = 0; y < 12; y++) for (let x = 0; x < 12; x++) state.terrain.set(`${x},${y}`, 'grass');
   state.cells = Array.from({ length: 144 }, element);
-  const toad = ctx.createCreature('giant-toad', start), wizard = ctx.createCreature('wizard', mage), fighter = ctx.createCreature('warrior', warrior);
+  const toad = ctx.createCreature(type, start), wizard = ctx.createCreature('wizard', mage), fighter = ctx.createCreature('warrior', warrior);
   state.entities = [toad, wizard, fighter];state.activeEntityId = toad.id;state.turnVersion = 1;
   toad.mp = mp; toad.ap = ap;
   ctx.renderPosition = () => moves.push({ ...toad.position });
@@ -46,6 +46,43 @@ test('walks past an immediately attackable armored warrior to bite the vulnerabl
   assert(h.moves.length > 0);
   assert(h.casts.some(c => c.id === 'poison-bite' && c.target === h.wizard.id));
   assert(!h.casts.some(c => c.target === h.fighter.id));
+});
+
+for (const [id,mage] of [['boulder-smash',{x:5,y:4}],['boulder-throw',{x:5,y:6}]]) {
+  test(`giant's innate ${id} can damage a target while the giant is disarmed`,()=>{
+    const h=setup({type:'hill-giant',mp:0,ap:5,start:{x:5,y:3},mage,warrior:{x:11,y:11}});
+    h.toad.availableSpells=h.toad.availableSpells.filter(s=>s.id===id);
+    h.ctx.applyState(h.toad,{id:'disarmed',duration:1,casterId:'enemy'});
+    const hp=h.wizard.hp;h.turn();
+    assert.deepEqual(h.casts.map(c=>c.id),[id]);assert(h.wizard.hp<hp);
+  });
+  test(`giant uses innate ${id} while disarmed, even when its only attack must spend a guaranteed dodge`,()=>{
+    const h=setup({type:'hill-giant',mp:0,ap:5,start:{x:5,y:3},mage,warrior:{x:11,y:11}});
+    h.toad.availableSpells=h.toad.availableSpells.filter(s=>s.id===id);
+    h.ctx.applyState(h.toad,{id:'disarmed',duration:1,casterId:'enemy'});
+    h.wizard.guaranteedEvasions=1;
+    const attack=h.toad.availableSpells[0];assert(!attack.fromEquipment);assert(!attack.requiresWeapon);
+    assert(!h.ctx.isWeaponActionBlocked(attack,h.toad));
+    const plan=h.ctx.planAIAction(h.toad);assert(plan, 'AI must attempt to remove the dodge even when no HP damage is possible this turn');
+    assert.equal(plan.spellId,id);assert.equal(h.wizard.guaranteedEvasionsUsed,0);
+    const hp=h.wizard.hp;h.turn();
+    assert.deepEqual(h.casts.map(c=>c.id),[id]);assert.equal(h.wizard.hp,hp);assert.equal(h.wizard.guaranteedEvasionsUsed,1);
+    assert.equal(h.toad.ap,1);
+  });
+}
+
+test('a fully absorbed single giant attack can still remove a guaranteed block',()=>{
+  const h=setup({type:'hill-giant',mp:0,ap:5,start:{x:5,y:3},mage:{x:5,y:4},warrior:{x:11,y:11}});
+  h.wizard.guaranteedBlocks=1;h.wizard.attributes.str=100;
+  const plan=h.ctx.planAIAction(h.toad);assert(plan);assert.equal(h.wizard.guaranteedBlocksUsed,0);
+  const hp=h.wizard.hp;h.turn();assert.equal(h.casts.length,1);
+  assert.equal(h.wizard.hp,hp);assert.equal(h.wizard.guaranteedBlocksUsed,1);
+});
+
+test('AI still prefers real damage over merely spending a guaranteed defense',()=>{
+  const h=setup({type:'hill-giant',mp:0,ap:5,start:{x:5,y:3},mage:{x:4,y:3},warrior:{x:5,y:4}});
+  h.wizard.guaranteedEvasions=1;
+  assert.equal(h.plan().targetId,h.fighter.id);
 });
 
 test('AI plans through a guaranteed dodge to a second hit without consuming live evasion during planning',()=>{

@@ -49,7 +49,8 @@ window.equipmentSpellDefinitions = function(template, equipment, defaults, entit
     range: weapon?.range ?? 1, minRange: weapon?.minRange ?? 1, modifiable: weapon?.modifiable ?? false, noLOS: weapon?.noLOS ?? false, isAOE: weapon?.isAOE ?? false, aoeSize: weapon?.aoeSize ?? 1,
     target: 'enemy', canCastOnAnyCell: true, requiresWeapon: true, requiresFencing: true, isDisarmingStrike: true,
     effectDescription: 'Обезоружен', equipmentAnimation: 'melee',
-    iconPath: weapon?.iconPath ?? 'assets/equipment/sword.png', svg: weapon?.svg
+    iconPath: 'assets/homm2/spell-disarming-strike.png',
+    svg: '<svg viewBox="0 0 64 64" aria-hidden="true"><image href="assets/homm2/spell-disarming-strike.png" width="64" height="64"/></svg>'
   });
   return definitions.map(spell => {
     if (!weapon || (!spell.isMaimingStrike && !spell.isCharge)) return spell;

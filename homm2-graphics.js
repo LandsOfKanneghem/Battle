@@ -17,7 +17,8 @@
     if (spell.iconPath || spellArt.has(spell.id)) spell.svg = icon(spell.iconPath ?? `${artRoot}spell-${spell.id}.png`);
   }
   for (const state of stateTypes.values()) {
-    state.icon = state.id === 'invisibility' ? sprite('spell-turn-invisible') : sprite(`state-${state.id}`);
+    state.icon = state.iconPath ? icon(state.iconPath)
+      : state.id === 'invisibility' ? sprite('spell-turn-invisible') : sprite(`state-${state.id}`);
   }
 
   const createSvg = window.createCreatureSvg;

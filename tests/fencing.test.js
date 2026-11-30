@@ -48,6 +48,16 @@ test('expert adds one guaranteed evasion and Disarm inherits the active weapon w
   const mage=setup(['sword-1','fencing-1','fencing-2'],'wizard');assert(mage.find('disarming-strike'),'skill is not warrior-only');
 });
 
+test('Disarm ability and state share the new 64px icon regardless of equipped weapon',()=>{
+  const {ctx,find,equip}=setup();const icon=find('disarming-strike').iconPath;
+  const png=fs.readFileSync(path.join(root,icon));assert.equal(png.readUInt32BE(16),64);assert.equal(png.readUInt32BE(20),64);
+  const state=vm.runInContext("stateTypes.get('disarmed')",ctx);assert(state.icon.includes(icon));
+  assert(equip('iron-dagger'));assert.equal(find('disarming-strike').iconPath,icon);
+  ctx.document.addEventListener=()=>{};
+  vm.runInContext(fs.readFileSync(path.join(root,'homm2-graphics.js'),'utf8'),ctx);
+  assert(state.icon.includes(icon),'graphics decoration preserves the shared state icon');
+});
+
 test('fencing ATT damage survives STR blocking and follows Weakness rounding',()=>{
   const {ctx,hero,target,deps,find}=setup(['sword-1','fencing-1']);
   target.attributes.str=3;target.blo=100;

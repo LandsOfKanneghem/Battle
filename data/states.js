@@ -130,9 +130,10 @@ const WEAK_POISON = {
 };
 const DISARMED = {
   id: 'disarmed', name: 'Обезоружен', duration: 1, stackable: false, mpBonus: 0, initiativeBonus: 0,
+  iconPath: 'assets/homm2/spell-disarming-strike.png',
   description: 'Цель не может использовать надетое оружие и приёмы от него. Не влияет на врождённые атаки.',
   casterName: '', suppressed: false, overrides: [], neutralizes: [], blocks: [], permanent: false, innate: false,
-  icon: '<svg viewBox="0 0 64 64" aria-hidden="true"><image href="assets/equipment/sword.png" width="64" height="64"/><path d="M9 9L55 55" stroke="#601a17" stroke-width="10"/><path d="M9 9L55 55" stroke="#ff6547" stroke-width="5"/></svg>'
+  icon: '<svg viewBox="0 0 64 64" aria-hidden="true"><image href="assets/homm2/spell-disarming-strike.png" width="64" height="64"/></svg>'
 };
 const MAIMED = {
   id: 'maimed', name: 'Увечье', duration: 2, stackable: false, mpBonus: -2, initiativeBonus: 0,

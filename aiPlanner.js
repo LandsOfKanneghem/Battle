@@ -168,7 +168,7 @@
     }, 0);
   }
   function compare(a, b) {
-    return b.score - a.score || b.resources - a.resources || a.order - b.order;
+    return b.score - a.score || b.defensesSpent - a.defensesSpent || b.resources - a.resources || a.order - b.order;
   }
   window.planAIAction = function(actor) {
     const map = window.gameState;
@@ -201,9 +201,14 @@
               const next = { outcomes, first: node.first ?? position.commands[0]
                 ?? { kind: 'cast', spellId: spell.id, targetId: target.id }, order: order++ };
               next.score = value(next, initial);
+              // A slow attacker may have only one attempt per turn. Removing a
+              // guaranteed dodge/block is useful even when this turn deals no HP damage.
+              next.defensesSpent = outcomes.reduce((sum, w) => sum + w.probability * (
+                (w.target.guaranteedEvasionsUsed ?? 0) - (initial.target.guaranteedEvasionsUsed ?? 0)
+                + (w.target.guaranteedBlocksUsed ?? 0) - (initial.target.guaranteedBlocksUsed ?? 0)), 0);
               next.resources = outcomes.reduce((sum, w) => sum + w.probability * (w.actor.ap * 10 + w.actor.mp), 0);
               candidates.push(next);
-              if (next.score > 0 && (!best || compare(next, best) < 0)) best = next;
+              if ((next.score > 0 || next.score === 0 && next.defensesSpent > 0) && (!best || compare(next, best) < 0)) best = next;
             }
           }
         }

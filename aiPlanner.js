@@ -114,10 +114,21 @@
     const charge = spell.isCharge ? window.getChargeRoute(world.actor, world.target.position, occupants(world)) : null;
     if (charge?.path.length) world.actor.position = { ...charge.path.at(-1) };
     spend(world.actor, spell);
-    const probability = (spell.abilityType === 'spell' ? 1 - Math.max(0, Math.min(100,
-      window.getEffectiveStat(world.actor, 'sfc'))) / 100 : 1)
-      * (spell.isShot || spell.abilityType === 'weapon-strike' ? window.getHitChance(spell, world.actor, world.target) / 100 : 1);
+    const success = spell.abilityType === 'spell' ? 1 - Math.max(0, Math.min(100,
+      window.getEffectiveStat(world.actor, 'sfc'))) / 100 : 1;
     const outcomes = [];
+    // SFC failure never reaches the target and does not spend its guaranteed dodge.
+    if (success < 1) outcomes.push({ ...copy(world), probability: world.probability * (1 - success) });
+    if (success <= 0) return outcomes;
+    const attempt = copy(world);
+    attempt.probability *= success;
+    if (window.consumeGuaranteedEvasion(spell, attempt.actor, attempt.target)) {
+      outcomes.push(attempt);
+      return outcomes;
+    }
+    world = attempt;
+    const probability = spell.isShot || spell.abilityType === 'weapon-strike'
+      ? window.getHitChance(spell, world.actor, world.target) / 100 : 1;
     if (probability < 1) outcomes.push({ ...copy(world), probability: world.probability * (1 - probability) });
     if (probability > 0) {
       const hit = copy(world), actor = hit.actor, target = hit.target;
@@ -194,7 +205,7 @@
         beam = candidates.filter(n => {
           const key = JSON.stringify(n.outcomes.map(w => [w.probability, w.actor.position, w.actor.ap, w.actor.mp,
             w.actor.hp, w.actor.states, w.target.position, w.target.hp, w.target.baseES, w.target.esBonuses,
-            w.target.states, w.target.armorSources,
+            w.target.states, w.target.armorSources, w.target.guaranteedEvasionsUsed,
             w.actor.availableSpells.map(s => [s.usesThisTurn, s.cooldown]) ]));
           if (seen.has(key)) return false;
           seen.add(key); return true;

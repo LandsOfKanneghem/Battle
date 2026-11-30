@@ -273,7 +273,12 @@ window.applySpellEffect = function(spell, target, caster, deps, sparkTargets = n
       const targets = sparkTargets ?? findSparkTargets(directTarget, spell.sparkRadius, spell.sparkCount, entities);
       applyDamage(adjustedSpell, directTarget, caster);
       for (const secondary of targets) {
-        if (secondary.hp > 0) applyDamage({ ...adjustedSpell, damage: Math.floor(adjustedSpell.damage / 2) }, secondary, caster);
+        if (secondary.hp > 0) {
+          if (window.consumeGuaranteedEvasion(spell, caster, secondary)) {
+            window.battleLog?.miss(caster, secondary);
+            playMissAnimation(cells[secondary.position.y * SIZE + secondary.position.x]);
+          } else applyDamage({ ...adjustedSpell, damage: Math.floor(adjustedSpell.damage / 2) }, secondary, caster);
+        }
       }
     }
   } else if (spell.id === 'ice-arrow') {
@@ -372,6 +377,11 @@ window.applySpellEffect = function(spell, target, caster, deps, sparkTargets = n
     for (const victim of entities) {
       if (area.has(keyOf(victim.position)) && (spell.isAOE || victim.id !== caster.id)
         && (spell.target !== 'enemy' || !isAlly(victim))) {
+        if (victim !== directTarget && window.consumeGuaranteedEvasion(spell, caster, victim)) {
+          window.battleLog?.miss(caster, victim);
+          playMissAnimation(cells[victim.position.y * SIZE + victim.position.x]);
+          continue;
+        }
         applyDamage(adjustedSpell, victim, caster);
         if (spell.id === 'burning-hands') {
           // Сначала урон: Влага и Заморозка ещё защищают от текущего удара.

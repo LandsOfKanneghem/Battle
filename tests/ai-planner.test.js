@@ -48,6 +48,19 @@ test('walks past an immediately attackable armored warrior to bite the vulnerabl
   assert(!h.casts.some(c => c.target === h.fighter.id));
 });
 
+test('AI plans through a guaranteed dodge to a second hit without consuming live evasion during planning',()=>{
+  const h=setup({mp:0,ap:6,start:{x:5,y:3},mage:{x:5,y:4},warrior:{x:11,y:11}});
+  h.toad.availableSpells=h.toad.availableSpells.filter(s=>s.id==='poison-bite');
+  h.wizard.guaranteedEvasions=1;
+  assert.equal(h.plan().spellId,'poison-bite');
+  assert.equal(h.wizard.guaranteedEvasionsUsed,0,'planner changes only snapshots');
+  const hp=h.wizard.hp;
+  h.turn();
+  assert.equal(h.casts.length,2);assert(h.casts.every(c=>c.id==='poison-bite' && c.target===h.wizard.id));
+  assert.equal(h.wizard.hp,hp-13,'only the second bite deals damage');
+  assert.equal(h.ctx.getGuaranteedEvasions(h.wizard),0);
+});
+
 test('plans tongue pull then bite instead of wasting the turn attacking armor', () => {
   const h = setup({ start: { x: 5, y: 2 }, mage: { x: 5, y: 5 }, warrior: { x: 4, y: 2 }, mp: 0, ap: 6 });
   assert.equal(h.plan().spellId, 'tongue-pull');

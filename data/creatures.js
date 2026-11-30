@@ -95,6 +95,8 @@ window.captureInitialStats = function(creature) {
       baseINI: template.baseINI, ini: template.baseINI,
       baseCRI: template.baseCRI ?? 0, cri: template.baseCRI ?? 0,
       baseEVA: template.baseEVA, eva: template.baseEVA,
+      baseGuaranteedEvasions: template.baseGuaranteedEvasions ?? 0,
+      guaranteedEvasions: template.baseGuaranteedEvasions ?? 0, guaranteedEvasionsUsed: 0,
       baseSFC: template.baseSFC, sfc: template.baseSFC,
       baseBLO: template.baseBLO, blo: template.baseBLO,
       baseRA: template.baseRA, ra: template.baseRA,

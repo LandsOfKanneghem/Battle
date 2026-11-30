@@ -447,8 +447,21 @@ window.isAlliedTonguePull = function(spell, caster, target) {
     && window.gameState.isAlly(caster) === window.gameState.isAlly(target);
 };
 
+// Capacity may come from the creature, equipment or active effects; spent charges
+// survive equipment changes and round boundaries until this creature's next turn.
+window.getGuaranteedEvasions = entity => !entity ? 0 : Math.max(0,
+  Math.floor(window.getEffectiveStat(entity, 'guaranteedEvasions')) - (entity.guaranteedEvasionsUsed ?? 0));
+window.canEvadeAttack = (spell, caster, target) => !!target
+  && (spell.abilityType === 'weapon-strike' || !!spell.isShot) && !window.isAlliedTonguePull(spell, caster, target);
+window.consumeGuaranteedEvasion = function(spell, caster, target) {
+  if (!window.canEvadeAttack(spell, caster, target) || window.getGuaranteedEvasions(target) <= 0) return false;
+  target.guaranteedEvasionsUsed = (target.guaranteedEvasionsUsed ?? 0) + 1;
+  return true;
+};
+
 window.getHitChance = function(spell, caster, target) {
   if (window.isAlliedTonguePull(spell, caster, target)) return 100;
+  if (window.canEvadeAttack(spell, caster, target) && window.getGuaranteedEvasions(target) > 0) return 0;
   return Math.max(0, Math.min(100, window.getRawHitChance(spell, caster, target)));
 };
 
@@ -463,6 +476,7 @@ window.getCritChance = function(spell, caster, target) {
 
 window.shotHits = function(spell, caster, target) {
   if (window.isAlliedTonguePull(spell, caster, target)) return true;
+  if (window.consumeGuaranteedEvasion(spell, caster, target)) return false;
   return Math.random() * 100 < window.getHitChance(spell, caster, target);
 };
 

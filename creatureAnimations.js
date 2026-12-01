@@ -3,7 +3,6 @@
 (() => {
   const states = new WeakMap();
   const active = new Set();
-  let flashId = 0;
   const configFor = entity => window.CREATURE_TEMPLATES?.[entity?.type]?.appearance?.animations;
 
   function showFrame(state, frame) {
@@ -22,14 +21,6 @@
       ? `translate(${state.logicalWidth} 0) scale(-1 1)` : '');
     state.svg.dataset.facing = state.direction;
     state.svg.dataset.animationFrame = frame;
-    if (state.flash) {
-      const points = state.svg.dataset.animation === 'cast' && state.config.castFlash[frame];
-      state.flash.setAttribute('visibility', points ? 'visible' : 'hidden');
-      if (points) state.hands.forEach((hand, i) => {
-        const [x, y, radius] = points[i];
-        hand.setAttribute('transform', `translate(${x} ${y}) scale(${radius / 14})`);
-      });
-    }
   }
 
   function stop(state) {
@@ -52,15 +43,17 @@
     const { frameWidth: w, frameHeight: h } = config;
     const logical = window.CREATURE_TEMPLATES[kind].appearance.sourceSize
       ?? window.DEFAULT_CREATURE_SOURCE_SIZE ?? { width: 72, height: 86 };
-    const gradient = `creature-hand-flash-${++flashId}`;
-    const flash = config.castFlash ? `<defs><radialGradient id="${gradient}"><stop offset="0" stop-color="#000"/><stop offset=".45" stop-color="#000" stop-opacity=".95"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs><g data-animation-cast-flash visibility="hidden" pointer-events="none">${[0, 1].map(i => `<g data-animation-hand="${i}"><circle r="14" fill="url(#${gradient})"/><path d="M0 -9 L2 -4 L7 -7 L5 -2 L10 0 L5 2 L7 7 L2 5 L0 10 L-2 5 L-7 7 L-5 2 L-10 0 L-5 -2 L-7 -7 L-2 -4 Z" fill="#000"/></g>`).join('')}</g>` : '';
-    svg.innerHTML = `<g data-animation-direction><svg width="${logical.width}" height="${logical.height}" viewBox="0 0 ${w} ${h}" overflow="hidden"><image data-animation-atlas href="${config.spriteSheet}" width="${w * config.columns}" height="${h * config.rows}"/><image data-animation-idle width="${w}" height="${h}" visibility="hidden"/>${flash}</svg></g>`;
+    // A padded frame can extend its aura/attack outside the original body area,
+    // without scaling the body down or exposing adjacent frames in the atlas.
+    const viewport = config.viewport;
+    const bounds = viewport ? `x="${-viewport.x}" y="${-viewport.y}" width="${w}" height="${h}"`
+      : `width="${logical.width}" height="${logical.height}"`;
+    if (viewport) svg.dataset.animationOverflow = 'true';
+    svg.innerHTML = `<g data-animation-direction><svg ${bounds} viewBox="0 0 ${w} ${h}" overflow="hidden"><image data-animation-atlas href="${config.spriteSheet}" width="${w * config.columns}" height="${h * config.rows}"/><image data-animation-idle width="${w}" height="${h}" visibility="hidden"/></svg></g>`;
     const state = { svg, config, direction: 'right', timers: new Set(), motion: null,
       logicalWidth: logical.width,
       image: svg.querySelector('[data-animation-atlas]'), idleImage: svg.querySelector('[data-animation-idle]'),
-      group: svg.querySelector('[data-animation-direction]'),
-      flash: config.castFlash ? svg.querySelector('[data-animation-cast-flash]') : null,
-      hands: config.castFlash ? [0, 1].map(i => svg.querySelector(`[data-animation-hand="${i}"]`)) : [] };
+      group: svg.querySelector('[data-animation-direction]') };
     states.set(svg, state);
     stop(state);
     state.image.addEventListener('error', () => {
@@ -68,6 +61,7 @@
       const onDone = state.onDone;
       stop(state); states.delete(svg); svg.innerHTML = original;
       delete svg.dataset.animation; delete svg.dataset.facing; delete svg.dataset.animationFrame;
+      delete svg.dataset.animationOverflow;
       onDone?.();
     }, { once: true });
     state.idleImage.addEventListener('error', () => {

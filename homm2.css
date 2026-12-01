@@ -98,6 +98,7 @@ svg, svg image, #creature-portrait { image-rendering: auto; }
   z-index: 3; pointer-events: none; image-rendering: pixelated; filter: none; clip-path: var(--sprite-clip);
 }
 #battlefield .battle-creature image { image-rendering: pixelated; }
+#battlefield svg.battle-creature[data-animation-overflow] { overflow: visible; clip-path: none; }
 #battlefield img.obstacle { width: 48px; height: 48px; z-index: 2; image-rendering: pixelated; filter: none; }
 #battlefield svg.battle-creature, #battlefield img.obstacle { filter: brightness(var(--entity-lighting, 1)); }
 #battlefield svg.battle-creature:is(.entity-hover, .spell-target) { filter: brightness(var(--entity-lighting, 1)) url('#queue-entity-outline'); }

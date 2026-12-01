@@ -14,12 +14,8 @@ function setup() {
   const ctx = { CREATURE_TEMPLATES: {}, INVISIBILITY: { icon: '' },
     setTimeout: (callback, delay) => { const id = ++serial; timers.set(id, { callback, at: time + delay }); return id; },
     clearTimeout: id => timers.delete(id),
-    createCreatureSvg: () => ({ ...node(), innerHTML: '<image href="static.png"/>', image: node(), idleImage: node(), group: node(), flash: node(), hands: [node(), node()],
-      querySelector(selector) {
-        if (selector === '[data-animation-cast-flash]') return this.flash;
-        if (selector.startsWith('[data-animation-hand=')) return this.hands[Number(selector.match(/"(\d)"/)[1])];
-        return selector === '[data-animation-atlas]' ? this.image : selector === '[data-animation-idle]' ? this.idleImage : this.group;
-      },
+    createCreatureSvg: () => ({ ...node(), innerHTML: '<image href="static.png"/>', image: node(), idleImage: node(), group: node(),
+      querySelector(selector) { return selector === '[data-animation-atlas]' ? this.image : selector === '[data-animation-idle]' ? this.idleImage : this.group; },
       animate(frames, options) { const motion = { frames, options, cancelled: false, cancel() { this.cancelled = true; } }; motions.push(motion); return motion; } }),
     gameState: { battleVersion: 1, turnVersion: 1, SIZE: 12, entities: [],
       battlefield: { classList: { remove() {} } },
@@ -240,7 +236,7 @@ test('blue-aura Shadow uses its approved idle, four floating directions and a st
   assert.equal(shadow.svg.dataset.animation, 'idle');
 });
 
-test('Specter floats in four directions and flashes black at its hands only during the spell gesture', () => {
+test('Specter keeps its original body size while padded frames contain the aura and baked hand flashes', () => {
   const { ctx, create, advance } = setup(), specter = create('specter');
   const appearance = ctx.CREATURE_TEMPLATES.specter.appearance, config = appearance.animations;
   assert.equal(appearance.sourceSize.width, 144); assert.equal(appearance.sourceSize.height, 172);
@@ -248,10 +244,10 @@ test('Specter floats in four directions and flashes black at its hands only duri
   assert.equal(appearance.sprite, 'assets/map-editor/mobs/specter-blue.png');
   assert(fs.existsSync(path.join(root, 'assets/map-editor/mobs/specter.png')));
   const png = fs.readFileSync(path.join(root, config.spriteSheet));
-  assert.equal(png.readUInt32BE(16), 576); assert.equal(png.readUInt32BE(20), 1204);
-  assert.match(specter.svg.innerHTML, /stop-color="#000"/);
-  const other = create('specter');
-  assert.notEqual(specter.svg.innerHTML.match(/id="([^"]+)"/)[1], other.svg.innerHTML.match(/id="([^"]+)"/)[1]);
+  assert.equal(png.readUInt32BE(16), 960); assert.equal(png.readUInt32BE(20), 1680);
+  assert.match(specter.svg.innerHTML, /x="-48" y="-34" width="240" height="240" viewBox="0 0 240 240" overflow="hidden"/);
+  assert.equal(specter.svg.dataset.animationOverflow, 'true');
+  assert(!specter.svg.innerHTML.includes('data-animation-cast-flash'), 'hand flashes are part of the artwork');
   for (const [direction, from, target] of [
     ['up', { x: 2, y: 3 }, { x: 2, y: 0 }], ['down', { x: 2, y: 1 }, { x: 2, y: 4 }],
     ['right', { x: 1, y: 2 }, { x: 4, y: 2 }], ['left', { x: 3, y: 2 }, { x: 0, y: 2 }]
@@ -259,23 +255,23 @@ test('Specter floats in four directions and flashes black at its hands only duri
     ctx.playCreatureWalk(specter, from, () => {}); advance(320);
     assert.equal(specter.svg.dataset.facing, direction);
     assert.equal(specter.svg.dataset.animationFrame, config.directions[direction].idle);
-    assert.equal(specter.svg.flash.attrs.visibility, 'hidden');
     let releases = 0;
     ctx.playCreatureAttack(specter, target, () => releases++, 'cast');
-    assert.equal(specter.svg.flash.attrs.visibility, 'hidden');
     advance(200);
-    assert.equal(specter.svg.flash.attrs.visibility, 'visible');
-    const points = config.castFlash[config.directions[direction].cast[2]];
-    points.forEach(([x, y], i) => assert.equal(specter.svg.hands[i].attrs.transform, `translate(${x} ${y}) scale(1)`));
+    assert.equal(specter.svg.dataset.animationFrame, config.directions[direction].cast[2]);
     if (direction === 'left') assert.equal(specter.svg.group.attrs.transform, 'translate(144 0) scale(-1 1)');
-    advance(100); assert.equal(specter.svg.flash.attrs.visibility, 'hidden');
-    advance(100); assert.equal(releases, 1);
+    advance(200); assert.equal(releases, 1);
+    assert.equal(specter.svg.dataset.animationFrame, config.directions[direction].idle);
   }
   let releases = 0;
   ctx.playCreatureAttack(specter, { x: 4, y: 2 }, () => releases++, 'cast'); advance(200);
   ctx.resetCreatureAnimations(); advance(500);
-  assert.equal(specter.svg.flash.attrs.visibility, 'hidden'); assert.equal(releases, 0);
-  assert(!create('shadow').svg.innerHTML.includes('data-animation-cast-flash'));
+  assert.equal(specter.svg.dataset.animation, 'idle'); assert.equal(releases, 0);
+  assert.equal(create('shadow').svg.dataset.animationOverflow, undefined);
+  // An unavailable extended atlas must also restore the original clipped static sprite.
+  specter.svg.image.events.error();
+  assert.equal(specter.svg.dataset.animationOverflow, undefined);
+  assert.equal(specter.svg.innerHTML, '<image href="static.png"/>');
 });
 
 test('map resets and turn changes cannot deliver delayed attacks into another battle or turn', () => {

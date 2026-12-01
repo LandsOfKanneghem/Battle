@@ -516,6 +516,18 @@ const spellAnimationHandlers = {
     ctx.deps.playBiteAnimation(ctx.targetCell);
     ctx.setTimeout(ctx.finishCast, 500);
   },
+  'boulder-smash': ctx => {
+    if (window.playCreatureAttack?.(ctx.caster, ctx.target, () => {
+      ctx.deps.playBiteAnimation(ctx.targetCell); ctx.finishCast();
+    })) return;
+    ctx.deps.playBiteAnimation(ctx.targetCell);
+    ctx.setTimeout(ctx.finishCast, 500);
+  },
+  'boulder-throw': ctx => {
+    const release = () => ctx.deps.playProjectileAnimation(ctx.fromCell, ctx.targetCell, 'rock',
+      () => ctx.setTimeout(ctx.finishCast, 0), ctx.spell);
+    if (!window.playCreatureAttack?.(ctx.caster, ctx.target, release, 'throw')) release();
+  },
   'ice-arrow': ctx => {
     ctx.deps.playProjectileAnimation(ctx.fromCell, ctx.targetCell, 'ice', () => ctx.setTimeout(ctx.finishCast, 0));
   },

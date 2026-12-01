@@ -15,7 +15,7 @@
     state.idleImage.setAttribute('visibility', idleSprite ? 'visible' : 'hidden');
     if (idleSprite) state.idleImage.setAttribute('href', idleSprite);
     state.group.setAttribute('transform', state.config.directions[state.direction].mirror
-      ? `translate(${frameWidth} 0) scale(-1 1)` : '');
+      ? `translate(${state.logicalWidth} 0) scale(-1 1)` : '');
     state.svg.dataset.facing = state.direction;
     state.svg.dataset.animationFrame = frame;
   }
@@ -38,8 +38,11 @@
     if (!config) return svg;
     const original = svg.innerHTML;
     const { frameWidth: w, frameHeight: h } = config;
-    svg.innerHTML = `<g data-animation-direction><svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" overflow="hidden"><image data-animation-atlas href="${config.spriteSheet}" width="${w * config.columns}" height="${h * config.rows}"/><image data-animation-idle width="${w}" height="${h}" visibility="hidden"/></svg></g>`;
+    const logical = window.CREATURE_TEMPLATES[kind].appearance.sourceSize
+      ?? window.DEFAULT_CREATURE_SOURCE_SIZE ?? { width: 72, height: 86 };
+    svg.innerHTML = `<g data-animation-direction><svg width="${logical.width}" height="${logical.height}" viewBox="0 0 ${w} ${h}" overflow="hidden"><image data-animation-atlas href="${config.spriteSheet}" width="${w * config.columns}" height="${h * config.rows}"/><image data-animation-idle width="${w}" height="${h}" visibility="hidden"/></svg></g>`;
     const state = { svg, config, direction: 'right', timers: new Set(), motion: null,
+      logicalWidth: logical.width,
       image: svg.querySelector('[data-animation-atlas]'), idleImage: svg.querySelector('[data-animation-idle]'),
       group: svg.querySelector('[data-animation-direction]') };
     states.set(svg, state);
@@ -105,10 +108,12 @@
     return true;
   };
 
-  window.playCreatureAttack = function(entity, target, onDone) {
-    const state = play(entity, 'attack', entity.position, target, configFor(entity)?.attackDuration, onDone);
+  window.playCreatureAttack = function(entity, target, onDone, action = 'attack') {
+    if (!configFor(entity)?.directions.right[action]) return false;
+    const state = play(entity, action, entity.position, target, configFor(entity)?.attackDuration, onDone);
     if (!state) return false;
-    const dx = Math.sign(target.x - entity.position.x) * 9, dy = Math.sign(target.y - entity.position.y) * 7;
+    const dx = action === 'throw' ? 0 : Math.sign(target.x - entity.position.x) * 9;
+    const dy = action === 'throw' ? 0 : Math.sign(target.y - entity.position.y) * 7;
     state.motion = entity.svg.animate([
       { transform: 'translateX(-50%)' },
       { transform: `translate(calc(-50% + ${dx}px), ${dy}px)`, offset: .5 },

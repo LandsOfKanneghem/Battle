@@ -10,7 +10,18 @@ window.CREATURE_TEMPLATES['black-wolf'] = {
     sprite: 'assets/map-editor/mobs/black-wolf.png',
     portrait: 'assets/homm2/portrait-black-wolf.png',
     displaySize: { width: 90, height: 108 },
-    padding: { top: 43, right: 3.6, bottom: 4.777778, left: 3.6 },
+    padding: { top: 20, right: 0, bottom: 3, left: 0 },
+    animations: {
+      spriteSheet: 'assets/homm2/animations/black-wolf.png',
+      frameWidth: 144, frameHeight: 172, columns: 4, rows: 7,
+      stepDuration: 280, attackDuration: 400,
+      directions: {
+        right: { idle: 24, walk: [0, 1, 2, 3], attack: [4, 5, 6, 7] },
+        left: { idle: 24, walk: [0, 1, 2, 3], attack: [4, 5, 6, 7], mirror: true },
+        down: { idle: 25, walk: [8, 9, 10, 11], attack: [12, 13, 14, 15] },
+        up: { idle: 26, walk: [16, 17, 18, 19], attack: [20, 21, 22, 23] }
+      }
+    },
     svg: `
         <path d="M11 21 L3 12 L2 23 L10 28 Z" fill="#73818e" stroke="#344453"/>
         <path d="M10 22 Q17 16 28 21 L30 29 H10 Z" fill="#8e9ca8" stroke="#344453"/>

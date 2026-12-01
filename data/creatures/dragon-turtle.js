@@ -12,7 +12,18 @@ window.CREATURE_TEMPLATES['dragon-turtle'] = {
     sprite: 'assets/map-editor/mobs/dragon-turtle.png',
     portrait: 'assets/homm2/portrait-dragon-turtle.png',
     displaySize: { width: 90, height: 108 },
-    padding: { top: 44, right: 2, bottom: 5, left: 2 },
+    padding: { top: 20, right: 0, bottom: 3, left: 0 },
+    animations: {
+      spriteSheet: 'assets/homm2/animations/dragon-turtle.png',
+      frameWidth: 144, frameHeight: 172, columns: 4, rows: 7,
+      stepDuration: 360, attackDuration: 440,
+      directions: {
+        right: { idle: 24, walk: [0, 1, 2, 3], attack: [4, 5, 6, 7] },
+        left: { idle: 24, walk: [0, 1, 2, 3], attack: [4, 5, 6, 7], mirror: true },
+        down: { idle: 25, walk: [8, 9, 10, 11], attack: [12, 13, 14, 15] },
+        up: { idle: 26, walk: [16, 17, 18, 19], attack: [20, 21, 22, 23] }
+      }
+    },
     svg: `
         <path d="M8 27 L5 34 H11 L15 27 M24 27 L25 34 H31 L29 26" fill="#66693b" stroke="#30291b"/>
         <path d="M4 26 Q4 13 18 13 Q31 13 33 26 Z" fill="#84602f" stroke="#30291b" stroke-width="2"/>

@@ -21,7 +21,8 @@ function setup() {
       battlefield: { classList: { remove() {} } },
       cells: Array.from({ length: 144 }, (_, i) => ({ getBoundingClientRect: () => ({ left: i % 12 * 48, top: Math.floor(i / 12) * 48 }) })) } };
   ctx.window = ctx; vm.createContext(ctx);
-  for (const file of ['data/creatures/wolf.js', 'creatureAnimations.js']) vm.runInContext(fs.readFileSync(path.join(root, file), 'utf8'), ctx);
+  for (const file of ['data/creatures/wolf.js', 'data/creatures/black-wolf.js', 'data/creatures/dragon-turtle.js',
+    'data/creatures/hill-giant.js', 'creatureAnimations.js']) vm.runInContext(fs.readFileSync(path.join(root, file), 'utf8'), ctx);
   const create = (type = 'wolf') => {
     const entity = { id: type, type, hp: 30, mp: 5, position: { x: 2, y: 2 }, svg: ctx.createCreatureSvg(type) };
     ctx.gameState.entities.push(entity); return entity;
@@ -123,7 +124,7 @@ test('attack turns toward its target, plays once and calls completion exactly on
 
 test('static creatures keep their artwork and return control to the existing code', () => {
   const { ctx, create, timers } = setup();
-  for (const type of ['black-wolf', 'hound', 'hill-giant', 'wizard']) {
+  for (const type of ['hound', 'giant-toad', 'lake-spirit', 'wizard']) {
     const unit = create(type), original = unit.svg.innerHTML;
     const unexpected = () => assert.fail('static units must use the existing callback');
     assert.equal(ctx.playCreatureWalk(unit, { x: 1, y: 2 }, unexpected), false);
@@ -131,6 +132,48 @@ test('static creatures keep their artwork and return control to the existing cod
     assert.equal(unit.svg.innerHTML, original);
   }
   assert.equal(timers.size, 0);
+});
+
+test('new animated creatures use high resolution in the same logical viewport, with four directions and original idle slots', () => {
+  const { ctx, create, advance } = setup();
+  const paths = new Set();
+  for (const type of ['black-wolf', 'dragon-turtle', 'hill-giant']) {
+    const config = ctx.CREATURE_TEMPLATES[type].appearance.animations, unit = create(type);
+    paths.add(config.spriteSheet);
+    const png = fs.readFileSync(path.join(root, config.spriteSheet));
+    assert.equal(png.readUInt32BE(16), 576); assert.equal(png.readUInt32BE(20), 1204);
+    assert.match(unit.svg.innerHTML, /width="72" height="86" viewBox="0 0 144 172"/);
+    assert.equal(unit.svg.dataset.animationFrame, 24);
+    for (const [direction, from] of [['up', { x: 2, y: 3 }], ['down', { x: 2, y: 1 }],
+      ['right', { x: 1, y: 2 }], ['left', { x: 3, y: 2 }]]) {
+      let completed = 0;
+      assert(ctx.playCreatureWalk(unit, from, () => completed++));
+      assert.equal(unit.svg.dataset.facing, direction);
+      advance(config.stepDuration);
+      assert.equal(completed, 1);
+      assert.equal(unit.svg.dataset.animationFrame, config.directions[direction].idle);
+      if (direction === 'left') assert.equal(unit.svg.group.attrs.transform, 'translate(72 0) scale(-1 1)');
+      const target = { x: 4 - from.x, y: 4 - from.y };
+      assert(ctx.playCreatureAttack(unit, target, () => completed++));
+      advance(config.attackDuration);
+      assert.equal(completed, 2);
+      assert.equal(unit.svg.dataset.animation, 'idle');
+      assert.equal(unit.hp, 30); assert.equal(unit.mp, 5);
+    }
+  }
+  assert.equal(paths.size, 3);
+});
+
+test('giant throwing winds up in the target direction and releases only once', () => {
+  const { ctx, create, advance } = setup(), giant = create('hill-giant');
+  let throws = 0;
+  assert(ctx.playCreatureAttack(giant, { x: 2, y: 6 }, () => throws++, 'throw'));
+  assert.equal(giant.svg.dataset.animation, 'throw');
+  assert.equal(giant.svg.dataset.facing, 'down');
+  advance(260); assert.equal(giant.svg.dataset.animationFrame, 13); assert.equal(throws, 0);
+  advance(260); assert.equal(throws, 1);
+  advance(1000); assert.equal(throws, 1);
+  assert.equal(ctx.playCreatureAttack(create('hound'), { x: 2, y: 6 }, () => throws++, 'throw'), false);
 });
 
 test('map resets and turn changes cannot deliver delayed attacks into another battle or turn', () => {

@@ -22,7 +22,7 @@ function setup() {
       cells: Array.from({ length: 144 }, (_, i) => ({ getBoundingClientRect: () => ({ left: i % 12 * 48, top: Math.floor(i / 12) * 48 }) })) } };
   ctx.window = ctx; vm.createContext(ctx);
   for (const file of ['data/creatures/wolf.js', 'data/creatures/black-wolf.js', 'data/creatures/dragon-turtle.js',
-    'data/creatures/hill-giant.js', 'creatureAnimations.js']) vm.runInContext(fs.readFileSync(path.join(root, file), 'utf8'), ctx);
+    'data/creatures/hill-giant.js', 'data/creatures/lake-spirit.js', 'creatureAnimations.js']) vm.runInContext(fs.readFileSync(path.join(root, file), 'utf8'), ctx);
   const create = (type = 'wolf') => {
     const entity = { id: type, type, hp: 30, mp: 5, position: { x: 2, y: 2 }, svg: ctx.createCreatureSvg(type) };
     ctx.gameState.entities.push(entity); return entity;
@@ -124,7 +124,7 @@ test('attack turns toward its target, plays once and calls completion exactly on
 
 test('static creatures keep their artwork and return control to the existing code', () => {
   const { ctx, create, timers } = setup();
-  for (const type of ['hound', 'giant-toad', 'lake-spirit', 'wizard']) {
+  for (const type of ['hound', 'giant-toad', 'nymph', 'wizard']) {
     const unit = create(type), original = unit.svg.innerHTML;
     const unexpected = () => assert.fail('static units must use the existing callback');
     assert.equal(ctx.playCreatureWalk(unit, { x: 1, y: 2 }, unexpected), false);
@@ -195,6 +195,24 @@ test('giant throwing winds up in the target direction and releases only once', (
   advance(260); assert.equal(throws, 1);
   advance(1000); assert.equal(throws, 1);
   assert.equal(ctx.playCreatureAttack(create('hound'), { x: 2, y: 6 }, () => throws++, 'throw'), false);
+});
+
+test('lake spirit keeps a 60x72 logical frame and casts a ranged water shot without a melee lunge', () => {
+  const { ctx, create, advance, motions } = setup(), spirit = create('lake-spirit');
+  const config = ctx.CREATURE_TEMPLATES['lake-spirit'].appearance.animations;
+  const png = fs.readFileSync(path.join(root, config.spriteSheet));
+  assert.equal(png.readUInt32BE(16), 480); assert.equal(png.readUInt32BE(20), 1008);
+  assert.match(spirit.svg.innerHTML, /width="60" height="72" viewBox="0 0 120 144"/);
+  ctx.playCreatureWalk(spirit, { x: 3, y: 2 }, () => {}); advance(320);
+  assert.equal(spirit.svg.group.attrs.transform, 'translate(60 0) scale(-1 1)');
+  let releases = 0;
+  assert(ctx.playCreatureAttack(spirit, { x: 2, y: 6 }, () => releases++, 'shot'));
+  assert.equal(spirit.svg.dataset.facing, 'down'); assert.equal(spirit.svg.dataset.animation, 'shot');
+  assert(motions.at(-1).frames.every(frame => !frame.transform.includes('9px') && !frame.transform.includes('7px')));
+  advance(399); assert.equal(releases, 0);
+  advance(1); assert.equal(releases, 1); assert.equal(spirit.svg.dataset.animation, 'idle');
+  assert.equal(spirit.svg.dataset.animationFrame, 25);
+  advance(1000); assert.equal(releases, 1);
 });
 
 test('map resets and turn changes cannot deliver delayed attacks into another battle or turn', () => {

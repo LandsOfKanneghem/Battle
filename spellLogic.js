@@ -499,7 +499,9 @@ const spellAnimationHandlers = {
     ctx.deps.playProjectileAnimation(ctx.fromCell, ctx.targetCell, 'arrow', () => ctx.setTimeout(ctx.finishCast, 0));
   },
   'water-shot': ctx => {
-    ctx.deps.playProjectileAnimation(ctx.fromCell, ctx.targetCell, 'water', () => ctx.setTimeout(ctx.finishCast, 0), ctx.spell);
+    const release = () => ctx.deps.playProjectileAnimation(ctx.fromCell, ctx.targetCell, 'water',
+      () => ctx.setTimeout(ctx.finishCast, 0), ctx.spell);
+    if (!window.playCreatureAttack?.(ctx.caster, ctx.target, release, 'shot')) release();
   },
   'maiming-strike': ctx => {
     ctx.deps.playBiteAnimation(ctx.targetCell);

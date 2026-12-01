@@ -255,11 +255,11 @@
       window.playBiteAnimation(cell); finish();
     })) {
       // The animated creature owns the bite timing; static creatures use the old branch below.
-    } else if (spell.id === 'boulder-throw' && window.playCreatureAttack?.(caster, target.position, () => {
+    } else if (['boulder-throw', 'water-shot'].includes(spell.id) && window.playCreatureAttack?.(caster, target.position, () => {
       window.playProjectileAnimation(state().cells[caster.position.y * state().SIZE + caster.position.x], cell,
-        'rock', () => setTimeout(finish, 0), spell);
-    }, 'throw')) {
-      // The boulder leaves the hands after the wind-up, with one damage application on arrival.
+        spell.id === 'water-shot' ? 'water' : 'rock', () => setTimeout(finish, 0), spell);
+    }, spell.id === 'water-shot' ? 'shot' : 'throw')) {
+      // The projectile launches after the wind-up, with one damage application on arrival.
     } else if (spell.isCharge) {
       const route = window.getChargeRoute(caster, target.position);
       const point = route?.path.at(-1) ?? caster.position;

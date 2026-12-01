@@ -115,8 +115,8 @@
     if (!configFor(entity)?.directions.right[action]) return false;
     const state = play(entity, action, entity.position, target, configFor(entity)?.attackDuration, onDone);
     if (!state) return false;
-    const dx = action === 'throw' ? 0 : Math.sign(target.x - entity.position.x) * 9;
-    const dy = action === 'throw' ? 0 : Math.sign(target.y - entity.position.y) * 7;
+    const dx = action !== 'attack' ? 0 : Math.sign(target.x - entity.position.x) * 9;
+    const dy = action !== 'attack' ? 0 : Math.sign(target.y - entity.position.y) * 7;
     state.motion = entity.svg.animate([
       { transform: 'translateX(-50%)' },
       { transform: `translate(calc(-50% + ${dx}px), ${dy}px)`, offset: .5 },

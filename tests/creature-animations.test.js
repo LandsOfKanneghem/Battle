@@ -134,15 +134,15 @@ test('static creatures keep their artwork and return control to the existing cod
   assert.equal(timers.size, 0);
 });
 
-test('new animated creatures use high resolution in the same logical viewport, with four directions and original idle slots', () => {
+test('animated creatures keep the same logical viewport and four directions at either source resolution', () => {
   const { ctx, create, advance } = setup();
   const paths = new Set();
   for (const type of ['black-wolf', 'dragon-turtle', 'hill-giant']) {
     const config = ctx.CREATURE_TEMPLATES[type].appearance.animations, unit = create(type);
     paths.add(config.spriteSheet);
     const png = fs.readFileSync(path.join(root, config.spriteSheet));
-    assert.equal(png.readUInt32BE(16), 576); assert.equal(png.readUInt32BE(20), 1204);
-    assert.match(unit.svg.innerHTML, /width="72" height="86" viewBox="0 0 144 172"/);
+    assert.equal(png.readUInt32BE(16), config.frameWidth * 4); assert.equal(png.readUInt32BE(20), config.frameHeight * 7);
+    assert(unit.svg.innerHTML.includes(`width="72" height="86" viewBox="0 0 ${config.frameWidth} ${config.frameHeight}"`));
     assert.equal(unit.svg.dataset.animationFrame, 24);
     for (const [direction, from] of [['up', { x: 2, y: 3 }], ['down', { x: 2, y: 1 }],
       ['right', { x: 1, y: 2 }], ['left', { x: 3, y: 2 }]]) {
@@ -162,6 +162,27 @@ test('new animated creatures use high resolution in the same logical viewport, w
     }
   }
   assert.equal(paths.size, 3);
+});
+
+test('black wolves share ordinary wolf poses and retain their original unfiltered side idle', () => {
+  const { ctx, create, advance } = setup(), black = create('black-wolf');
+  const ordinary = ctx.CREATURE_TEMPLATES.wolf.appearance.animations;
+  const config = ctx.CREATURE_TEMPLATES['black-wolf'].appearance.animations;
+  assert.equal(config.spriteSheet, ordinary.spriteSheet);
+  assert.equal(config.directions.down.idleSprite, ordinary.directions.down.idleSprite);
+  for (const direction of ['right', 'left', 'up', 'down']) {
+    for (const action of ['walk', 'attack']) assert.deepEqual(config.directions[direction][action], ordinary.directions[direction][action]);
+  }
+  assert.equal(black.svg.idleImage.attrs.href, 'assets/map-editor/mobs/black-wolf.png');
+  assert.equal(black.svg.idleImage.attrs.filter, 'none');
+  ctx.playCreatureWalk(black, { x: 2, y: 1 }, () => {});
+  assert.equal(black.svg.image.attrs.filter, 'url(#black-wolf-palette)');
+  advance(280);
+  assert.equal(black.svg.idleImage.attrs.filter, 'url(#black-wolf-palette)');
+  ctx.playCreatureWalk(black, { x: 1, y: 2 }, () => {}); advance(280);
+  assert.equal(black.svg.idleImage.attrs.href, 'assets/map-editor/mobs/black-wolf.png');
+  assert.equal(black.svg.idleImage.attrs.filter, 'none');
+  assert.equal(create('wolf').svg.image.attrs.filter, 'none');
 });
 
 test('giant throwing winds up in the target direction and releases only once', () => {

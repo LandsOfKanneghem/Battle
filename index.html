@@ -150,6 +150,17 @@
   </div>
   <svg width="0" height="0" style="position: absolute; pointer-events: none" aria-hidden="true" focusable="false">
     <defs>
+      <filter id="black-wolf-palette" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+        <!-- Recolour fur without changing the source silhouette or animation. -->
+        <feColorMatrix in="SourceGraphic" type="matrix" values="0.08 0.24 0.03 0 0  0.08 0.24 0.03 0 0  0.09 0.26 0.04 0 0  0 0 0 1 0" result="dark-fur"/>
+        <!-- Strong warm colours retain yellow eyes and the red mouth. -->
+        <feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  4 0 -4 0 -1" result="warm-mask"/>
+        <!-- Bright white pixels retain the fangs, without whitening the fur. -->
+        <feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  10 10 10 0 -28" result="fang-mask"/>
+        <feComposite in="warm-mask" in2="fang-mask" operator="arithmetic" k2="1" k3="1" result="detail-mask"/>
+        <feComposite in="SourceGraphic" in2="detail-mask" operator="in" result="details"/>
+        <feMerge><feMergeNode in="dark-fur"/><feMergeNode in="details"/></feMerge>
+      </filter>
       <filter id="queue-entity-outline" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
         <feMorphology in="SourceAlpha" operator="dilate" radius="1" result="expanded"/>
         <feFlood flood-color="#ffff00" result="yellow"/>

@@ -4,7 +4,9 @@ from statistics import median
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
-for name, threshold in [('black-wolf', 220), ('dragon-turtle', 128), ('hill-giant', 128)]:
+# Black wolves use ordinary wolf frames with a rendering palette; their old
+# generated source/atlas remain archived, but are no longer used by the game.
+for name, threshold in [('dragon-turtle', 128), ('hill-giant', 128)]:
     source = Image.open(ROOT / f'assets/homm2/sources/{name}-animation-source.png').convert('RGBA')
     source.putalpha(source.getchannel('A').point(lambda alpha: 255 if alpha >= threshold else 0))
     alpha = source.getchannel('A')

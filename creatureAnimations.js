@@ -14,6 +14,9 @@
     state.image.setAttribute('visibility', idleSprite ? 'hidden' : 'visible');
     state.idleImage.setAttribute('visibility', idleSprite ? 'visible' : 'hidden');
     if (idleSprite) state.idleImage.setAttribute('href', idleSprite);
+    state.image.setAttribute('filter', state.config.imageFilter ?? 'none');
+    state.idleImage.setAttribute('filter', state.config.directions[state.direction].idleFilter
+      ?? state.config.imageFilter ?? 'none');
     state.group.setAttribute('transform', state.config.directions[state.direction].mirror
       ? `translate(${state.logicalWidth} 0) scale(-1 1)` : '');
     state.svg.dataset.facing = state.direction;

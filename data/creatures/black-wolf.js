@@ -12,13 +12,17 @@ window.CREATURE_TEMPLATES['black-wolf'] = {
     displaySize: { width: 90, height: 108 },
     padding: { top: 20, right: 0, bottom: 3, left: 0 },
     animations: {
-      spriteSheet: 'assets/homm2/animations/black-wolf.png',
-      frameWidth: 144, frameHeight: 172, columns: 4, rows: 7,
+      spriteSheet: 'assets/homm2/animations/wolf.png',
+      imageFilter: 'url(#black-wolf-palette)',
+      frameWidth: 72, frameHeight: 86, columns: 4, rows: 7,
       stepDuration: 280, attackDuration: 400,
       directions: {
-        right: { idle: 24, walk: [0, 1, 2, 3], attack: [4, 5, 6, 7] },
-        left: { idle: 24, walk: [0, 1, 2, 3], attack: [4, 5, 6, 7], mirror: true },
-        down: { idle: 25, walk: [8, 9, 10, 11], attack: [12, 13, 14, 15] },
+        right: { idle: 24, idleSprite: 'assets/map-editor/mobs/black-wolf.png', idleFilter: 'none',
+          walk: [0, 1, 2, 3], attack: [4, 5, 6, 7] },
+        left: { idle: 24, idleSprite: 'assets/map-editor/mobs/black-wolf.png', idleFilter: 'none',
+          walk: [0, 1, 2, 3], attack: [4, 5, 6, 7], mirror: true },
+        down: { idle: 25, idleSprite: 'assets/homm2/animations/wolf-front-idle-2x.png',
+          walk: [8, 9, 10, 11], attack: [12, 13, 14, 15] },
         up: { idle: 26, walk: [16, 17, 18, 19], attack: [20, 21, 22, 23] }
       }
     },

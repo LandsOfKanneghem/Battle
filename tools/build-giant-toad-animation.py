@@ -24,7 +24,7 @@ def grid(im,columns,rows):
 
 main=grid(load('movement-bite.png'),8,7)
 special=grid(load('tongue-jump.png'),8,6)
-right_tongue=[cell for row in grid(load('tongue-right.png'),2,4) for cell in row]
+tongue_body=[cell for row in grid(load('tongue-body.png'),4,6) for cell in row]
 original=Image.open(ROOT/'assets/map-editor/mobs/giant-toad.png').convert('RGBA').resize((144,172),Image.Resampling.NEAREST)
 original.save(ROOT/'assets/map-editor/mobs/giant-toad-idle-2x.png',optimize=True)
 base_box=original.getbbox()
@@ -55,7 +55,9 @@ for direction,col in [('down',1),('up',2)]:
 
 for row in range(6):
  direction=row%3
- cells=right_tongue if row==0 else special[row]
+ # The body opens its mouth; animations.js supplies the single tongue to the
+ # selected target. A tongue baked into these frames would create a second one.
+ cells=tongue_body[row*8:row*8+8] if row<3 else special[row]
  target=frames[48+direction].getbbox()
  reference=cells[0].getbbox()
  sx=(target[2]-target[0])/(reference[2]-reference[0])
@@ -64,7 +66,7 @@ for row in range(6):
 
 atlas=Image.new('RGBA',(W*8,H*13))
 for i,frame in enumerate(frames):atlas.alpha_composite(frame,(i%8*W,i//8*H))
-atlas.save(ROOT/'assets/homm2/animations/giant-toad.png',optimize=True)
+atlas.save(ROOT/'assets/homm2/animations/giant-toad-single-tongue.png',optimize=True)
 
 assert frames[48].crop((VIEW_X,VIEW_Y,VIEW_X+144,VIEW_Y+172)).tobytes()==original.tobytes()
 for row in list(range(6))+list(range(7,13)):
@@ -73,4 +75,10 @@ for row in list(range(6))+list(range(7,13)):
     for frame in images:
         x0,y0,x1,y1=frame.getbbox()
         assert min(x0,y0)>0 and x1<W and y1<H, (row,frame.getbbox())
+for frame in frames[56:80]:
+    # Allow a few warm skin highlights, but no protruding salmon/pink tongue
+    # (the original tongue frames contained hundreds of these pixels).
+    salmon_pixels=sum(1 for r,g,b,a in frame.get_flattened_data()
+                      if a and r>140 and b>70 and b>g*.75 and g<r*.8)
+    assert salmon_pixels<24, 'baked-in pink tongue'
 print('Giant toad: 8-frame walk, bite, tongue and jump, 2x source, original side idle preserved.')

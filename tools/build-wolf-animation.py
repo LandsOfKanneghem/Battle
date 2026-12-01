@@ -42,3 +42,11 @@ for col, pose in enumerate(poses, 1):
     sheet.alpha_composite(pose, (col * 72 + (72 - pose.width) // 2, 6 * 86 + 81 - pose.height))
 assert sheet.crop((0, 6 * 86, 72, 7 * 86)).tobytes() == original.tobytes()
 sheet.save(ROOT / 'assets/homm2/animations/wolf.png', optimize=True)
+
+# Export the experimental front idle directly from the detailed source, rather
+# than enlarging the 27x50 image already packed into the low-resolution atlas.
+front_2x = front.resize((54, 100), Image.Resampling.NEAREST)
+high_resolution = Image.new('RGBA', (144, 172))
+# Double the original placement (x=22, y=31) so the displayed pose does not move.
+high_resolution.alpha_composite(front_2x, (44, 62))
+high_resolution.save(ROOT / 'assets/homm2/animations/wolf-front-idle-2x.png', optimize=True)

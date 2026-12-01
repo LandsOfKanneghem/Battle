@@ -14,8 +14,8 @@ function setup() {
   const ctx = { CREATURE_TEMPLATES: {},
     setTimeout: (callback, delay) => { const id = ++serial; timers.set(id, { callback, at: time + delay }); return id; },
     clearTimeout: id => timers.delete(id),
-    createCreatureSvg: () => ({ ...node(), innerHTML: '<image href="static.png"/>', image: node(), group: node(),
-      querySelector(selector) { return selector === '[data-animation-atlas]' ? this.image : this.group; },
+    createCreatureSvg: () => ({ ...node(), innerHTML: '<image href="static.png"/>', image: node(), idleImage: node(), group: node(),
+      querySelector(selector) { return selector === '[data-animation-atlas]' ? this.image : selector === '[data-animation-idle]' ? this.idleImage : this.group; },
       animate(frames, options) { const motion = { frames, options, cancelled: false, cancel() { this.cancelled = true; } }; motions.push(motion); return motion; } }),
     gameState: { battleVersion: 1, turnVersion: 1, SIZE: 12, entities: [],
       battlefield: { classList: { remove() {} } },
@@ -66,6 +66,31 @@ test('standing wolves use dedicated idle poses rather than frozen walk or attack
     ctx.playCreatureAttack(wolf, target, () => {}); advance(400);
     assert.equal(wolf.svg.dataset.animationFrame, poses.idle);
   }
+});
+
+test('only the front resting pose uses a 2x source; movement and attacks use the original atlas', () => {
+  const { ctx, create, advance } = setup(), wolf = create();
+  const direction = ctx.CREATURE_TEMPLATES.wolf.appearance.animations.directions.down;
+  const png = fs.readFileSync(path.join(root, direction.idleSprite));
+  assert.equal(png.readUInt32BE(16), 144); assert.equal(png.readUInt32BE(20), 172);
+  assert.equal(wolf.svg.idleImage.attrs.visibility, 'hidden');
+  ctx.playCreatureWalk(wolf, { x: 2, y: 1 }, () => {});
+  assert.equal(wolf.svg.image.attrs.visibility, 'visible');
+  advance(280);
+  assert.equal(wolf.svg.idleImage.attrs.visibility, 'visible');
+  assert.equal(wolf.svg.idleImage.attrs.href, direction.idleSprite);
+  assert.equal(wolf.svg.image.attrs.visibility, 'hidden');
+  ctx.playCreatureAttack(wolf, { x: 2, y: 3 }, () => {});
+  assert.equal(wolf.svg.idleImage.attrs.visibility, 'hidden');
+  assert.equal(wolf.svg.image.attrs.visibility, 'visible');
+  advance(400);
+  assert.equal(wolf.svg.idleImage.attrs.visibility, 'visible');
+  wolf.svg.idleImage.events.error();
+  assert.equal(wolf.svg.idleImage.attrs.visibility, 'hidden');
+  assert.equal(wolf.svg.image.attrs.visibility, 'visible');
+  ctx.playCreatureWalk(wolf, { x: 2, y: 1 }, () => {}); advance(280);
+  assert.equal(wolf.svg.idleImage.attrs.visibility, 'hidden');
+  assert.equal(wolf.svg.image.attrs.visibility, 'visible');
 });
 
 test('four movement directions select matching frames; only left is mirrored', () => {

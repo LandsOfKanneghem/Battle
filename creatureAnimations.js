@@ -9,6 +9,11 @@
     const { frameWidth, frameHeight, columns } = state.config;
     state.image.setAttribute('x', -(frame % columns) * frameWidth);
     state.image.setAttribute('y', -Math.floor(frame / columns) * frameHeight);
+    const idleSprite = !state.idleFailed && state.svg.dataset.animation === 'idle'
+      && state.config.directions[state.direction].idleSprite;
+    state.image.setAttribute('visibility', idleSprite ? 'hidden' : 'visible');
+    state.idleImage.setAttribute('visibility', idleSprite ? 'visible' : 'hidden');
+    if (idleSprite) state.idleImage.setAttribute('href', idleSprite);
     state.group.setAttribute('transform', state.config.directions[state.direction].mirror
       ? `translate(${frameWidth} 0) scale(-1 1)` : '');
     state.svg.dataset.facing = state.direction;
@@ -33,9 +38,10 @@
     if (!config) return svg;
     const original = svg.innerHTML;
     const { frameWidth: w, frameHeight: h } = config;
-    svg.innerHTML = `<g data-animation-direction><svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" overflow="hidden"><image data-animation-atlas href="${config.spriteSheet}" width="${w * config.columns}" height="${h * config.rows}"/></svg></g>`;
+    svg.innerHTML = `<g data-animation-direction><svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" overflow="hidden"><image data-animation-atlas href="${config.spriteSheet}" width="${w * config.columns}" height="${h * config.rows}"/><image data-animation-idle width="${w}" height="${h}" visibility="hidden"/></svg></g>`;
     const state = { svg, config, direction: 'right', timers: new Set(), motion: null,
-      image: svg.querySelector('[data-animation-atlas]'), group: svg.querySelector('[data-animation-direction]') };
+      image: svg.querySelector('[data-animation-atlas]'), idleImage: svg.querySelector('[data-animation-idle]'),
+      group: svg.querySelector('[data-animation-direction]') };
     states.set(svg, state);
     stop(state);
     state.image.addEventListener('error', () => {
@@ -45,6 +51,12 @@
       delete svg.dataset.animation; delete svg.dataset.facing; delete svg.dataset.animationFrame;
       onDone?.();
     }, { once: true });
+    state.idleImage.addEventListener('error', () => {
+      // A missing optional high-resolution pose falls back to its atlas frame.
+      state.idleFailed = true;
+      state.idleImage.setAttribute('visibility', 'hidden');
+      state.image.setAttribute('visibility', 'visible');
+    });
     return svg;
   };
 

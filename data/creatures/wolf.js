@@ -18,7 +18,8 @@ window.CREATURE_TEMPLATES['wolf'] = {
       directions: {
         right: { idle: 24, walk: [0, 1, 2, 3], attack: [4, 5, 6, 7] },
         left: { idle: 24, walk: [0, 1, 2, 3], attack: [4, 5, 6, 7], mirror: true },
-        down: { idle: 25, walk: [8, 9, 10, 11], attack: [12, 13, 14, 15] },
+        down: { idle: 25, idleSprite: 'assets/homm2/animations/wolf-front-idle-2x.png',
+          walk: [8, 9, 10, 11], attack: [12, 13, 14, 15] },
         up: { idle: 26, walk: [16, 17, 18, 19], attack: [20, 21, 22, 23] }
       }
     },

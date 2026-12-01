@@ -209,23 +209,26 @@ test('lake spirit retains its original static sprite and no casting wind-up', ()
   assert.equal(timers.size, 0);
 });
 
-test('blue-aura Shadow uses its approved idle, four floating directions and a stationary spell gesture', () => {
+test('waist-deep Shadow uses its selected silhouette, four gliding directions and stationary casting', () => {
   const { ctx, create, advance, motions } = setup(), shadow = create('shadow');
   const appearance = ctx.CREATURE_TEMPLATES.shadow.appearance, config = appearance.animations;
-  assert.equal(appearance.sourceSize.width, 144); assert.equal(appearance.sourceSize.height, 172);
-  assert.equal(appearance.displaySize.width, 72); assert.equal(appearance.displaySize.height, 86);
-  assert.equal(appearance.sprite, 'assets/map-editor/mobs/shadow-blue.png');
+  assert.equal(appearance.sourceSize.width, 200); assert.equal(appearance.sourceSize.height, 172);
+  assert.equal(appearance.displaySize.width, 100); assert.equal(appearance.displaySize.height, 86);
+  assert.equal(appearance.sprite, 'assets/map-editor/mobs/shadow-waist.png');
+  assert.equal(appearance.portrait, 'assets/homm2/portrait-shadow-waist.png');
   assert(fs.existsSync(path.join(root, 'assets/map-editor/mobs/shadow.png')));
   assert(fs.existsSync(path.join(root, 'assets/map-editor/mobs/shadow-2.png')));
+  assert(fs.existsSync(path.join(root, 'assets/map-editor/mobs/shadow-blue.png')));
   const png = fs.readFileSync(path.join(root, config.spriteSheet));
-  assert.equal(png.readUInt32BE(16), 576); assert.equal(png.readUInt32BE(20), 1204);
-  assert.match(shadow.svg.innerHTML, /width="144" height="172" viewBox="0 0 144 172"/);
+  assert.equal(png.readUInt32BE(16), 1280); assert.equal(png.readUInt32BE(20), 1792);
+  assert.match(shadow.svg.innerHTML, /x="-60" y="-42" width="320" height="256" viewBox="0 0 320 256" overflow="hidden"/);
+  assert.equal(shadow.svg.dataset.animationOverflow, 'true');
   for (const [direction, from] of [['up', { x: 2, y: 3 }], ['down', { x: 2, y: 1 }],
     ['right', { x: 1, y: 2 }], ['left', { x: 3, y: 2 }]]) {
     ctx.playCreatureWalk(shadow, from, () => {}); advance(320);
     assert.equal(shadow.svg.dataset.facing, direction);
     assert.equal(shadow.svg.dataset.animationFrame, config.directions[direction].idle);
-    if (direction === 'left') assert.equal(shadow.svg.group.attrs.transform, 'translate(144 0) scale(-1 1)');
+    if (direction === 'left') assert.equal(shadow.svg.group.attrs.transform, 'translate(200 0) scale(-1 1)');
   }
   let releases = 0;
   assert(ctx.playCreatureAttack(shadow, { x: 2, y: 4 }, () => releases++, 'cast'));
@@ -267,7 +270,7 @@ test('Specter keeps its original body size while padded frames contain the aura 
   ctx.playCreatureAttack(specter, { x: 4, y: 2 }, () => releases++, 'cast'); advance(200);
   ctx.resetCreatureAnimations(); advance(500);
   assert.equal(specter.svg.dataset.animation, 'idle'); assert.equal(releases, 0);
-  assert.equal(create('shadow').svg.dataset.animationOverflow, undefined);
+  assert.equal(create('wolf').svg.dataset.animationOverflow, undefined);
   // An unavailable extended atlas must also restore the original clipped static sprite.
   specter.svg.image.events.error();
   assert.equal(specter.svg.dataset.animationOverflow, undefined);

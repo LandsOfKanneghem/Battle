@@ -7,14 +7,15 @@ window.CREATURE_TEMPLATES['shadow'] = {
   baseEarth: 0, baseMind: 0, basePoison: 0,
   attributes: { vit: 2, str: 2, att: 1, int: 2, wis: 2, cha: 1, luc: 0 },
   appearance: {
-    sprite: 'assets/map-editor/mobs/shadow-blue.png',
-    portrait: 'assets/homm2/portrait-specter.png',
-    sourceSize: { width: 144, height: 172 },
-    displaySize: { width: 72, height: 86 },
-    padding: { top: 2, right: 2, bottom: 2, left: 2 },
+    sprite: 'assets/map-editor/mobs/shadow-waist.png',
+    portrait: 'assets/homm2/portrait-shadow-waist.png',
+    sourceSize: { width: 200, height: 172 },
+    displaySize: { width: 100, height: 86 },
+    padding: { top: 60, right: 0, bottom: 4, left: 44 },
     animations: {
-      spriteSheet: 'assets/homm2/animations/shadow-blue.png',
-      frameWidth: 144, frameHeight: 172, columns: 4, rows: 7,
+      spriteSheet: 'assets/homm2/animations/shadow-waist.png',
+      frameWidth: 320, frameHeight: 256, columns: 4, rows: 7,
+      viewport: { x: 60, y: 42 },
       stepDuration: 320, attackDuration: 400,
       directions: {
         right: { idle: 24, walk: [0, 1, 2, 3], attack: [4, 5, 6, 7], cast: [4, 5, 6, 7] },

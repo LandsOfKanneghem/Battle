@@ -7,22 +7,22 @@ window.CREATURE_TEMPLATES['shadow'] = {
   baseEarth: 0, baseMind: 0, basePoison: 0,
   attributes: { vit: 2, str: 2, att: 1, int: 2, wis: 2, cha: 1, luc: 0 },
   appearance: {
-    // Black fill has 0.6 alpha in the PNG; the blue rim and red flash retain their alpha.
-    sprite: 'assets/map-editor/mobs/shadow-waist-060.png',
+    // Black fill has 0.7 alpha in the PNG; the blue rim and red flash retain their alpha.
+    sprite: 'assets/map-editor/mobs/shadow-waist-070.png',
     portrait: 'assets/homm2/portrait-shadow-waist.png',
     sourceSize: { width: 200, height: 172 },
     displaySize: { width: 100, height: 86 },
     padding: { top: 60, right: 0, bottom: 4, left: 44 },
     animations: {
-      spriteSheet: 'assets/homm2/animations/shadow-waist-red-060.png',
-      frameWidth: 320, frameHeight: 256, columns: 4, rows: 7,
+      spriteSheet: 'assets/homm2/animations/shadow-waist-red-070-8.png',
+      frameWidth: 320, frameHeight: 256, columns: 4, rows: 10,
       viewport: { x: 60, y: 42 },
-      stepDuration: 320, attackDuration: 400,
+      stepDuration: 320, attackDuration: 700,
       directions: {
-        right: { idle: 24, walk: [0, 1, 2, 3], attack: [4, 5, 6, 7], cast: [4, 5, 6, 7] },
-        left: { idle: 24, walk: [0, 1, 2, 3], attack: [4, 5, 6, 7], cast: [4, 5, 6, 7], mirror: true },
-        down: { idle: 25, walk: [8, 9, 10, 11], attack: [12, 13, 14, 15], cast: [12, 13, 14, 15] },
-        up: { idle: 26, walk: [16, 17, 18, 19], attack: [20, 21, 22, 23], cast: [20, 21, 22, 23] }
+        right: { idle: 24, walk: [0, 1, 2, 3], attack: [4, 5, 28, 29, 6, 30, 31, 7], cast: [4, 5, 28, 29, 6, 30, 31, 7] },
+        left: { idle: 24, walk: [0, 1, 2, 3], attack: [4, 5, 28, 29, 6, 30, 31, 7], cast: [4, 5, 28, 29, 6, 30, 31, 7], mirror: true },
+        down: { idle: 25, walk: [8, 9, 10, 11], attack: [12, 13, 32, 33, 14, 34, 35, 15], cast: [12, 13, 32, 33, 14, 34, 35, 15] },
+        up: { idle: 26, walk: [16, 17, 18, 19], attack: [20, 21, 36, 37, 22, 38, 39, 23], cast: [20, 21, 36, 37, 22, 38, 39, 23] }
       }
     },
     svg: `<path d="M16 14 Q10 8 16 4 Q23 1 25 8 L23 14 L29 20 L34 29 L30 31 L25 24 L25 30 L30 38 H23 L20 31 L17 38 H10 L15 28 L14 22 L9 31 L5 29 L10 19 Z M17 8 H20 V10 H17 Z M18 18 H21 V21 H18 Z M21 25 H23 V28 H21 Z" fill="#000" fill-rule="evenodd"/>`

@@ -214,8 +214,8 @@ test('waist-deep Shadow uses its selected silhouette, four gliding directions an
   const appearance = ctx.CREATURE_TEMPLATES.shadow.appearance, config = appearance.animations;
   assert.equal(appearance.sourceSize.width, 200); assert.equal(appearance.sourceSize.height, 172);
   assert.equal(appearance.displaySize.width, 100); assert.equal(appearance.displaySize.height, 86);
-  assert.equal(appearance.sprite, 'assets/map-editor/mobs/shadow-waist-060.png');
-  assert.equal(config.spriteSheet, 'assets/homm2/animations/shadow-waist-red-060.png');
+  assert.equal(appearance.sprite, 'assets/map-editor/mobs/shadow-waist-070.png');
+  assert.equal(config.spriteSheet, 'assets/homm2/animations/shadow-waist-red-070-8.png');
   assert.equal(config.imageFilter, undefined, 'the approved opacity is baked into PNG alpha');
   assert.equal(appearance.portrait, 'assets/homm2/portrait-shadow-waist.png');
   assert(fs.existsSync(path.join(root, 'assets/map-editor/mobs/shadow.png')));
@@ -223,7 +223,13 @@ test('waist-deep Shadow uses its selected silhouette, four gliding directions an
   assert(fs.existsSync(path.join(root, 'assets/map-editor/mobs/shadow-blue.png')));
   assert(fs.existsSync(path.join(root, 'assets/map-editor/mobs/shadow-waist.png')));
   const png = fs.readFileSync(path.join(root, config.spriteSheet));
-  assert.equal(png.readUInt32BE(16), 1280); assert.equal(png.readUInt32BE(20), 1792);
+  assert.equal(png.readUInt32BE(16), 1280); assert.equal(png.readUInt32BE(20), 2560);
+  assert.equal(config.attackDuration, 700);
+  for (const poses of Object.values(config.directions)) {
+    assert.equal(poses.attack.length, 8);
+    assert.equal(new Set(poses.attack).size, 8, 'in-betweens use distinct frames');
+    assert.deepEqual(poses.cast, poses.attack);
+  }
   assert.match(shadow.svg.innerHTML, /x="-60" y="-42" width="320" height="256" viewBox="0 0 320 256" overflow="hidden"/);
   assert.equal(shadow.svg.dataset.animationOverflow, 'true');
   for (const [direction, from] of [['up', { x: 2, y: 3 }], ['down', { x: 2, y: 1 }],
@@ -237,7 +243,15 @@ test('waist-deep Shadow uses its selected silhouette, four gliding directions an
   assert(ctx.playCreatureAttack(shadow, { x: 2, y: 4 }, () => releases++, 'cast'));
   assert.equal(shadow.svg.dataset.animation, 'cast');
   assert(motions.at(-1).frames.every(frame => !frame.transform.includes('9px') && !frame.transform.includes('7px')));
-  advance(399); assert.equal(releases, 0);
+  const castFrames = config.directions.down.cast;
+  const phaseDuration = config.attackDuration / castFrames.length;
+  assert.equal(shadow.svg.dataset.animationFrame, castFrames[0]);
+  for (const frame of castFrames.slice(1)) {
+    advance(phaseDuration);
+    assert.equal(shadow.svg.dataset.animationFrame, frame);
+    assert.equal(releases, 0, 'damage must wait for the full eight-frame gesture');
+  }
+  advance(phaseDuration - 1); assert.equal(releases, 0);
   advance(1); assert.equal(releases, 1);
   assert.equal(shadow.svg.dataset.animation, 'idle');
 });

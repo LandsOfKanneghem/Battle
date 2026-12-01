@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg"><defs><filter id="shadow-body-opacity" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+  <feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  8.5 8.5 8.5 0 -1" result="bright-mask"/>
+  <feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -15.9375 -15.9375 31.875 0 -1" result="blue-mask"/>
+  <feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  31.875 -15.9375 -15.9375 0 -1" result="red-mask"/>
+  <feComposite in="bright-mask" in2="blue-mask" operator="arithmetic" k2="1" k3="1" result="bright-blue-mask"/>
+  <feComposite in="bright-blue-mask" in2="red-mask" operator="arithmetic" k2="1" k3="1" result="colour-mask"/>
+  <feComponentTransfer in="colour-mask" result="opacity-mask"><feFuncA type="linear" slope="0.3" intercept="0.7"/></feComponentTransfer>
+  <feComposite in="SourceGraphic" in2="opacity-mask" operator="in"/>
+</filter></defs></svg>

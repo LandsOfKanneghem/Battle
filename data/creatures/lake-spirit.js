@@ -12,18 +12,7 @@ window.CREATURE_TEMPLATES['lake-spirit'] = {
     portrait: 'assets/homm2/portrait-lake-spirit.png',
     sourceSize: { width: 60, height: 72 },
     displaySize: { width: 60, height: 72 },
-    padding: { top: 2, right: 1, bottom: 3, left: 1 },
-    animations: {
-      spriteSheet: 'assets/homm2/animations/lake-spirit.png',
-      frameWidth: 120, frameHeight: 144, columns: 4, rows: 7,
-      stepDuration: 320, attackDuration: 400,
-      directions: {
-        right: { idle: 24, walk: [0, 1, 2, 3], attack: [4, 5, 6, 7], shot: [4, 5, 6, 7] },
-        left: { idle: 24, walk: [0, 1, 2, 3], attack: [4, 5, 6, 7], shot: [4, 5, 6, 7], mirror: true },
-        down: { idle: 25, walk: [8, 9, 10, 11], attack: [12, 13, 14, 15], shot: [12, 13, 14, 15] },
-        up: { idle: 26, walk: [16, 17, 18, 19], attack: [20, 21, 22, 23], shot: [20, 21, 22, 23] }
-      }
-    },
+    padding: { top: 4, right: 3, bottom: 4, left: 2 },
     svg: `<circle cx="20" cy="22" r="12" fill="#2a7fff" stroke="#a0d4ff" stroke-width="2"/><ellipse cx="15" cy="17" rx="3" ry="2" fill="#fff" opacity=".6"/>`
   },
   // Собственные способности: одинаковые id у других существ не связывают их параметры.

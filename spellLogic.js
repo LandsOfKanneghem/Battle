@@ -436,12 +436,18 @@ const spellAnimationHandlers = {
   },
   'torch': ctx => ctx.setTimeout(ctx.finishCast, 0),
   'spectral-strike': ctx => {
-    ctx.deps.playSpectralStrikeAnimation(ctx.targetCell, ctx.spell);
-    ctx.setTimeout(ctx.finishCast, 500);
+    const release = () => {
+      ctx.deps.playSpectralStrikeAnimation(ctx.targetCell, ctx.spell);
+      ctx.setTimeout(ctx.finishCast, 500);
+    };
+    if (!window.playCreatureAttack?.(ctx.caster, ctx.target, release, 'cast')) release();
   },
   'turn-invisible': ctx => {
-    ctx.deps.playStateAnimation(ctx.targetCell, ctx.spell.stateId);
-    ctx.setTimeout(ctx.finishCast, 500);
+    const release = () => {
+      ctx.deps.playStateAnimation(ctx.targetCell, ctx.spell.stateId);
+      ctx.setTimeout(ctx.finishCast, 500);
+    };
+    if (!window.playCreatureAttack?.(ctx.caster, ctx.target, release, 'cast')) release();
   },
   'tongue-pull': ctx => {
     ctx.deps.playTonguePullAnimation(ctx.fromCell, ctx.targetCell);

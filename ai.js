@@ -260,6 +260,12 @@
         'rock', () => setTimeout(finish, 0), spell);
     }, 'throw')) {
       // The projectile launches after the wind-up, with one damage application on arrival.
+    } else if (['turn-invisible', 'spectral-strike'].includes(spell.id) && window.playCreatureAttack?.(caster, target.position, () => {
+      if (spell.id === 'turn-invisible') window.playStateAnimation(cell, spell.stateId);
+      else window.playSpectralStrikeAnimation(cell, spell);
+      setTimeout(finish, 500);
+    }, 'cast')) {
+      // Only animated casters opt into a wind-up; Specter keeps its original effects/timing.
     } else if (spell.isCharge) {
       const route = window.getChargeRoute(caster, target.position);
       const point = route?.path.at(-1) ?? caster.position;

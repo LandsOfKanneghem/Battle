@@ -11,7 +11,7 @@ function setup() {
   const node = () => ({ attrs: {}, events: {}, dataset: {},
     setAttribute(key, value) { this.attrs[key] = String(value); },
     addEventListener(key, callback) { this.events[key] = callback; } });
-  const ctx = { CREATURE_TEMPLATES: {},
+  const ctx = { CREATURE_TEMPLATES: {}, INVISIBILITY: { icon: '' },
     setTimeout: (callback, delay) => { const id = ++serial; timers.set(id, { callback, at: time + delay }); return id; },
     clearTimeout: id => timers.delete(id),
     createCreatureSvg: () => ({ ...node(), innerHTML: '<image href="static.png"/>', image: node(), idleImage: node(), group: node(),
@@ -22,7 +22,7 @@ function setup() {
       cells: Array.from({ length: 144 }, (_, i) => ({ getBoundingClientRect: () => ({ left: i % 12 * 48, top: Math.floor(i / 12) * 48 }) })) } };
   ctx.window = ctx; vm.createContext(ctx);
   for (const file of ['data/creatures/wolf.js', 'data/creatures/black-wolf.js', 'data/creatures/dragon-turtle.js',
-    'data/creatures/hill-giant.js', 'data/creatures/lake-spirit.js', 'creatureAnimations.js']) vm.runInContext(fs.readFileSync(path.join(root, file), 'utf8'), ctx);
+    'data/creatures/hill-giant.js', 'data/creatures/lake-spirit.js', 'data/creatures/shadow.js', 'creatureAnimations.js']) vm.runInContext(fs.readFileSync(path.join(root, file), 'utf8'), ctx);
   const create = (type = 'wolf') => {
     const entity = { id: type, type, hp: 30, mp: 5, position: { x: 2, y: 2 }, svg: ctx.createCreatureSvg(type) };
     ctx.gameState.entities.push(entity); return entity;
@@ -207,6 +207,33 @@ test('lake spirit retains its original static sprite and no casting wind-up', ()
   assert.equal(ctx.playCreatureWalk(spirit, { x: 1, y: 2 }, unexpected), false);
   assert.equal(ctx.playCreatureAttack(spirit, { x: 2, y: 6 }, unexpected, 'shot'), false);
   assert.equal(timers.size, 0);
+});
+
+test('blue-aura Shadow uses its approved idle, four floating directions and a stationary spell gesture', () => {
+  const { ctx, create, advance, motions } = setup(), shadow = create('shadow');
+  const appearance = ctx.CREATURE_TEMPLATES.shadow.appearance, config = appearance.animations;
+  assert.equal(appearance.sourceSize.width, 144); assert.equal(appearance.sourceSize.height, 172);
+  assert.equal(appearance.displaySize.width, 72); assert.equal(appearance.displaySize.height, 86);
+  assert.equal(appearance.sprite, 'assets/map-editor/mobs/shadow-blue.png');
+  assert(fs.existsSync(path.join(root, 'assets/map-editor/mobs/shadow.png')));
+  assert(fs.existsSync(path.join(root, 'assets/map-editor/mobs/shadow-2.png')));
+  const png = fs.readFileSync(path.join(root, config.spriteSheet));
+  assert.equal(png.readUInt32BE(16), 576); assert.equal(png.readUInt32BE(20), 1204);
+  assert.match(shadow.svg.innerHTML, /width="144" height="172" viewBox="0 0 144 172"/);
+  for (const [direction, from] of [['up', { x: 2, y: 3 }], ['down', { x: 2, y: 1 }],
+    ['right', { x: 1, y: 2 }], ['left', { x: 3, y: 2 }]]) {
+    ctx.playCreatureWalk(shadow, from, () => {}); advance(320);
+    assert.equal(shadow.svg.dataset.facing, direction);
+    assert.equal(shadow.svg.dataset.animationFrame, config.directions[direction].idle);
+    if (direction === 'left') assert.equal(shadow.svg.group.attrs.transform, 'translate(144 0) scale(-1 1)');
+  }
+  let releases = 0;
+  assert(ctx.playCreatureAttack(shadow, { x: 2, y: 4 }, () => releases++, 'cast'));
+  assert.equal(shadow.svg.dataset.animation, 'cast');
+  assert(motions.at(-1).frames.every(frame => !frame.transform.includes('9px') && !frame.transform.includes('7px')));
+  advance(399); assert.equal(releases, 0);
+  advance(1); assert.equal(releases, 1);
+  assert.equal(shadow.svg.dataset.animation, 'idle');
 });
 
 test('map resets and turn changes cannot deliver delayed attacks into another battle or turn', () => {

@@ -7,11 +7,22 @@ window.CREATURE_TEMPLATES['shadow'] = {
   baseEarth: 0, baseMind: 0, basePoison: 0,
   attributes: { vit: 2, str: 2, att: 1, int: 2, wis: 2, cha: 1, luc: 0 },
   appearance: {
-    sprite: 'assets/map-editor/mobs/shadow-2.png',
+    sprite: 'assets/map-editor/mobs/shadow-blue.png',
     portrait: 'assets/homm2/portrait-specter.png',
     sourceSize: { width: 144, height: 172 },
     displaySize: { width: 72, height: 86 },
-    padding: { top: 2, right: 36, bottom: 2, left: 36 },
+    padding: { top: 2, right: 2, bottom: 2, left: 2 },
+    animations: {
+      spriteSheet: 'assets/homm2/animations/shadow-blue.png',
+      frameWidth: 144, frameHeight: 172, columns: 4, rows: 7,
+      stepDuration: 320, attackDuration: 400,
+      directions: {
+        right: { idle: 24, walk: [0, 1, 2, 3], attack: [4, 5, 6, 7], cast: [4, 5, 6, 7] },
+        left: { idle: 24, walk: [0, 1, 2, 3], attack: [4, 5, 6, 7], cast: [4, 5, 6, 7], mirror: true },
+        down: { idle: 25, walk: [8, 9, 10, 11], attack: [12, 13, 14, 15], cast: [12, 13, 14, 15] },
+        up: { idle: 26, walk: [16, 17, 18, 19], attack: [20, 21, 22, 23], cast: [20, 21, 22, 23] }
+      }
+    },
     svg: `<path d="M16 14 Q10 8 16 4 Q23 1 25 8 L23 14 L29 20 L34 29 L30 31 L25 24 L25 30 L30 38 H23 L20 31 L17 38 H10 L15 28 L14 22 L9 31 L5 29 L10 19 Z M17 8 H20 V10 H17 Z M18 18 H21 V21 H18 Z M21 25 H23 V28 H21 Z" fill="#000" fill-rule="evenodd"/>`
   },
   // Собственные копии заклинаний: параметры существа можно менять независимо.

@@ -22,7 +22,7 @@ def body_box(image):
 
 
 # Standing, movement and attack artwork share the same palette and aura.
-source = Image.open(ROOT / 'assets/homm2/sources/specter-pixel-animation-source.png').convert('RGBA')
+source = Image.open(ROOT / 'assets/homm2/sources/specter-pixel-gradient-source.png').convert('RGBA')
 alpha = source.getchannel('A')
 bands, start = [], None
 for y in range(source.height + 1):

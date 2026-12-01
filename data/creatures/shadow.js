@@ -7,13 +7,14 @@ window.CREATURE_TEMPLATES['shadow'] = {
   baseEarth: 0, baseMind: 0, basePoison: 0,
   attributes: { vit: 2, str: 2, att: 1, int: 2, wis: 2, cha: 1, luc: 0 },
   appearance: {
-    sprite: 'assets/map-editor/mobs/shadow-waist.png',
+    // Black fill has 0.6 alpha in the PNG; the blue rim and red flash retain their alpha.
+    sprite: 'assets/map-editor/mobs/shadow-waist-060.png',
     portrait: 'assets/homm2/portrait-shadow-waist.png',
     sourceSize: { width: 200, height: 172 },
     displaySize: { width: 100, height: 86 },
     padding: { top: 60, right: 0, bottom: 4, left: 44 },
     animations: {
-      spriteSheet: 'assets/homm2/animations/shadow-waist.png',
+      spriteSheet: 'assets/homm2/animations/shadow-waist-red-060.png',
       frameWidth: 320, frameHeight: 256, columns: 4, rows: 7,
       viewport: { x: 60, y: 42 },
       stepDuration: 320, attackDuration: 400,

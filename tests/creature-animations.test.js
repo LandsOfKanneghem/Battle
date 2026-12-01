@@ -214,11 +214,14 @@ test('waist-deep Shadow uses its selected silhouette, four gliding directions an
   const appearance = ctx.CREATURE_TEMPLATES.shadow.appearance, config = appearance.animations;
   assert.equal(appearance.sourceSize.width, 200); assert.equal(appearance.sourceSize.height, 172);
   assert.equal(appearance.displaySize.width, 100); assert.equal(appearance.displaySize.height, 86);
-  assert.equal(appearance.sprite, 'assets/map-editor/mobs/shadow-waist.png');
+  assert.equal(appearance.sprite, 'assets/map-editor/mobs/shadow-waist-060.png');
+  assert.equal(config.spriteSheet, 'assets/homm2/animations/shadow-waist-red-060.png');
+  assert.equal(config.imageFilter, undefined, 'the approved opacity is baked into PNG alpha');
   assert.equal(appearance.portrait, 'assets/homm2/portrait-shadow-waist.png');
   assert(fs.existsSync(path.join(root, 'assets/map-editor/mobs/shadow.png')));
   assert(fs.existsSync(path.join(root, 'assets/map-editor/mobs/shadow-2.png')));
   assert(fs.existsSync(path.join(root, 'assets/map-editor/mobs/shadow-blue.png')));
+  assert(fs.existsSync(path.join(root, 'assets/map-editor/mobs/shadow-waist.png')));
   const png = fs.readFileSync(path.join(root, config.spriteSheet));
   assert.equal(png.readUInt32BE(16), 1280); assert.equal(png.readUInt32BE(20), 1792);
   assert.match(shadow.svg.innerHTML, /x="-60" y="-42" width="320" height="256" viewBox="0 0 320 256" overflow="hidden"/);

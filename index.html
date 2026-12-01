@@ -162,9 +162,12 @@
         <feMerge><feMergeNode in="dark-fur"/><feMergeNode in="details"/></feMerge>
       </filter>
       <filter id="queue-entity-outline" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
-        <feMorphology in="SourceAlpha" operator="dilate" radius="1" result="expanded"/>
+        <!-- Draw only the outer rim, so translucent creatures retain their fill opacity. -->
+        <feComponentTransfer in="SourceAlpha" result="silhouette"><feFuncA type="discrete" tableValues="0 1 1 1 1 1 1 1 1 1"/></feComponentTransfer>
+        <feMorphology in="silhouette" operator="dilate" radius="1" result="expanded"/>
+        <feComposite in="expanded" in2="silhouette" operator="out" result="outer-rim"/>
         <feFlood flood-color="#ffff00" result="yellow"/>
-        <feComposite in="yellow" in2="expanded" operator="in" result="outline"/>
+        <feComposite in="yellow" in2="outer-rim" operator="in" result="outline"/>
         <feMerge><feMergeNode in="outline"/><feMergeNode in="SourceGraphic"/></feMerge>
       </filter>
     </defs>

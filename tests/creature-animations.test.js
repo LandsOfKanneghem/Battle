@@ -14,15 +14,19 @@ function setup() {
   const ctx = { CREATURE_TEMPLATES: {}, INVISIBILITY: { icon: '' },
     setTimeout: (callback, delay) => { const id = ++serial; timers.set(id, { callback, at: time + delay }); return id; },
     clearTimeout: id => timers.delete(id),
-    createCreatureSvg: () => ({ ...node(), innerHTML: '<image href="static.png"/>', image: node(), idleImage: node(), group: node(),
-      querySelector(selector) { return selector === '[data-animation-atlas]' ? this.image : selector === '[data-animation-idle]' ? this.idleImage : this.group; },
+    createCreatureSvg: () => ({ ...node(), innerHTML: '<image href="static.png"/>', image: node(), idleImage: node(), group: node(), flash: node(), hands: [node(), node()],
+      querySelector(selector) {
+        if (selector === '[data-animation-cast-flash]') return this.flash;
+        if (selector.startsWith('[data-animation-hand=')) return this.hands[Number(selector.match(/"(\d)"/)[1])];
+        return selector === '[data-animation-atlas]' ? this.image : selector === '[data-animation-idle]' ? this.idleImage : this.group;
+      },
       animate(frames, options) { const motion = { frames, options, cancelled: false, cancel() { this.cancelled = true; } }; motions.push(motion); return motion; } }),
     gameState: { battleVersion: 1, turnVersion: 1, SIZE: 12, entities: [],
       battlefield: { classList: { remove() {} } },
       cells: Array.from({ length: 144 }, (_, i) => ({ getBoundingClientRect: () => ({ left: i % 12 * 48, top: Math.floor(i / 12) * 48 }) })) } };
   ctx.window = ctx; vm.createContext(ctx);
   for (const file of ['data/creatures/wolf.js', 'data/creatures/black-wolf.js', 'data/creatures/dragon-turtle.js',
-    'data/creatures/hill-giant.js', 'data/creatures/lake-spirit.js', 'data/creatures/shadow.js', 'creatureAnimations.js']) vm.runInContext(fs.readFileSync(path.join(root, file), 'utf8'), ctx);
+    'data/creatures/hill-giant.js', 'data/creatures/lake-spirit.js', 'data/creatures/shadow.js', 'data/creatures/specter.js', 'creatureAnimations.js']) vm.runInContext(fs.readFileSync(path.join(root, file), 'utf8'), ctx);
   const create = (type = 'wolf') => {
     const entity = { id: type, type, hp: 30, mp: 5, position: { x: 2, y: 2 }, svg: ctx.createCreatureSvg(type) };
     ctx.gameState.entities.push(entity); return entity;
@@ -234,6 +238,44 @@ test('blue-aura Shadow uses its approved idle, four floating directions and a st
   advance(399); assert.equal(releases, 0);
   advance(1); assert.equal(releases, 1);
   assert.equal(shadow.svg.dataset.animation, 'idle');
+});
+
+test('Specter floats in four directions and flashes black at its hands only during the spell gesture', () => {
+  const { ctx, create, advance } = setup(), specter = create('specter');
+  const appearance = ctx.CREATURE_TEMPLATES.specter.appearance, config = appearance.animations;
+  assert.equal(appearance.sourceSize.width, 144); assert.equal(appearance.sourceSize.height, 172);
+  assert.equal(appearance.displaySize.width, 72); assert.equal(appearance.displaySize.height, 86);
+  assert.equal(appearance.sprite, 'assets/map-editor/mobs/specter-blue.png');
+  assert(fs.existsSync(path.join(root, 'assets/map-editor/mobs/specter.png')));
+  const png = fs.readFileSync(path.join(root, config.spriteSheet));
+  assert.equal(png.readUInt32BE(16), 576); assert.equal(png.readUInt32BE(20), 1204);
+  assert.match(specter.svg.innerHTML, /stop-color="#000"/);
+  const other = create('specter');
+  assert.notEqual(specter.svg.innerHTML.match(/id="([^"]+)"/)[1], other.svg.innerHTML.match(/id="([^"]+)"/)[1]);
+  for (const [direction, from, target] of [
+    ['up', { x: 2, y: 3 }, { x: 2, y: 0 }], ['down', { x: 2, y: 1 }, { x: 2, y: 4 }],
+    ['right', { x: 1, y: 2 }, { x: 4, y: 2 }], ['left', { x: 3, y: 2 }, { x: 0, y: 2 }]
+  ]) {
+    ctx.playCreatureWalk(specter, from, () => {}); advance(320);
+    assert.equal(specter.svg.dataset.facing, direction);
+    assert.equal(specter.svg.dataset.animationFrame, config.directions[direction].idle);
+    assert.equal(specter.svg.flash.attrs.visibility, 'hidden');
+    let releases = 0;
+    ctx.playCreatureAttack(specter, target, () => releases++, 'cast');
+    assert.equal(specter.svg.flash.attrs.visibility, 'hidden');
+    advance(200);
+    assert.equal(specter.svg.flash.attrs.visibility, 'visible');
+    const points = config.castFlash[config.directions[direction].cast[2]];
+    points.forEach(([x, y], i) => assert.equal(specter.svg.hands[i].attrs.transform, `translate(${x} ${y}) scale(1)`));
+    if (direction === 'left') assert.equal(specter.svg.group.attrs.transform, 'translate(144 0) scale(-1 1)');
+    advance(100); assert.equal(specter.svg.flash.attrs.visibility, 'hidden');
+    advance(100); assert.equal(releases, 1);
+  }
+  let releases = 0;
+  ctx.playCreatureAttack(specter, { x: 4, y: 2 }, () => releases++, 'cast'); advance(200);
+  ctx.resetCreatureAnimations(); advance(500);
+  assert.equal(specter.svg.flash.attrs.visibility, 'hidden'); assert.equal(releases, 0);
+  assert(!create('shadow').svg.innerHTML.includes('data-animation-cast-flash'));
 });
 
 test('map resets and turn changes cannot deliver delayed attacks into another battle or turn', () => {

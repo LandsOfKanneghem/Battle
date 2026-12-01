@@ -265,7 +265,7 @@
       else window.playSpectralStrikeAnimation(cell, spell);
       setTimeout(finish, 500);
     }, 'cast')) {
-      // Only animated casters opt into a wind-up; Specter keeps its original effects/timing.
+      // Only animated casters opt into a wind-up before the original target effect.
     } else if (spell.isCharge) {
       const route = window.getChargeRoute(caster, target.position);
       const point = route?.path.at(-1) ?? caster.position;

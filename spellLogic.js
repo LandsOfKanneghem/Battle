@@ -450,8 +450,11 @@ const spellAnimationHandlers = {
     if (!window.playCreatureAttack?.(ctx.caster, ctx.target, release, 'cast')) release();
   },
   'tongue-pull': ctx => {
-    ctx.deps.playTonguePullAnimation(ctx.fromCell, ctx.targetCell);
-    ctx.setTimeout(ctx.finishCast, 500);
+    const animated = window.playCreatureAttack?.(ctx.caster, ctx.target, ctx.finishCast, 'tongue');
+    ctx.deps.playTonguePullAnimation(ctx.fromCell, ctx.targetCell, animated ? {
+      caster: ctx.caster, duration: window.CREATURE_TEMPLATES[ctx.caster.type].appearance.animations.tongueDuration
+    } : undefined);
+    if (!animated) ctx.setTimeout(ctx.finishCast, 500);
   },
   'power-hour': ctx => {
     const { entities, obstacles, terrain, keyOf, SIZE, HEIGHT, cells, isAlly } = window.gameState;
@@ -479,6 +482,7 @@ const spellAnimationHandlers = {
     }, 300);
   },
   'jump': ctx => {
+    if (window.playCreatureJump?.(ctx.caster, ctx.target, ctx.finishCast)) return;
     ctx.deps.playJumpAnimation?.(ctx.caster, ctx.fromCell, ctx.targetCell);
     ctx.setTimeout(ctx.finishCast, 350);
   },
@@ -512,6 +516,9 @@ const spellAnimationHandlers = {
     ctx.setTimeout(ctx.finishCast, 500);
   },
   'poison-bite': ctx => {
+    if (window.playCreatureAttack?.(ctx.caster, ctx.target, () => {
+      ctx.deps.playBiteAnimation(ctx.targetCell); ctx.finishCast();
+    })) return;
     ctx.deps.playBiteAnimation(ctx.targetCell);
     ctx.setTimeout(ctx.finishCast, 500);
   },

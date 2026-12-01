@@ -251,7 +251,7 @@
       window.battleLog?.failure(caster, spell);
       window.playFailureAnimation(cell);
       setTimeout(() => { if (current(caster, version)) onDone(); }, 0);
-    } else if (['bite', 'boulder-smash'].includes(spell.id) && window.playCreatureAttack?.(caster, target.position, () => {
+    } else if (['bite', 'poison-bite', 'boulder-smash'].includes(spell.id) && window.playCreatureAttack?.(caster, target.position, () => {
       window.playBiteAnimation(cell); finish();
     })) {
       // The animated creature owns the bite timing; static creatures use the old branch below.
@@ -273,9 +273,11 @@
         state().cells[caster.position.y * state().SIZE + caster.position.x], state().cells[point.y * state().SIZE + point.x]);
       setTimeout(() => { if (route && !route.blocked) window.playBiteAnimation(cell); finish(); }, 300);
     } else if (spell.id === 'jump') {
-      window.playJumpAnimation?.(caster,
-        state().cells[caster.position.y * state().SIZE + caster.position.x], cell);
-      setTimeout(finish, 350);
+      if (!window.playCreatureJump?.(caster, target.position, finish)) {
+        window.playJumpAnimation?.(caster,
+          state().cells[caster.position.y * state().SIZE + caster.position.x], cell);
+        setTimeout(finish, 350);
+      }
     } else if (spell.id === 'turn-invisible') {
       window.playStateAnimation(cell, spell.stateId);
       setTimeout(finish, 500);
@@ -283,8 +285,10 @@
       window.playSpectralStrikeAnimation(cell, spell);
       setTimeout(finish, 500);
     } else if (spell.isTonguePull) {
-      window.playTonguePullAnimation(state().cells[caster.position.y * state().SIZE + caster.position.x], cell);
-      setTimeout(finish, 500);
+      const animated = window.playCreatureAttack?.(caster, target.position, finish, 'tongue');
+      window.playTonguePullAnimation(state().cells[caster.position.y * state().SIZE + caster.position.x], cell,
+        animated ? { caster, duration: window.CREATURE_TEMPLATES[caster.type].appearance.animations.tongueDuration } : undefined);
+      if (!animated) setTimeout(finish, 500);
     } else if (spell.isShot) {
       const type = spell.id === 'sling-shot' ? 'sling-stone' : spell.id === 'bow-shot' ? 'arrow' : spell.id === 'boulder-throw' ? 'rock' : spell.damageType === 'water' ? 'water' : 'fire';
       window.playProjectileAnimation(state().cells[caster.position.y * state().SIZE + caster.position.x], cell,

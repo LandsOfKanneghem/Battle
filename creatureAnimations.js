@@ -120,7 +120,9 @@
 
   window.playCreatureAttack = function(entity, target, onDone, action = 'attack') {
     if (!configFor(entity)?.directions.right[action]) return false;
-    const state = play(entity, action, entity.position, target, configFor(entity)?.attackDuration, onDone);
+    const config = configFor(entity);
+    const duration = config[`${action}Duration`] ?? config.attackDuration;
+    const state = play(entity, action, entity.position, target, duration, onDone);
     if (!state) return false;
     const dx = action !== 'attack' ? 0 : Math.sign(target.x - entity.position.x) * 9;
     const dy = action !== 'attack' ? 0 : Math.sign(target.y - entity.position.y) * 7;
@@ -128,7 +130,27 @@
       { transform: 'translateX(-50%)' },
       { transform: `translate(calc(-50% + ${dx}px), ${dy}px)`, offset: .5 },
       { transform: 'translateX(-50%)' }
-    ], { duration: state.config.attackDuration, easing: 'ease-in-out' });
+    ], { duration, easing: 'ease-in-out' });
+    return true;
+  };
+
+  window.playCreatureJump = function(entity, target, onDone) {
+    const config = configFor(entity);
+    if (!config?.directions.right.jump) return false;
+    const state = play(entity, 'jump', entity.position, target, config.jumpDuration, onDone);
+    if (!state) return false;
+    const { cells, SIZE } = window.gameState;
+    const from = cells[entity.position.y * SIZE + entity.position.x].getBoundingClientRect();
+    const to = cells[target.y * SIZE + target.x].getBoundingClientRect();
+    const landing = `translate(calc(-50% + ${to.left - from.left}px), ${to.top - from.top}px)`;
+    // The atlas supplies the vertical arc. Translate only during flight, keeping
+    // the preparation/landing grounded; gameplay commits the move in onDone.
+    state.motion = entity.svg.animate([
+      { transform: 'translateX(-50%)', offset: 0 },
+      { transform: 'translateX(-50%)', offset: .25 },
+      { transform: landing, offset: .75 },
+      { transform: landing, offset: 1 }
+    ], { duration: config.jumpDuration, easing: 'ease-in-out' });
     return true;
   };
 

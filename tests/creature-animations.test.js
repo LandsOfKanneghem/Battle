@@ -22,7 +22,7 @@ function setup() {
       cells: Array.from({ length: 144 }, (_, i) => ({ getBoundingClientRect: () => ({ left: i % 12 * 48, top: Math.floor(i / 12) * 48 }) })) } };
   ctx.window = ctx; vm.createContext(ctx);
   for (const file of ['data/creatures/wolf.js', 'data/creatures/black-wolf.js', 'data/creatures/dragon-turtle.js',
-    'data/creatures/hill-giant.js', 'data/creatures/lake-spirit.js', 'data/creatures/shadow.js', 'data/creatures/specter.js', 'creatureAnimations.js']) vm.runInContext(fs.readFileSync(path.join(root, file), 'utf8'), ctx);
+    'data/creatures/hill-giant.js', 'data/creatures/giant-toad.js', 'data/creatures/lake-spirit.js', 'data/creatures/shadow.js', 'data/creatures/specter.js', 'creatureAnimations.js']) vm.runInContext(fs.readFileSync(path.join(root, file), 'utf8'), ctx);
   const create = (type = 'wolf') => {
     const entity = { id: type, type, hp: 30, mp: 5, position: { x: 2, y: 2 }, svg: ctx.createCreatureSvg(type) };
     ctx.gameState.entities.push(entity); return entity;
@@ -124,14 +124,74 @@ test('attack turns toward its target, plays once and calls completion exactly on
 
 test('static creatures keep their artwork and return control to the existing code', () => {
   const { ctx, create, timers } = setup();
-  for (const type of ['hound', 'giant-toad', 'lake-spirit', 'nymph', 'wizard']) {
+  for (const type of ['hound', 'lake-spirit', 'nymph', 'wizard']) {
     const unit = create(type), original = unit.svg.innerHTML;
     const unexpected = () => assert.fail('static units must use the existing callback');
     assert.equal(ctx.playCreatureWalk(unit, { x: 1, y: 2 }, unexpected), false);
     assert.equal(ctx.playCreatureAttack(unit, { x: 1, y: 2 }, unexpected), false);
+    assert.equal(ctx.playCreatureJump(unit, { x: 1, y: 2 }, unexpected), false);
     assert.equal(unit.svg.innerHTML, original);
   }
   assert.equal(timers.size, 0);
+});
+
+test('giant toad plays eight frames in each direction without changing combat state', () => {
+  const { ctx, create, advance, motions } = setup(), toad = create('giant-toad');
+  const appearance = ctx.CREATURE_TEMPLATES['giant-toad'].appearance, config = appearance.animations;
+  assert.equal(appearance.displaySize.width, 90); assert.equal(appearance.displaySize.height, 108);
+  const png = fs.readFileSync(path.join(root, config.spriteSheet));
+  assert.equal(png.readUInt32BE(16), config.columns * config.frameWidth);
+  assert.equal(png.readUInt32BE(20), config.rows * config.frameHeight);
+  let releases = 0;
+  for (const [direction, from] of [['up', { x: 2, y: 3 }], ['down', { x: 2, y: 1 }],
+    ['right', { x: 1, y: 2 }], ['left', { x: 3, y: 2 }]]) {
+    const poses = config.directions[direction];
+    assert.equal(poses.walk.length, 8);
+    assert(ctx.playCreatureWalk(toad, from, () => releases++));
+    advance(config.stepDuration);
+    assert.equal(toad.svg.dataset.facing, direction);
+    for (const action of ['attack', 'tongue', 'jump']) {
+      assert.equal(new Set(poses[action]).size, 8);
+      const target = { x: 4 - from.x, y: 4 - from.y };
+      const before = releases;
+      assert(action === 'jump' ? ctx.playCreatureJump(toad, target, () => releases++)
+        : ctx.playCreatureAttack(toad, target, () => releases++, action));
+      const duration = config[`${action}Duration`];
+      assert.equal(toad.svg.dataset.animation, action);
+      assert.equal(toad.svg.dataset.animationFrame, poses[action][0]);
+      for (const frame of poses[action].slice(1)) {
+        advance(duration / 8);
+        assert.equal(toad.svg.dataset.animationFrame, frame);
+        assert.equal(releases, before);
+      }
+      advance(duration / 8);
+      assert.equal(releases, before + 1);
+      assert.equal(toad.svg.dataset.animationFrame, poses.idle);
+      advance(1000); assert.equal(releases, before + 1);
+      assert(motions.at(-1).cancelled);
+    }
+    assert.equal(toad.svg.group.attrs.transform, direction === 'left' ? 'translate(144 0) scale(-1 1)' : '');
+  }
+  assert.equal(toad.hp, 30); assert.equal(toad.mp, 5);
+  assert.deepEqual(toad.position, { x: 2, y: 2 });
+});
+
+test('toad jump translates during flight, commits once on landing and cancels on reset', () => {
+  const { ctx, create, advance, motions } = setup(), toad = create('giant-toad');
+  let landings = 0;
+  const target = { x: 4, y: 2 };
+  assert(ctx.playCreatureJump(toad, target, () => { toad.position = target; landings++; }));
+  const motion = motions.at(-1);
+  assert.equal(motion.frames[1].offset, .25);
+  assert.equal(motion.frames[2].offset, .75);
+  assert.equal(motion.frames[2].transform, 'translate(calc(-50% + 96px), 0px)');
+  advance(799); assert.deepEqual(toad.position, { x: 2, y: 2 });
+  advance(1); assert.equal(toad.position, target); assert.equal(landings, 1);
+  assert(ctx.playCreatureJump(toad, { x: 6, y: 2 }, () => landings++));
+  advance(400); ctx.resetCreatureAnimations(); advance(1000);
+  assert.equal(landings, 1);
+  assert.equal(toad.position, target);
+  assert.equal(ctx.playCreatureJump(create('wolf'), target, () => landings++), false);
 });
 
 test('animated creatures keep the same logical viewport and four directions at either source resolution', () => {

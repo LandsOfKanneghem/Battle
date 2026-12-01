@@ -7,10 +7,27 @@ window.CREATURE_TEMPLATES['giant-toad'] = {
   baseEarth: 0, baseMind: 0, basePoison: 4,
   attributes: { vit: 4, str: 5, att: 1, int: 0, wis: 0, cha: 0, luc: 0 },
   appearance: {
-    sprite: 'assets/map-editor/mobs/giant-toad.png',
+    sprite: 'assets/map-editor/mobs/giant-toad-idle-2x.png',
     portrait: 'assets/homm2/portrait-giant-toad.png',
+    sourceSize: { width: 144, height: 172 },
     displaySize: { width: 90, height: 108 },
-    padding: { top: 44.194444, right: 2.4, bottom: 4.777778, left: 2.4 },
+    padding: { top: 88.388888, right: 4.8, bottom: 9.555556, left: 4.8 },
+    animations: {
+      spriteSheet: 'assets/homm2/animations/giant-toad.png',
+      frameWidth: 384, frameHeight: 256, columns: 8, rows: 13,
+      viewport: { x: 80, y: 42 },
+      stepDuration: 640, attackDuration: 800, tongueDuration: 800, jumpDuration: 800,
+      directions: {
+        right: { idle: 48, walk: [0, 1, 2, 3, 4, 5, 6, 7], attack: [8, 9, 10, 11, 12, 13, 14, 15],
+          tongue: [56, 57, 58, 59, 60, 61, 62, 63], jump: [80, 81, 82, 83, 84, 85, 86, 87] },
+        left: { idle: 48, walk: [0, 1, 2, 3, 4, 5, 6, 7], attack: [8, 9, 10, 11, 12, 13, 14, 15],
+          tongue: [56, 57, 58, 59, 60, 61, 62, 63], jump: [80, 81, 82, 83, 84, 85, 86, 87], mirror: true },
+        down: { idle: 49, walk: [16, 17, 18, 19, 20, 21, 22, 23], attack: [24, 25, 26, 27, 28, 29, 30, 31],
+          tongue: [64, 65, 66, 67, 68, 69, 70, 71], jump: [88, 89, 90, 91, 92, 93, 94, 95] },
+        up: { idle: 50, walk: [32, 33, 34, 35, 36, 37, 38, 39], attack: [40, 41, 42, 43, 44, 45, 46, 47],
+          tongue: [72, 73, 74, 75, 76, 77, 78, 79], jump: [96, 97, 98, 99, 100, 101, 102, 103] }
+      }
+    },
     svg: `
         <ellipse cx="17" cy="25" rx="14" ry="10" fill="#a34422" stroke="#3e221d" stroke-width="2"/>
         <path d="M10 26 Q0 25 3 34 L12 34 M26 26 L27 35 H35 L31 32 L30 25" fill="#bd5727" stroke="#3e221d" stroke-width="2"/>

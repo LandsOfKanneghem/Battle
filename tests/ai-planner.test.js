@@ -39,6 +39,33 @@ function setup({ mp = 3, ap = 7, type = 'giant-toad', start = { x: 5, y: 3 }, ma
   return { ctx, state, toad, wizard, fighter, plan, turn, casts, moves };
 }
 
+for (const kind of ['attack', 'tongue', 'jump']) {
+  test(`toad AI waits for its ${kind} animation before committing the action`, () => {
+    const h = setup({ mp: 0, ap: kind === 'attack' ? 3 : 7,
+      mage: { x: 5, y: kind === 'attack' ? 4 : 6 }, warrior: { x: 11, y: 11 } });
+    if (kind === 'jump') h.toad.availableSpells.find(s => s.id === 'tongue-pull').cooldown = 1;
+    else h.toad.availableSpells = h.toad.availableSpells.filter(s => s.id === (kind === 'attack' ? 'poison-bite' : 'tongue-pull'));
+    const animations = [], hp = h.wizard.hp;
+    h.ctx.playCreatureAttack = (caster, target, done, action = 'attack') => {
+      animations.push(action);
+      const before = h.wizard.hp;
+      h.ctx.setTimeout(() => { assert.equal(h.wizard.hp, before); done(); });
+      return true;
+    };
+    h.ctx.playCreatureJump = (caster, target, done) => {
+      animations.push('jump');
+      const position = { ...caster.position };
+      h.ctx.setTimeout(() => { assert.deepEqual({ ...caster.position }, position); done(); });
+      return true;
+    };
+    h.turn();
+    assert.deepEqual(animations, kind === 'jump' ? ['jump', 'attack'] : [kind]);
+    assert.deepEqual(h.casts.map(c => c.id), kind === 'jump' ? ['jump', 'poison-bite']
+      : [kind === 'attack' ? 'poison-bite' : 'tongue-pull']);
+    assert.equal(h.wizard.hp, hp - (kind === 'tongue' ? 11 : 13));
+  });
+}
+
 test('walks past an immediately attackable armored warrior to bite the vulnerable mage', () => {
   const h = setup();
   assert.equal(h.plan().kind, 'move');

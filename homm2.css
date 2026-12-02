@@ -289,6 +289,11 @@ button:focus-visible { outline: 2px solid #ffe8a0; outline-offset: 2px; }
    Keep its geometry for movement and preserve portraits in both turn queues. */
 #battlefield svg.battle-creature.entity-invisible { opacity: 0; pointer-events: none; }
 
+/* Ghost Monk opacity preview: apply once to each rendered asset, not its PNG. */
+svg.ghost-monk,
+img[src$="/portrait-ghost-monk.png"],
+.spell-projectile[data-type="ghost-monk-orb"] > img { opacity: .9; }
+
 .crit-label { color: #ffe166; font-size: 24px; }
 
 .effect-preview.damage {

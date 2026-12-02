@@ -7,14 +7,14 @@ window.CREATURE_TEMPLATES['ghost-monk'] = {
   baseEarth: 0, baseMind: 0, basePoison: 0,
   attributes: { vit: 2, str: 2, att: 1, int: 2, wis: 2, cha: 1, luc: 0 },
   appearance: {
-    sprite: 'assets/map-editor/mobs/ghost-monk-right.png',
+    sprite: 'assets/map-editor/mobs/ghost-monk-right-opaque.png',
     portrait: 'assets/homm2/portrait-ghost-monk.png',
     sourceSize: { width: 144, height: 172 },
     displaySize: { width: 90, height: 108 },
     padding: { top: 0, right: 0, bottom: 0, left: 0 },
     // Sprites are fully opaque; only transparent background/dissolve pixels have zero alpha.
     animations: {
-      spriteSheet: 'assets/homm2/animations/ghost-monk.png',
+      spriteSheet: 'assets/homm2/animations/ghost-monk-opaque.png',
       frameWidth: 288, frameHeight: 224, columns: 8, rows: 7,
       viewport: { x: 72, y: 26 },
       stepDuration: 320, attackDuration: 720,
@@ -26,8 +26,8 @@ window.CREATURE_TEMPLATES['ghost-monk'] = {
       }
     },
     death: { mode: 'animation', duration: 450, revealOnDeath: true,
-      spriteSheet: 'assets/homm2/deaths/ghost-monk.png' },
-    svg: '<image href="assets/map-editor/mobs/ghost-monk-right.png" width="144" height="172"/>'
+      spriteSheet: 'assets/homm2/deaths/ghost-monk-opaque.png' },
+    svg: '<image href="assets/map-editor/mobs/ghost-monk-right-opaque.png" width="144" height="172"/>'
   },
   spells: [{
     id: 'spectral-strike', name: 'Призрачный удар', abilityType: 'spell', magicSchool: 'dark', isShot: false,

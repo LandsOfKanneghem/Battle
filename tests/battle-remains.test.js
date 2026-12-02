@@ -157,7 +157,7 @@ test('Ghost Monk plays its sheet after removal and leaves no corpse', async () =
   const loaded = [];
   h.ctx.Image = class { set src(value) { loaded.push(value); this.onload(); } };
   await h.ctx.preloadCreatureDeath('ghost-monk');
-  assert.deepEqual(loaded, ['assets/homm2/deaths/ghost-monk.png']);
+  assert.deepEqual(loaded, ['assets/homm2/deaths/ghost-monk-opaque.png']);
   ghost.svg.classList.add('entity-invisible');
   h.ctx.removeDefeatedEntities();
   const visual = h.state.cells[3 * 12 + 3].children[0];
@@ -166,7 +166,7 @@ test('Ghost Monk plays its sheet after removal and leaves no corpse', async () =
   h.state.turnVersion++;
   h.advance(449);
   assert.equal(visual.dataset.deathFrame, '7');
-  assert.match(visual.innerHTML, /deaths\/ghost-monk\.png/);
+  assert.match(visual.innerHTML, /deaths\/ghost-monk-opaque\.png/);
   assert.equal(visual.isConnected, true);
   h.advance(1);
   assert.equal(visual.isConnected, false);

@@ -87,5 +87,6 @@ for name in ['ghost-monk.png', 'ghost-monk-opaque.png']:
 dying.save(ART / 'deaths/ghost-monk-opaque.png', optimize=True)
 dying.save(ART / 'deaths/ghost-monk.png', optimize=True)
 portrait = Image.open(ART / 'sources/ghost-monk-portrait-source.png').convert('RGB')
-portrait.resize((128, 128), Image.Resampling.NEAREST).save(ART / 'portrait-ghost-monk.png', optimize=True)
+(ART / 'portraits').mkdir(exist_ok=True)
+portrait.resize((128, 128), Image.Resampling.NEAREST).save(ART / 'portraits/portrait-ghost-monk.png', optimize=True)
 print('Packed 8-frame movement/attack/death, 3 idles, portrait; body alpha 255/255')

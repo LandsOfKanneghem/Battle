@@ -9,8 +9,8 @@ SPELL_SCHOOLS.earth = [{
     effectDescription: '+4 урона землей и +1 дальности метательным снарядам' },
   target: 'ally', isEnchantStones: true, stoneDamageBonus: 2, stoneRangeBonus: 0,
   effectDescription: '+2 урона землей и +0 дальности метательным снарядам',
-  iconPath: 'assets/homm2/spell-enchant-stones.png',
-  svg: '<svg viewBox="0 0 64 64" aria-hidden="true"><image href="assets/homm2/spell-enchant-stones.png" width="64" height="64"/></svg>'
+  iconPath: 'assets/homm2/spells/spell-enchant-stones.png',
+  svg: '<svg viewBox="0 0 64 64" aria-hidden="true"><image href="assets/homm2/spells/spell-enchant-stones.png" width="64" height="64"/></svg>'
 }, {
   id: 'slow', name: 'Замедление', abilityType: 'spell', level: 1, magicSchool: 'earth',
   description: 'Накладывает на вражескую цель Медлительность.',

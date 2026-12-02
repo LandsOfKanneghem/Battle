@@ -9,7 +9,7 @@ window.CREATURE_TEMPLATES['hill-giant'] = {
   innateStates: [{ id: 'heavy', permanent: true }],
   appearance: {
     sprite: 'assets/map-editor/mobs/hill-giant.png',
-    portrait: 'assets/homm2/portrait-hill-giant.png',
+    portrait: 'assets/homm2/portraits/portrait-hill-giant.png',
     displaySize: { width: 90, height: 108 },
     padding: { top: 0, right: 0, bottom: 3, left: 0 },
     animations: {
@@ -40,7 +40,7 @@ window.CREATURE_TEMPLATES['hill-giant'] = {
     apCost: 4, maxUsesPerTurn: 1, maxCooldown: 1,
     range: 1, minRange: 1, modifiable: false, noLOS: false, isAOE: false, aoeSize: 1,
     target: 'any',
-    iconPath: 'assets/homm2/spell-boulder-smash.png',
+    iconPath: 'assets/homm2/spells/spell-boulder-smash.png',
     svg: `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M9 12 L22 5 L34 13 L36 28 L24 36 L7 30 L3 20 Z" fill="#8b8f96" stroke="#d1d5dc" stroke-width="2"/><path d="M9 12 L17 22 L7 30 M17 22 L31 18 L34 13 M17 22 L24 36" fill="none" stroke="#565d68" stroke-width="2"/></svg>`
   }, {
     id: 'boulder-throw', name: 'Бросок булыжника', abilityType: 'weapon-strike', isShot: true,
@@ -50,7 +50,7 @@ window.CREATURE_TEMPLATES['hill-giant'] = {
     apCost: 4, maxUsesPerTurn: 1, maxCooldown: 3,
     range: 4, minRange: 1, modifiable: false, noLOS: false, isAOE: false, aoeSize: 1,
     target: 'any',
-    iconPath: 'assets/homm2/spell-boulder-throw.png',
+    iconPath: 'assets/homm2/spells/spell-boulder-throw.png',
     svg: `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M9 12 L22 5 L34 13 L36 28 L24 36 L7 30 L3 20 Z" fill="#8b8f96" stroke="#d1d5dc" stroke-width="2"/><path d="M9 12 L17 22 L7 30 M17 22 L31 18 L34 13 M17 22 L24 36" fill="none" stroke="#565d68" stroke-width="2"/></svg>`
   }],
   spellPages: [

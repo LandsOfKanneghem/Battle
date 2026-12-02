@@ -8,7 +8,7 @@ window.CREATURE_TEMPLATES['wolf'] = {
   attributes: { vit: 2, str: 2, att: 3, int: 0, wis: 0, cha: 0, luc: 0 },
   appearance: {
     sprite: 'assets/map-editor/mobs/wolf.png',
-    portrait: 'assets/homm2/portrait-wolf.png',
+    portrait: 'assets/homm2/portraits/portrait-wolf.png',
     displaySize: { width: 90, height: 108 },
     padding: { top: 24, right: 1, bottom: 3, left: 1 },
     animations: {
@@ -49,7 +49,7 @@ window.CREATURE_TEMPLATES['wolf'] = {
     range: 1, minRange: 1, modifiable: false, noLOS: false, isAOE: false, aoeSize: 1,
     target: 'any', bleedChance: 50, bleedDuration: 2,
     effectDescription: 'Кровотечение [50%]',
-    iconPath: 'assets/homm2/spell-bite.png',
+    iconPath: 'assets/homm2/spells/spell-bite.png',
     svg: `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 8 Q10 4 14 6 L18 10 Q20 8 22 10 L26 6 Q30 4 32 8 L28 18 L32 28 Q30 32 26 30 L22 26 Q20 28 18 26 L14 30 Q10 32 8 28 L12 18 Z" fill="#c93650" stroke="#ffadb6" stroke-width="2"/><circle cx="16" cy="14" r="2" fill="#fff"/><circle cx="24" cy="14" r="2" fill="#fff"/></svg>`
   }],
   spellPages: [

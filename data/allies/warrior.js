@@ -19,7 +19,7 @@ window.CREATURE_TEMPLATES.warrior = {
   },
   attributes: { vit: 2, str: 2, att: 2, int: 0, wis: 1, cha: 0, luc: 1 },
   appearance: {
-    sprite: 'assets/map-editor/mobs/warrior.png', portrait: 'assets/homm2/portrait-warrior.png',
+    sprite: 'assets/map-editor/mobs/warrior.png', portrait: 'assets/homm2/portraits/portrait-warrior.png',
     displaySize: { width: 72, height: 86 }, padding: { top: 4, right: 13, bottom: 4, left: 12 },
     svg: '<image href="assets/map-editor/mobs/warrior.png" width="40" height="40"/>'
   },

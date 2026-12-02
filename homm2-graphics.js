@@ -3,7 +3,7 @@
 (() => {
   const artRoot = 'assets/homm2/';
   const icon = path => `<svg viewBox="0 0 40 40" aria-hidden="true"><image href="${path}" width="40" height="40"/></svg>`;
-  const sprite = name => icon(`${artRoot}${name}.png`);
+  const sprite = name => icon(`${artRoot}${name.startsWith('spell-') ? 'spells' : 'states'}/${name}.png`);
   const templates = window.CREATURE_TEMPLATES;
   const spellArt = new Set(`fire-shot burning-hands reckless fire-cube armageddon
     liquid-membrane rain ice-arrow deep-freeze lake-spirit
@@ -14,7 +14,7 @@
   // preserving all references subsequently used as keys by spellSlots.
   for (const spell of new Set([...SPELL_DEFINITIONS, ...MONK_SPELLS, ...ELEMENTAL_SHIELD_SPELLS,
     ...Object.values(templates).flatMap(template => template.spells ?? [])])) {
-    if (spell.iconPath || spellArt.has(spell.id)) spell.svg = icon(spell.iconPath ?? `${artRoot}spell-${spell.id}.png`);
+    if (spell.iconPath || spellArt.has(spell.id)) spell.svg = icon(spell.iconPath ?? `${artRoot}spells/spell-${spell.id}.png`);
   }
   for (const state of stateTypes.values()) {
     state.icon = state.iconPath ? icon(state.iconPath)
@@ -46,7 +46,7 @@
     window.SUMMON_TIME_ICON = sprite('state-summon-time');
     for (const stat of document.querySelectorAll('.resistance-stat')) {
       const key = stat.querySelector('span').id.replace('res-', '');
-      stat.querySelector('svg').innerHTML = `<image href="${artRoot}res-${key}.png" width="16" height="16"/>`;
+      stat.querySelector('svg').innerHTML = `<image href="${artRoot}resistances/res-${key}.png" width="16" height="16"/>`;
     }
     const portrait = document.getElementById('creature-portrait');
     const name = document.getElementById('character-name');

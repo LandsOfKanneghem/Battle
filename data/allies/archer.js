@@ -21,7 +21,7 @@ window.CREATURE_TEMPLATES.archer = {
   },
   attributes: { vit: 2, str: 2, att: 2, int: 0, wis: 1, cha: 0, luc: 1 },
   appearance: {
-    sprite: 'assets/map-editor/mobs/archer.png', portrait: 'assets/homm2/portrait-archer.png',
+    sprite: 'assets/map-editor/mobs/archer.png', portrait: 'assets/homm2/portraits/portrait-archer.png',
     displaySize: { width: 72, height: 86 }, padding: { top: 4, right: 4, bottom: 4, left: 4 },
     svg: '<image href="assets/map-editor/mobs/archer.png" width="40" height="40"/>'
   },

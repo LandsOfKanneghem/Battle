@@ -330,7 +330,7 @@ test('waist-deep Shadow uses its selected silhouette, four gliding directions an
   assert.equal(appearance.sprite, 'assets/map-editor/mobs/shadow-waist-070.png');
   assert.equal(config.spriteSheet, 'assets/homm2/animations/shadow-waist-red-070-8.png');
   assert.equal(config.imageFilter, undefined, 'the approved opacity is baked into PNG alpha');
-  assert.equal(appearance.portrait, 'assets/homm2/portrait-shadow-waist.png');
+  assert.equal(appearance.portrait, 'assets/homm2/portraits/portrait-shadow-waist.png');
   assert(fs.existsSync(path.join(root, appearance.sprite)));
   const png = fs.readFileSync(path.join(root, config.spriteSheet));
   assert.equal(png.readUInt32BE(16), 1280); assert.equal(png.readUInt32BE(20), 2560);

@@ -19,7 +19,7 @@ window.CREATURE_TEMPLATES.druid = {
   },
   attributes: { vit: 2, str: 0, att: 0, int: 2, wis: 2, cha: 1, luc: 1 },
   appearance: {
-    sprite: 'assets/map-editor/mobs/druid.png', portrait: 'assets/homm2/portrait-druid.png',
+    sprite: 'assets/map-editor/mobs/druid.png', portrait: 'assets/homm2/portraits/portrait-druid.png',
     displaySize: { width: 72, height: 86 }, padding: { top: 4, right: 4, bottom: 4, left: 4 },
     svg: '<image href="assets/map-editor/mobs/druid.png" width="40" height="40"/>'
   },

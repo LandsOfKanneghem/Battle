@@ -7,8 +7,8 @@ SPELL_SCHOOLS.fire = [{
   range: 0, minRange: 0, modifiable: false, noLOS: false, isAOE: false, aoeSize: 1,
   isTorchLight: true, target: 'ally',
   effectDescription: 'Освещает область на расстоянии двух клеток от заклинателя.',
-  iconPath: 'assets/homm2/spell-torch.png',
-  svg: '<svg viewBox="0 0 64 64" aria-hidden="true"><image href="assets/homm2/spell-torch.png" width="64" height="64"/></svg>'
+  iconPath: 'assets/homm2/spells/spell-torch.png',
+  svg: '<svg viewBox="0 0 64 64" aria-hidden="true"><image href="assets/homm2/spells/spell-torch.png" width="64" height="64"/></svg>'
 }, {
   id: 'fire-shot', name: 'Огненный выстрел', abilityType: 'spell', level: 1, magicSchool: 'fire', isShot: true,
   description: 'Наносит урон огнем по одиночной цели.',

@@ -20,7 +20,7 @@ window.CREATURE_TEMPLATES['wizard'] = {
   attributes: { vit: 2, str: 0, att: 1, int: 2, wis: 2, cha: 1, luc: 0 },
   appearance: {
     sprite: 'assets/map-editor/mobs/wizard.png',
-    portrait: 'assets/homm2/portrait-wizard.png',
+    portrait: 'assets/homm2/portraits/portrait-wizard.png',
     displaySize: { width: 72, height: 86 },
     padding: { top: 4.777778, right: 8.4, bottom: 4.777778, left: 8.4 },
     svg: `

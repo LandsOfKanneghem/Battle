@@ -9,7 +9,7 @@ window.CREATURE_TEMPLATES['shadow'] = {
   appearance: {
     // Black fill has 0.7 alpha in the PNG; the blue rim and red flash retain their alpha.
     sprite: 'assets/map-editor/mobs/shadow-waist-070.png',
-    portrait: 'assets/homm2/portrait-shadow-waist.png',
+    portrait: 'assets/homm2/portraits/portrait-shadow-waist.png',
     sourceSize: { width: 200, height: 172 },
     displaySize: { width: 100, height: 86 },
     padding: { top: 60, right: 0, bottom: 4, left: 44 },

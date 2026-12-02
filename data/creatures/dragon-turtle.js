@@ -10,7 +10,7 @@ window.CREATURE_TEMPLATES['dragon-turtle'] = {
   innateStates: ['sharp-shell'],
   appearance: {
     sprite: 'assets/map-editor/mobs/dragon-turtle.png',
-    portrait: 'assets/homm2/portrait-dragon-turtle.png',
+    portrait: 'assets/homm2/portraits/portrait-dragon-turtle.png',
     displaySize: { width: 90, height: 108 },
     padding: { top: 20, right: 0, bottom: 3, left: 0 },
     animations: {
@@ -44,7 +44,7 @@ window.CREATURE_TEMPLATES['dragon-turtle'] = {
     apCost: 3, maxUsesPerTurn: 2, maxCooldown: 0,
     range: 1, minRange: 1, modifiable: false, noLOS: false, isAOE: false, aoeSize: 1,
     target: 'any',
-    iconPath: 'assets/homm2/spell-bite.png',
+    iconPath: 'assets/homm2/spells/spell-bite.png',
     svg: `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 8 Q10 4 14 6 L18 10 Q20 8 22 10 L26 6 Q30 4 32 8 L28 18 L32 28 Q30 32 26 30 L22 26 Q20 28 18 26 L14 30 Q10 32 8 28 L12 18 Z" fill="#c93650" stroke="#ffadb6" stroke-width="2"/><circle cx="16" cy="14" r="2" fill="#fff"/><circle cx="24" cy="14" r="2" fill="#fff"/></svg>`
   }],
   spellPages: [

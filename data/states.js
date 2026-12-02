@@ -126,20 +126,20 @@ const WEAK_POISON = {
   tickDamage: 2, damageType: 'poison', mpBonus: 0, initiativeBonus: 0,
   description: '2 урона ядом в начале хода. Любое лечение снимает яд.',
   casterName: '', suppressed: false, overrides: [], neutralizes: [], blocks: [], permanent: false, innate: false,
-  icon: '<svg viewBox="0 0 64 64" aria-hidden="true"><image href="assets/homm2/state-weak-poison.png" width="64" height="64"/></svg>'
+  icon: '<svg viewBox="0 0 64 64" aria-hidden="true"><image href="assets/homm2/states/state-weak-poison.png" width="64" height="64"/></svg>'
 };
 const DISARMED = {
   id: 'disarmed', name: 'Обезоружен', duration: 1, stackable: false, mpBonus: 0, initiativeBonus: 0,
-  iconPath: 'assets/homm2/spell-disarming-strike.png',
+  iconPath: 'assets/homm2/spells/spell-disarming-strike.png',
   description: 'Цель не может использовать надетое оружие и приёмы от него. Не влияет на врождённые атаки.',
   casterName: '', suppressed: false, overrides: [], neutralizes: [], blocks: [], permanent: false, innate: false,
-  icon: '<svg viewBox="0 0 64 64" aria-hidden="true"><image href="assets/homm2/spell-disarming-strike.png" width="64" height="64"/></svg>'
+  icon: '<svg viewBox="0 0 64 64" aria-hidden="true"><image href="assets/homm2/spells/spell-disarming-strike.png" width="64" height="64"/></svg>'
 };
 const MAIMED = {
   id: 'maimed', name: 'Увечье', duration: 2, stackable: false, mpBonus: -2, initiativeBonus: 0,
   description: '-2 MP', casterName: '', suppressed: false,
   overrides: [], neutralizes: [], blocks: [], permanent: false, innate: false,
-  icon: '<svg viewBox="0 0 64 64" aria-hidden="true"><image href="assets/homm2/state-maimed.png" width="64" height="64"/></svg>'
+  icon: '<svg viewBox="0 0 64 64" aria-hidden="true"><image href="assets/homm2/states/state-maimed.png" width="64" height="64"/></svg>'
 };
 const stateTypes = new Map([[DISARMED.id, DISARMED], [MAIMED.id, MAIMED], [WEAK_POISON.id, WEAK_POISON], [INVISIBILITY.id, INVISIBILITY], [SHARP_SHELL.id, SHARP_SHELL], [OLD_AGE.id, OLD_AGE], [LEVITATION.id, LEVITATION], [WATER_ENTITY.id, WATER_ENTITY], [SPEED.id, SPEED], [SLOWNESS.id, SLOWNESS], [FREEZE.id, FREEZE], [BURNING.id, BURNING], [WET.id, WET], [HEAVY.id, HEAVY], [LIGHT.id, LIGHT], [CHILL.id, CHILL], [ADRENALINE.id, ADRENALINE], [ADRENALINE_CRASH.id, ADRENALINE_CRASH], [WEAKNESS.id, WEAKNESS], [EXHAUSTION.id, EXHAUSTION], [VIGOR.id, VIGOR], [BLEEDING.id, BLEEDING]]);
 

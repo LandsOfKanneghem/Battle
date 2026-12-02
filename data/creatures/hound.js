@@ -8,7 +8,7 @@ window.CREATURE_TEMPLATES['hound'] = {
   attributes: { vit: 2, str: 2, att: 3, int: 0, wis: 0, cha: 0, luc: 0 },
   appearance: {
     sprite: 'assets/map-editor/mobs/hound.png',
-    portrait: 'assets/homm2/portrait-hound.png',
+    portrait: 'assets/homm2/portraits/portrait-hound.png',
     displaySize: { width: 72, height: 86 },
     padding: { top: 22.694444, right: 7.2, bottom: 4.777778, left: 6 },
     svg: `
@@ -31,7 +31,7 @@ window.CREATURE_TEMPLATES['hound'] = {
     range: 1, minRange: 1, modifiable: false, noLOS: false, isAOE: false, aoeSize: 1,
     target: 'any', bleedChance: 50, bleedDuration: 2,
     effectDescription: 'Кровотечение [50%]',
-    iconPath: 'assets/homm2/spell-bite.png',
+    iconPath: 'assets/homm2/spells/spell-bite.png',
     svg: `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 8 Q10 4 14 6 L18 10 Q20 8 22 10 L26 6 Q30 4 32 8 L28 18 L32 28 Q30 32 26 30 L22 26 Q20 28 18 26 L14 30 Q10 32 8 28 L12 18 Z" fill="#c93650" stroke="#ffadb6" stroke-width="2"/><circle cx="16" cy="14" r="2" fill="#fff"/><circle cx="24" cy="14" r="2" fill="#fff"/></svg>`
   }],
   spellPages: [

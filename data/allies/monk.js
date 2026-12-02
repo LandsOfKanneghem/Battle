@@ -20,7 +20,7 @@ window.CREATURE_TEMPLATES['monk'] = {
   attributes: { vit: 2, str: 2, att: 1, int: 2, wis: 2, cha: 1, luc: 0 },
   appearance: {
     sprite: 'assets/map-editor/mobs/monk.png',
-    portrait: 'assets/homm2/portrait-monk.png',
+    portrait: 'assets/homm2/portraits/portrait-monk.png',
     displaySize: { width: 72, height: 86 },
     padding: { top: 7.166667, right: 10.8, bottom: 4.777778, left: 10.8 },
     svg: `

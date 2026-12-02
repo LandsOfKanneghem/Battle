@@ -23,7 +23,10 @@ def save(image, name, size=None, resample=FILTER):
         image = image.resize(size, resample)
     if image.mode == 'RGB':
         image = image.quantize(colors=256, method=Image.Quantize.MEDIANCUT)
-    image.save(OUT / f'{name}.png', optimize=True)
+    folder = 'portraits' if name.startswith('portrait-') else 'spells' if name.startswith('spell-') else 'states' if name.startswith('state-') else 'resistances' if name.startswith('res-') else 'ui'
+    destination = OUT / folder / f'{name}.png'
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    image.save(destination, optimize=True)
 
 
 def atlas_spans(image, axis, panels):

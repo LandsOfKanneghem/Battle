@@ -8,7 +8,7 @@ window.CREATURE_TEMPLATES['specter'] = {
   attributes: { vit: 2, str: 2, att: 1, int: 2, wis: 2, cha: 1, luc: 0 },
   appearance: {
     sprite: 'assets/map-editor/mobs/specter-blue.png',
-    portrait: 'assets/homm2/portrait-specter.png',
+    portrait: 'assets/homm2/portraits/portrait-specter.png',
     sourceSize: { width: 144, height: 172 },
     displaySize: { width: 72, height: 86 },
     padding: { top: 2, right: 2, bottom: 2, left: 2 },

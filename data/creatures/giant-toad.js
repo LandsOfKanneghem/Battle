@@ -8,7 +8,7 @@ window.CREATURE_TEMPLATES['giant-toad'] = {
   attributes: { vit: 4, str: 5, att: 1, int: 0, wis: 0, cha: 0, luc: 0 },
   appearance: {
     sprite: 'assets/map-editor/mobs/giant-toad-idle-2x.png',
-    portrait: 'assets/homm2/portrait-giant-toad.png',
+    portrait: 'assets/homm2/portraits/portrait-giant-toad.png',
     sourceSize: { width: 144, height: 172 },
     displaySize: { width: 90, height: 108 },
     padding: { top: 88.388888, right: 4.8, bottom: 9.555556, left: 4.8 },
@@ -52,7 +52,7 @@ window.CREATURE_TEMPLATES['giant-toad'] = {
     range: 6, minRange: 1, modifiable: false, noLOS: false, isAOE: false, aoeSize: 1,
     isTonguePull: true, target: 'any',
     effectDescription: 'Притягивает цель на 2 клетки к заклинателю.',
-    iconPath: 'assets/homm2/spell-tongue-pull.png',
+    iconPath: 'assets/homm2/spells/spell-tongue-pull.png',
     svg: `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 34 Q10 18 24 20 Q36 20 31 8 Q23 1 20 12" fill="none" stroke="#6e203d" stroke-width="9"/><path d="M5 34 Q10 18 24 20 Q36 20 31 8 Q23 1 20 12" fill="none" stroke="#e56991" stroke-width="5" stroke-linecap="round"/></svg>`
   }, {
     id: 'jump', name: 'Прыжок', abilityType: 'ability', magicSchool: null,
@@ -60,8 +60,8 @@ window.CREATURE_TEMPLATES['giant-toad'] = {
     apCost: 2, maxUsesPerTurn: 1, maxCooldown: 1,
     range: 2, minRange: 1, modifiable: false, noLOS: false, isAOE: false, aoeSize: 1,
     target: 'none', isTeleport: true, isJump: true, requiresEmptyCell: true,
-    iconPath: 'assets/homm2/spell-jump.png',
-    svg: '<svg viewBox="0 0 64 64" aria-hidden="true"><image href="assets/homm2/spell-jump.png" width="64" height="64"/></svg>'
+    iconPath: 'assets/homm2/spells/spell-jump.png',
+    svg: '<svg viewBox="0 0 64 64" aria-hidden="true"><image href="assets/homm2/spells/spell-jump.png" width="64" height="64"/></svg>'
   }, {
     id: 'poison-bite', name: 'Ядовитый укус', abilityType: 'weapon-strike', magicSchool: null,
     description: 'Наносит физический урон и накладывает слабый яд.',
@@ -71,8 +71,8 @@ window.CREATURE_TEMPLATES['giant-toad'] = {
     range: 1, minRange: 1, modifiable: false, noLOS: false, isAOE: false, aoeSize: 1,
     target: 'any',
     effectDescription: 'Слабый яд',
-    iconPath: 'assets/homm2/spell-poison-bite.png',
-    svg: '<svg viewBox="0 0 64 64" aria-hidden="true"><image href="assets/homm2/spell-poison-bite.png" width="64" height="64"/></svg>'
+    iconPath: 'assets/homm2/spells/spell-poison-bite.png',
+    svg: '<svg viewBox="0 0 64 64" aria-hidden="true"><image href="assets/homm2/spells/spell-poison-bite.png" width="64" height="64"/></svg>'
   }],
   spellPages: [
     ['tongue-pull', 'jump', 'poison-bite', null, null,

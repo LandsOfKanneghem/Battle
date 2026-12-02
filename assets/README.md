@@ -1,11 +1,25 @@
 Creature artwork
 ================
 
+`homm2/` is organized by purpose:
+
+- `portraits/`: creature and hero portraits.
+- `animations/`: movement, attacks, casting and projectiles.
+- `deaths/` and `corpses/`: death sequences and final corpse sprites.
+- `resistances/`: resistance icons.
+- `spells/`: spell and ability icons.
+- `states/`: state icons.
+- `ui/`: interface textures, including `leather.png`.
+- `sources/`: original artwork used to build those runtime files.
+
 Current sprites, portraits, animation sheets and death artwork are referenced by
 `data/creatures/*.js` and `data/allies/*.js`. School and equipment icons also use
 paths assembled at runtime; a plain text search alone cannot identify unused art.
 
 `homm2/sources/` contains inputs for the current asset builders in `tools/`.
+The game never loads this directory during a battle. The builders crop, align,
+resize and pack these source sheets into the runtime folders above. Keep the
+sources when changing or rebuilding artwork; they are not disposable exports.
 `map-editor/mobs/giant-toad.png` is also an input for the toad builder, even though
 the battlefield uses its compiled idle and animation sheet.
 

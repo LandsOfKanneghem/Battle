@@ -9,7 +9,7 @@ window.CREATURE_TEMPLATES['nymph'] = {
   innateStates: ['water-entity', { id: 'levitation', permanent: true }],
   appearance: {
     sprite: 'assets/map-editor/mobs/nymph.png',
-    portrait: 'assets/homm2/portrait-nymph.png',
+    portrait: 'assets/homm2/portraits/portrait-nymph.png',
     displaySize: { width: 72, height: 86 },
     padding: { top: 4.777778, right: 3.6, bottom: 4.777778, left: 2.4 },
     svg: `<circle cx="20" cy="22" r="12" fill="#2a7fff" stroke="#a0d4ff" stroke-width="2"/><ellipse cx="15" cy="17" rx="3" ry="2" fill="#fff" opacity=".6"/>`
@@ -23,7 +23,7 @@ window.CREATURE_TEMPLATES['nymph'] = {
     apCost: 3, maxUsesPerTurn: 2, maxCooldown: 0,
     range: 4, minRange: 1, modifiable: false, noLOS: false, isAOE: false, aoeSize: 1,
     target: 'any',
-    iconPath: 'assets/homm2/spell-water-shot.png',
+    iconPath: 'assets/homm2/spells/spell-water-shot.png',
     svg: `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 30 Q2 22 10 14 Q18 6 28 10 Q36 14 34 24 Q32 34 20 34 Q12 34 8 30 Z" fill="#2a7fff" stroke="#a0d4ff" stroke-width="2"/><path d="M14 22 Q18 18 24 20" fill="none" stroke="#d0f4ff" stroke-width="1.5" opacity=".7"/></svg>`
   }],
   spellPages: [

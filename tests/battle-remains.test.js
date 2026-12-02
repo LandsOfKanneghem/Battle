@@ -115,6 +115,27 @@ test('multiple corpses share a cell without becoming occupants; Shadow leaves no
   assert.equal(h.state.isFree({ x: 3, y: 3 }), true);
 });
 
+test('a dying invisible Shadow is revealed for its dissolve, while a living Shadow stays hidden', () => {
+  const h = setup(), dead = h.create('shadow'), alive = h.create('shadow', { x: 4, y: 3 });
+  alive.hp = 10;
+  for (const entity of [dead, alive]) {
+    entity.states.push({ id: 'invisibility' });
+    entity.svg.classList.add('entity-invisible');
+    entity.svg.style.setProperty('opacity', '0');
+    assert.equal(h.state.isHiddenFromPlayer(entity), true);
+  }
+  h.ctx.removeDefeatedEntities();
+  assert.equal(dead.svg.classList.contains('entity-invisible'), false);
+  assert.equal(dead.svg.style.getPropertyValue('opacity'), '');
+  assert.equal(h.shadowCalls.length, 1);
+  assert.equal(alive.svg.classList.contains('entity-invisible'), true);
+  assert.equal(h.state.isHiddenFromPlayer(alive), true);
+  h.state.turnVersion++;
+  h.advance(449); assert.equal(dead.svg.isConnected, true);
+  h.advance(1); assert.equal(dead.svg.isConnected, false);
+  assert.equal(h.state.corpses.length, 0);
+});
+
 test('new battle resets pending deaths and completed corpses, with no late body appearing', () => {
   const h = setup(); h.create('wolf'); h.ctx.removeDefeatedEntities(); h.advance(450);
   const corpse = h.state.corpses[0]; h.create('giant-toad'); h.ctx.removeDefeatedEntities(); h.advance(200);

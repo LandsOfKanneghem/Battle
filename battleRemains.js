@@ -81,7 +81,11 @@
     svg.classList.remove('entity-hover', 'spell-target');
     svg.classList.add('entity-dying');
     svg.setAttribute('aria-hidden', 'true');
-    if (hidden) svg.style.opacity = '0';
+    if (config.revealOnDeath) {
+      // Only the dying visual is revealed; living units keep their invisibility.
+      svg.classList.remove('entity-invisible');
+      svg.style.removeProperty('opacity');
+    } else if (hidden) svg.style.opacity = '0';
     if (dissolve) {
       record.entity = entity;
       if (!window.playCreatureDisappear?.(entity, () => { pending.delete(record); svg.remove(); },

@@ -26,7 +26,7 @@ window.CREATURE_TEMPLATES['shadow'] = {
         up: { idle: 26, walk: [16, 17, 18, 19], attack: [20, 21, 36, 37, 22, 38, 39, 23], cast: [20, 21, 36, 37, 22, 38, 39, 23] }
       }
     },
-    death: { mode: 'dissolve', duration: 450 },
+    death: { mode: 'dissolve', duration: 450, revealOnDeath: true },
     svg: `<path d="M16 14 Q10 8 16 4 Q23 1 25 8 L23 14 L29 20 L34 29 L30 31 L25 24 L25 30 L30 38 H23 L20 31 L17 38 H10 L15 28 L14 22 L9 31 L5 29 L10 19 Z M17 8 H20 V10 H17 Z M18 18 H21 V21 H18 Z M21 25 H23 V28 H21 Z" fill="#000" fill-rule="evenodd"/>`
   },
   // Собственные копии заклинаний: параметры существа можно менять независимо.

@@ -75,9 +75,10 @@ for direction, facing in enumerate(['right', 'down', 'up']):
                 print('Orb anchor', facing, bounds)
     living.alpha_composite(idle, (direction * W, 6 * H))
     ranged.alpha_composite(idle, (direction * W, 6 * H))
-    idle.crop((VX, VY, VX + 144, VY + 172)).save(ROOT / f'assets/map-editor/mobs/ghost-monk-{facing}-opaque.png', optimize=True)
-    # Published URLs remain valid for cached creature definitions.
-    idle.crop((VX, VY, VX + 144, VY + 172)).save(ROOT / f'assets/map-editor/mobs/ghost-monk-{facing}.png', optimize=True)
+    if facing == 'right':
+        idle.crop((VX, VY, VX + 144, VY + 172)).save(ROOT / 'assets/map-editor/mobs/ghost-monk-right-opaque.png', optimize=True)
+        # Published fallback URL remains valid for cached creature definitions.
+        idle.crop((VX, VY, VX + 144, VY + 172)).save(ROOT / 'assets/map-editor/mobs/ghost-monk-right.png', optimize=True)
 
 living.save(ART / 'animations/ghost-monk-solid.png', optimize=True)
 ranged.save(ART / 'animations/ghost-monk-ranged.png', optimize=True)

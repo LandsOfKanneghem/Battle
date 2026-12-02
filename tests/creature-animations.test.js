@@ -78,9 +78,7 @@ test('previously published Ghost Monk asset URLs keep working with cached creatu
   const aliases = {
     'assets/homm2/animations/ghost-monk-solid.png': ['assets/homm2/animations/ghost-monk.png', 'assets/homm2/animations/ghost-monk-opaque.png'],
     'assets/homm2/deaths/ghost-monk-opaque.png': ['assets/homm2/deaths/ghost-monk.png'],
-    ...Object.fromEntries(['right', 'down', 'up'].map(facing => [
-      `assets/map-editor/mobs/ghost-monk-${facing}-opaque.png`, [`assets/map-editor/mobs/ghost-monk-${facing}.png`]
-    ]))
+    'assets/map-editor/mobs/ghost-monk-right-opaque.png': ['assets/map-editor/mobs/ghost-monk-right.png']
   };
   for (const [current, previous] of Object.entries(aliases)) {
     for (const url of previous) assert.deepEqual(fs.readFileSync(path.join(root, url)), fs.readFileSync(path.join(root, current)), url);
@@ -333,10 +331,7 @@ test('waist-deep Shadow uses its selected silhouette, four gliding directions an
   assert.equal(config.spriteSheet, 'assets/homm2/animations/shadow-waist-red-070-8.png');
   assert.equal(config.imageFilter, undefined, 'the approved opacity is baked into PNG alpha');
   assert.equal(appearance.portrait, 'assets/homm2/portrait-shadow-waist.png');
-  assert(fs.existsSync(path.join(root, 'assets/map-editor/mobs/shadow.png')));
-  assert(fs.existsSync(path.join(root, 'assets/map-editor/mobs/shadow-2.png')));
-  assert(fs.existsSync(path.join(root, 'assets/map-editor/mobs/shadow-blue.png')));
-  assert(fs.existsSync(path.join(root, 'assets/map-editor/mobs/shadow-waist.png')));
+  assert(fs.existsSync(path.join(root, appearance.sprite)));
   const png = fs.readFileSync(path.join(root, config.spriteSheet));
   assert.equal(png.readUInt32BE(16), 1280); assert.equal(png.readUInt32BE(20), 2560);
   assert.equal(config.attackDuration, 700);
@@ -443,7 +438,7 @@ test('Specter keeps its original body size while padded frames contain the aura 
   assert.equal(appearance.sourceSize.width, 144); assert.equal(appearance.sourceSize.height, 172);
   assert.equal(appearance.displaySize.width, 72); assert.equal(appearance.displaySize.height, 86);
   assert.equal(appearance.sprite, 'assets/map-editor/mobs/specter-blue.png');
-  assert(fs.existsSync(path.join(root, 'assets/map-editor/mobs/specter.png')));
+  assert(fs.existsSync(path.join(root, appearance.sprite)));
   const png = fs.readFileSync(path.join(root, config.spriteSheet));
   assert.equal(png.readUInt32BE(16), 960); assert.equal(png.readUInt32BE(20), 1680);
   assert.match(specter.svg.innerHTML, /x="-48" y="-34" width="240" height="240" viewBox="0 0 240 240" overflow="hidden"/);

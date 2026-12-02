@@ -5,7 +5,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 # Alpha is already baked into the approved atlas: do not add a global opacity/filter.
-# The unfiltered atlas, original attack generation and SVG colour mask remain in sources/.
+# The approved atlas is the build input; older generations are no longer needed.
 source = ROOT / 'assets/homm2/sources/shadow-raised-hand-070-8-atlas.png'
 sheet = Image.open(source).convert('RGBA')
 assert sheet.size == (1280, 2560)

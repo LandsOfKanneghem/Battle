@@ -10,7 +10,7 @@ window.CREATURE_TEMPLATES['ghost-monk'] = {
     sprite: 'assets/map-editor/mobs/ghost-monk-right-opaque.png',
     portrait: 'assets/homm2/portraits/portrait-ghost-monk.png',
     sourceSize: { width: 144, height: 172 },
-    displaySize: { width: 90, height: 108 },
+    displaySize: { width: 72, height: 86 },
     padding: { top: 0, right: 0, bottom: 0, left: 0 },
     // Sprites are fully opaque; only transparent background/dissolve pixels have zero alpha.
     animations: {

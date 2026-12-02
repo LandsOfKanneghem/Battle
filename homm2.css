@@ -105,7 +105,7 @@ svg, svg image, #creature-portrait { image-rendering: auto; }
 #battlefield svg.battle-creature[data-animation='disappear'] { filter: brightness(var(--entity-lighting, 1)); }
 #battlefield svg.battle-creature.entity-dying { z-index: 2; filter: brightness(var(--entity-lighting, 1)); }
 #battlefield svg.battle-corpse {
-  position: absolute; left: 50%; bottom: 0; width: var(--sprite-width); height: var(--sprite-height);
+  position: absolute; inset: auto; left: 50%; bottom: 0; width: var(--sprite-width); height: var(--sprite-height);
   transform: translateX(-50%); overflow: visible; clip-path: none; z-index: 2; pointer-events: none;
   image-rendering: pixelated; filter: brightness(var(--entity-lighting, 1));
 }

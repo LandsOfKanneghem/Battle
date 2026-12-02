@@ -330,6 +330,9 @@ test('Shadow disappears in pixel blocks and releases invisibility only after the
   assert.equal(shadow.svg.dataset.animation, 'disappear');
   assert.equal(shadow.svg.dataset.animationFrame, config.directions.right.idle);
   const mask = shadow.svg.children[0].children[0], count = mask.children.length;
+  assert.equal(count, 12, 'fine pixels use only one path per existing animation step');
+  assert(mask.children.every(path => path.attrs.d.includes('h2v2h-2z')),
+    'two source pixels equal one displayed pixel at the Shadow sprite scale');
   assert.match(shadow.svg.group.attrs.mask, /^url\(#creature-pixel-dissolve-/);
   assert.equal(mask.attrs.x, '-60'); assert.equal(mask.attrs.y, '-42');
   let elapsed = 0;

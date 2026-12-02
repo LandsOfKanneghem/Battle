@@ -141,11 +141,8 @@
 
   window.playCreatureDisappear = function(entity, onDone) {
     const config = configFor(entity), previous = states.get(entity?.svg);
-    if (!config?.disappearDuration || !previous) return false;
+    if (!config?.disappearDuration || !previous || !entity.svg.animate) return false;
     const idle = config.directions[previous.direction].idle;
-    const state = play(entity, 'disappear', entity.position, entity.position,
-      config.disappearDuration, onDone, [idle]);
-    if (!state) return false;
     const ns = 'http://www.w3.org/2000/svg';
     const defs = document.createElementNS(ns, 'defs');
     const mask = document.createElementNS(ns, 'mask');
@@ -159,18 +156,30 @@
     const cells = [];
     for (let row = 0; row * size < config.frameHeight; row++) {
       for (let col = 0; col * size < config.frameWidth; col++) {
-        const cell = document.createElementNS(ns, 'rect');
-        for (const [key, value] of Object.entries({ x: x + col * size, y: y + row * size,
-          width: size, height: size, fill: 'white' })) cell.setAttribute(key, value);
-        mask.appendChild(cell);
         // A fixed spatial hash avoids consuming random rolls used by combat.
         let rank = Math.imul(col + 1, 0x45d9f3b) ^ Math.imul(row + 1, 0x27d4eb2d);
         rank = Math.imul(rank ^ (rank >>> 16), 0x45d9f3b);
-        cells.push({ cell, rank: (rank ^ (rank >>> 16)) >>> 0 });
+        cells.push({ x: x + col * size, y: y + row * size, rank: (rank ^ (rank >>> 16)) >>> 0 });
       }
     }
     cells.sort((a, b) => a.rank - b.rank);
+    // Keep fine pixels in twelve paths rather than creating thousands of DOM
+    // nodes. Each path holds the pixels removed together on the same step.
+    const steps = 12, batches = [];
+    for (let step = 0; step < steps; step++) {
+      const path = document.createElementNS(ns, 'path');
+      const batch = cells.slice(Math.floor(cells.length * step / steps), Math.floor(cells.length * (step + 1) / steps));
+      path.setAttribute('d', batch.map(cell => `M${cell.x} ${cell.y}h${size}v${size}h-${size}z`).join(''));
+      path.setAttribute('fill', 'white');
+      path.setAttribute('shape-rendering', 'crispEdges');
+      mask.appendChild(path);
+      batches.push(path);
+    }
     defs.appendChild(mask);
+    // Start the clock after mask preparation, preserving all twelve frames.
+    const state = play(entity, 'disappear', entity.position, entity.position,
+      config.disappearDuration, onDone, [idle]);
+    if (!state) return false;
     state.svg.appendChild(defs);
     const oldMask = state.group.getAttribute('mask');
     state.group.setAttribute('mask', `url(#${id})`);
@@ -181,12 +190,9 @@
       defs.remove();
       delete state.svg.dataset.dissolveStep;
     };
-    let removed = 0;
-    const steps = 12;
     for (let step = 1; step <= steps; step++) {
       state.schedule(() => {
-        const end = Math.floor(cells.length * step / steps);
-        while (removed < end) cells[removed++].cell.remove();
+        batches[step - 1].remove();
         state.svg.dataset.dissolveStep = String(step);
       }, config.disappearDuration * step / (steps + 1));
     }

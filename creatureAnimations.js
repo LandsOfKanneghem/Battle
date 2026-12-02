@@ -83,15 +83,15 @@
       ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
   }
 
-  function play(entity, action, from, to, duration, onDone, overrideFrames = null) {
+  function play(entity, action, from, to, duration, onDone, overrideFrames = null, afterDeath = false) {
     const state = states.get(entity?.svg);
     if (!state || !entity.svg.animate) return false;
     stop(state);
     face(state, from, to);
     const frames = overrideFrames ?? state.config.directions[state.direction][action];
     const battle = window.gameState.battleVersion, turn = window.gameState.turnVersion;
-    const current = () => window.gameState.battleVersion === battle && window.gameState.turnVersion === turn
-      && entity.hp > 0 && window.gameState.entities.includes(entity);
+    const current = () => window.gameState.battleVersion === battle && (afterDeath ? entity.hp <= 0
+      : window.gameState.turnVersion === turn && entity.hp > 0 && window.gameState.entities.includes(entity));
     active.add(state);
     state.onDone = () => { if (current()) onDone(); };
     state.svg.dataset.animation = action;
@@ -139,9 +139,10 @@
     return true;
   };
 
-  window.playCreatureDisappear = function(entity, onDone) {
+  window.playCreatureDisappear = function(entity, onDone, options = {}) {
     const config = configFor(entity), previous = states.get(entity?.svg);
     if (!config?.disappearDuration || !previous || !entity.svg.animate) return false;
+    const duration = options.duration ?? config.disappearDuration;
     const idle = config.directions[previous.direction].idle;
     const ns = 'http://www.w3.org/2000/svg';
     const defs = document.createElementNS(ns, 'defs');
@@ -178,7 +179,7 @@
     defs.appendChild(mask);
     // Start the clock after mask preparation, preserving all twelve frames.
     const state = play(entity, 'disappear', entity.position, entity.position,
-      config.disappearDuration, onDone, [idle]);
+      duration, onDone, [idle], options.afterDeath === true);
     if (!state) return false;
     state.svg.appendChild(defs);
     const oldMask = state.group.getAttribute('mask');
@@ -194,9 +195,9 @@
       state.schedule(() => {
         batches[step - 1].remove();
         state.svg.dataset.dissolveStep = String(step);
-      }, config.disappearDuration * step / (steps + 1));
+      }, duration * step / (steps + 1));
     }
-    // The final empty mask is held briefly. onDone applies invisibility in the
+    // Hold the empty mask briefly. onDone hides or removes the entity in the
     // same callback that removes the mask, preventing a visible enemy flash.
     return true;
   };

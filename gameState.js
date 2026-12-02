@@ -5,6 +5,7 @@ window.gameState = {
   HEIGHT: 12,
   STEP_MS: 90,
   entities: [],
+  corpses: [],
   cells: [],
   terrain: new Map(),
   mapType: 'surface',

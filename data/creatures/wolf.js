@@ -23,6 +23,11 @@ window.CREATURE_TEMPLATES['wolf'] = {
         up: { idle: 26, walk: [16, 17, 18, 19], attack: [20, 21, 22, 23] }
       }
     },
+    death: {
+      duration: 450, spriteSheet: 'assets/homm2/deaths/wolf.png',
+      corpseSprites: { right: 'assets/homm2/corpses/wolf-right.png',
+        down: 'assets/homm2/corpses/wolf-down.png', up: 'assets/homm2/corpses/wolf-up.png' }
+    },
     svg: `
         <path d="M11 21 L3 12 L2 23 L10 28 Z" fill="#73818e" stroke="#344453"/>
         <path d="M10 22 Q17 16 28 21 L30 29 H10 Z" fill="#8e9ca8" stroke="#344453"/>

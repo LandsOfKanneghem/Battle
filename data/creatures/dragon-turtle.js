@@ -24,6 +24,11 @@ window.CREATURE_TEMPLATES['dragon-turtle'] = {
         up: { idle: 26, walk: [16, 17, 18, 19], attack: [20, 21, 22, 23] }
       }
     },
+    death: {
+      duration: 450, spriteSheet: 'assets/homm2/deaths/dragon-turtle.png',
+      corpseSprites: { right: 'assets/homm2/corpses/dragon-turtle-right.png',
+        down: 'assets/homm2/corpses/dragon-turtle-down.png', up: 'assets/homm2/corpses/dragon-turtle-up.png' }
+    },
     svg: `
         <path d="M8 27 L5 34 H11 L15 27 M24 27 L25 34 H31 L29 26" fill="#66693b" stroke="#30291b"/>
         <path d="M4 26 Q4 13 18 13 Q31 13 33 26 Z" fill="#84602f" stroke="#30291b" stroke-width="2"/>

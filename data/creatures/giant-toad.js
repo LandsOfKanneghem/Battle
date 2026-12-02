@@ -28,6 +28,11 @@ window.CREATURE_TEMPLATES['giant-toad'] = {
           tongue: [72, 73, 74, 75, 76, 77, 78, 79], jump: [96, 97, 98, 99, 100, 101, 102, 103] }
       }
     },
+    death: {
+      duration: 450, spriteSheet: 'assets/homm2/deaths/giant-toad.png',
+      corpseSprites: { right: 'assets/homm2/corpses/giant-toad-right.png',
+        down: 'assets/homm2/corpses/giant-toad-down.png', up: 'assets/homm2/corpses/giant-toad-up.png' }
+    },
     svg: `
         <ellipse cx="17" cy="25" rx="14" ry="10" fill="#a34422" stroke="#3e221d" stroke-width="2"/>
         <path d="M10 26 Q0 25 3 34 L12 34 M26 26 L27 35 H35 L31 32 L30 25" fill="#bd5727" stroke="#3e221d" stroke-width="2"/>

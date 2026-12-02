@@ -374,6 +374,19 @@ test('pixel disappearance cleans up on cancellation, stale turns and missing art
   }
 });
 
+test('Shadow death dissolves in 450 ms after removal and survives a turn change', () => {
+  const { ctx, create, advance } = setup(), shadow = create('shadow');
+  shadow.hp = 0;
+  let finished = 0;
+  assert(ctx.playCreatureDisappear(shadow, () => finished++, { afterDeath: true, duration: 450 }));
+  ctx.gameState.entities = [];
+  ctx.gameState.turnVersion++;
+  advance(449); assert.equal(finished, 0);
+  advance(1); assert.equal(finished, 1);
+  assert.equal(shadow.svg.children.length, 0);
+  assert.equal(ctx.CREATURE_TEMPLATES.shadow.appearance.animations.disappearDuration, 900);
+});
+
 test('Specter keeps its original body size while padded frames contain the aura and baked hand flashes', () => {
   const { ctx, create, advance } = setup(), specter = create('specter');
   const appearance = ctx.CREATURE_TEMPLATES.specter.appearance, config = appearance.animations;

@@ -94,6 +94,7 @@
 
   window.startBattleFromMap = async function(data) {
     const map = window.validateBattleMap(data);
+    await Promise.all([...new Set(map.mobs.map(mob => mob.type))].map(kind => window.preloadCreatureDeath?.(kind)));
     const terrainCanvas = await window.createBattleTerrain(map.tiles, map.mapType, map.wallStyles, map.lighting);
     const state = window.gameState;
     // ИИ/заморозка проверяют turnVersion, касты/шаги — battleVersion.
@@ -130,6 +131,8 @@
     state.stepQueue = [];
     state.battlefield.classList.remove('moving');
     window.resetCreatureAnimations?.();
+    window.resetBattleRemains?.();
+    state.corpses = [];
     state.battlefield.replaceChildren(terrainCanvas);
     const grid = document.createElement('div');
     grid.className = 'battle-grid';

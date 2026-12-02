@@ -432,7 +432,8 @@ window.spellDamage = function(spell, entity, attacker = null) {
 window.applyDamage = function(spell, entity, attacker = null) {
   if (isFrozen(entity)) return; // Не расходуем ни HP, ни ES, ни бонусы защиты.
   if (spell.damageType === 'water' && entity.states.some(state => state.id === 'water-entity' && !state.suppressed)) return;
-  const wearsArmor = entity.hp > 0 && spell.abilityType === 'weapon-strike';
+  const wasAlive = entity.hp > 0;
+  const wearsArmor = wasAlive && spell.abilityType === 'weapon-strike';
   const reflectsMelee = entity.hp > 0 && attacker && attacker !== entity && attacker.hp > 0
     && spell.abilityType === 'weapon-strike' && !spell.isShot
     && hasActiveState(entity, 'sharp-shell');
@@ -446,6 +447,7 @@ window.applyDamage = function(spell, entity, attacker = null) {
   const critical = critChance > 0 && Math.random() * 100 < critChance;
   consumeES(entity, absorbed);
   entity.hp = Math.max(0, entity.hp - hpDamage);
+  if (wasAlive && entity.hp === 0 && entity.position) entity.deathPosition = { ...entity.position };
   // Этот удар использует защиту до износа. Ломается только источник, его запись остаётся.
   if (wearsArmor) window.wearArmor(entity);
   window.battleLog?.damage(entity, hpDamage, absorbed, critical, parts ?? [{ amount: hpDamage, damageType: spell.damageType, kind: 'base' }]);

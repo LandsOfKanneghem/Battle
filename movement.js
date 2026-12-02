@@ -221,10 +221,11 @@ window.removeDefeatedEntities = function() {
   for (let i = window.gameState.entities.length - 1; i >= 0; i--) {
     const entity = window.gameState.entities[i];
     if (entity.hp > 0) continue;
+    const hidden = window.gameState.isHiddenFromPlayer?.(entity) ?? false;
     window.battleLog?.removed(entity);
     window.stopCreatureAnimation?.(entity);
     window.removeCasterEffects(entity.id);
-    entity.svg.remove();
+    if (!window.playCreatureDeath?.(entity, { hidden })) entity.svg.remove();
     window.gameState.turnSlots.get(entity.id).remove();
     window.gameState.turnSlots.delete(entity.id);
     window.turnQueue.remove(entity.id);

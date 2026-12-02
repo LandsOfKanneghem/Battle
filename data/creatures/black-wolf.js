@@ -12,8 +12,7 @@ window.CREATURE_TEMPLATES['black-wolf'] = {
     displaySize: { width: 90, height: 108 },
     padding: { top: 20, right: 0, bottom: 3, left: 0 },
     animations: {
-      spriteSheet: 'assets/homm2/animations/wolf.png',
-      imageFilter: 'url(#black-wolf-palette)',
+      spriteSheet: 'assets/homm2/animations/black-wolf.png',
       frameWidth: 72, frameHeight: 86, columns: 4, rows: 7,
       stepDuration: 280, attackDuration: 400,
       directions: {
@@ -21,16 +20,15 @@ window.CREATURE_TEMPLATES['black-wolf'] = {
           walk: [0, 1, 2, 3], attack: [4, 5, 6, 7] },
         left: { idle: 24, idleSprite: 'assets/map-editor/mobs/black-wolf.png', idleFilter: 'none',
           walk: [0, 1, 2, 3], attack: [4, 5, 6, 7], mirror: true },
-        down: { idle: 25, idleSprite: 'assets/homm2/animations/wolf-front-idle-2x.png',
+        down: { idle: 25, idleSprite: 'assets/homm2/animations/black-wolf-front-idle-2x.png',
           walk: [8, 9, 10, 11], attack: [12, 13, 14, 15] },
         up: { idle: 26, walk: [16, 17, 18, 19], attack: [20, 21, 22, 23] }
       }
     },
     death: {
-      duration: 450, spriteSheet: 'assets/homm2/deaths/wolf.png',
-      imageFilter: 'url(#black-wolf-palette)',
-      corpseSprites: { right: 'assets/homm2/corpses/wolf-right.png',
-        down: 'assets/homm2/corpses/wolf-down.png', up: 'assets/homm2/corpses/wolf-up.png' }
+      duration: 450, spriteSheet: 'assets/homm2/deaths/black-wolf.png',
+      corpseSprites: { right: 'assets/homm2/corpses/black-wolf-right.png',
+        down: 'assets/homm2/corpses/black-wolf-down.png', up: 'assets/homm2/corpses/black-wolf-up.png' }
     },
     svg: `
         <path d="M11 21 L3 12 L2 23 L10 28 Z" fill="#73818e" stroke="#344453"/>

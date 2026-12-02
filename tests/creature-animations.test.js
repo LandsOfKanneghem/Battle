@@ -229,21 +229,22 @@ test('animated creatures keep the same logical viewport and four directions at e
   assert.equal(paths.size, 3);
 });
 
-test('black wolves share ordinary wolf poses and retain their original unfiltered side idle', () => {
+test('black wolves use baked PNGs and retain their original unfiltered side idle', () => {
   const { ctx, create, advance } = setup(), black = create('black-wolf');
   const ordinary = ctx.CREATURE_TEMPLATES.wolf.appearance.animations;
   const config = ctx.CREATURE_TEMPLATES['black-wolf'].appearance.animations;
-  assert.equal(config.spriteSheet, ordinary.spriteSheet);
-  assert.equal(config.directions.down.idleSprite, ordinary.directions.down.idleSprite);
+  assert.equal(config.spriteSheet, 'assets/homm2/animations/black-wolf.png');
+  assert.equal(config.directions.down.idleSprite, 'assets/homm2/animations/black-wolf-front-idle-2x.png');
+  assert.equal(config.imageFilter, undefined);
   for (const direction of ['right', 'left', 'up', 'down']) {
     for (const action of ['walk', 'attack']) assert.deepEqual(config.directions[direction][action], ordinary.directions[direction][action]);
   }
   assert.equal(black.svg.idleImage.attrs.href, 'assets/map-editor/mobs/black-wolf.png');
   assert.equal(black.svg.idleImage.attrs.filter, 'none');
   ctx.playCreatureWalk(black, { x: 2, y: 1 }, () => {});
-  assert.equal(black.svg.image.attrs.filter, 'url(#black-wolf-palette)');
+  assert.equal(black.svg.image.attrs.filter, 'none');
   advance(280);
-  assert.equal(black.svg.idleImage.attrs.filter, 'url(#black-wolf-palette)');
+  assert.equal(black.svg.idleImage.attrs.filter, 'none');
   ctx.playCreatureWalk(black, { x: 1, y: 2 }, () => {}); advance(280);
   assert.equal(black.svg.idleImage.attrs.href, 'assets/map-editor/mobs/black-wolf.png');
   assert.equal(black.svg.idleImage.attrs.filter, 'none');

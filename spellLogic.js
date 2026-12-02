@@ -436,6 +436,7 @@ const spellAnimationHandlers = {
   },
   'torch': ctx => ctx.setTimeout(ctx.finishCast, 0),
   'spectral-strike': ctx => {
+    if (window.playCreatureProjectileCast?.(ctx.caster, ctx.target, ctx.finishCast)) return;
     const release = () => {
       ctx.deps.playSpectralStrikeAnimation(ctx.targetCell, ctx.spell);
       ctx.setTimeout(ctx.finishCast, 500);

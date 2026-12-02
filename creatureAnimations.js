@@ -35,6 +35,7 @@
     state.onDone = null;
     active.delete(state);
     state.svg.dataset.animation = 'idle';
+    state.image.setAttribute('href', state.config.spriteSheet);
     showFrame(state, state.config.directions[state.direction].idle);
   }
 
@@ -83,7 +84,7 @@
       ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
   }
 
-  function play(entity, action, from, to, duration, onDone, overrideFrames = null, afterDeath = false) {
+  function play(entity, action, from, to, duration, onDone, overrideFrames = null, afterDeath = false, options = {}) {
     const state = states.get(entity?.svg);
     if (!state || !entity.svg.animate) return false;
     stop(state);
@@ -95,7 +96,9 @@
     active.add(state);
     state.onDone = () => { if (current()) onDone(); };
     state.svg.dataset.animation = action;
+    if (options.spriteSheet) state.image.setAttribute('href', options.spriteSheet);
     showFrame(state, frames[0]);
+    options.onFrame?.(frames[0]);
     function later(callback, delay) {
       const timer = setTimeout(() => {
         state.timers.delete(timer);
@@ -105,7 +108,10 @@
       state.timers.add(timer);
     }
     state.schedule = later;
-    frames.slice(1).forEach((frame, i) => later(() => showFrame(state, frame), duration * (i + 1) / frames.length));
+    frames.slice(1).forEach((frame, i) => later(() => {
+      showFrame(state, frame);
+      options.onFrame?.(frame);
+    }, duration * (i + 1) / frames.length));
     later(() => { const finish = state.onDone; stop(state); finish?.(); }, duration);
     return state;
   }
@@ -123,11 +129,11 @@
     return true;
   };
 
-  window.playCreatureAttack = function(entity, target, onDone, action = 'attack') {
+  window.playCreatureAttack = function(entity, target, onDone, action = 'attack', options = {}) {
     if (!configFor(entity)?.directions.right[action]) return false;
     const config = configFor(entity);
     const duration = config[`${action}Duration`] ?? config.attackDuration;
-    const state = play(entity, action, entity.position, target, duration, onDone);
+    const state = play(entity, action, entity.position, target, duration, onDone, null, false, options);
     if (!state) return false;
     const dx = action !== 'attack' ? 0 : Math.sign(target.x - entity.position.x) * 9;
     const dy = action !== 'attack' ? 0 : Math.sign(target.y - entity.position.y) * 7;

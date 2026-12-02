@@ -30,6 +30,9 @@ def cell(action, direction, index):
 
 living = Image.new('RGBA', (W * 8, H * 7))
 dying = Image.new('RGBA', (W * 8, H * 3))
+ranged = Image.new('RGBA', living.size)
+release = Image.open(ART / 'sources/ghost-monk-release-source.png').convert('RGBA')
+orbs = Image.open(ART / 'sources/ghost-monk-orbs-source.png').convert('RGBA')
 for direction, facing in enumerate(['right', 'down', 'up']):
     reference = cell('attack', direction, 0).getbbox()
     canonical_w, canonical_h = reference[2] - reference[0], reference[3] - reference[1]
@@ -56,12 +59,28 @@ for direction, facing in enumerate(['right', 'down', 'up']):
             else:
                 row = direction + (3 if action == 'attack' else 0)
                 living.alpha_composite(frame, (index * W, row * H))
+                ranged_frame = frame
+                if action == 'attack' and direction < 2 and index in [4, 5, 6]:
+                    ranged_frame = Image.new('RGBA', (W, H))
+                    clean = release.crop((index * 256, direction * 256, (index + 1) * 256, (direction + 1) * 256))
+                    ranged_frame.alpha_composite(clean.resize(image.size, Image.Resampling.NEAREST), (x, y))
+                ranged.alpha_composite(ranged_frame, (index * W, row * H))
+            if action == 'attack' and index == 4 and direction < 2:
+                # The projectile is an exact extraction of the visible charged orb.
+                orb = Image.new('RGBA', (W, H))
+                sprite = orbs.crop((4 * 256, direction * 256, 5 * 256, (direction + 1) * 256))
+                orb.alpha_composite(sprite.resize(image.size, Image.Resampling.NEAREST), (x, y))
+                bounds = orb.getbbox()
+                orb.crop(bounds).save(ART / f'animations/ghost-monk-orb-{facing}.png', optimize=True)
+                print('Orb anchor', facing, bounds)
     living.alpha_composite(idle, (direction * W, 6 * H))
+    ranged.alpha_composite(idle, (direction * W, 6 * H))
     idle.crop((VX, VY, VX + 144, VY + 172)).save(ROOT / f'assets/map-editor/mobs/ghost-monk-{facing}-opaque.png', optimize=True)
     # Published URLs remain valid for cached creature definitions.
     idle.crop((VX, VY, VX + 144, VY + 172)).save(ROOT / f'assets/map-editor/mobs/ghost-monk-{facing}.png', optimize=True)
 
 living.save(ART / 'animations/ghost-monk-solid.png', optimize=True)
+ranged.save(ART / 'animations/ghost-monk-ranged.png', optimize=True)
 for name in ['ghost-monk.png', 'ghost-monk-opaque.png']:
     living.save(ART / 'animations' / name, optimize=True)
 dying.save(ART / 'deaths/ghost-monk-opaque.png', optimize=True)

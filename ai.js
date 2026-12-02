@@ -262,6 +262,8 @@
       // The projectile launches after the wind-up, with one damage application on arrival.
     } else if (spell.id === 'turn-invisible' && window.playCreatureDisappear?.(caster, finish)) {
       // The disappearing sprite completes the cast and applies invisibility once.
+    } else if (spell.id === 'spectral-strike' && window.playCreatureProjectileCast?.(caster, target.position, finish)) {
+      // The orb cast owns wind-up, release, travel and exactly one impact.
     } else if (['turn-invisible', 'spectral-strike'].includes(spell.id) && window.playCreatureAttack?.(caster, target.position, () => {
       if (spell.id === 'turn-invisible') window.playStateAnimation(cell, spell.stateId);
       else window.playSpectralStrikeAnimation(cell, spell);

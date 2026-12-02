@@ -18,6 +18,19 @@ window.CREATURE_TEMPLATES['ghost-monk'] = {
       frameWidth: 288, frameHeight: 224, columns: 8, rows: 7,
       viewport: { x: 72, y: 26 },
       stepDuration: 320, attackDuration: 720,
+      projectileCast: {
+        spriteSheet: 'assets/homm2/animations/ghost-monk-ranged.png',
+        chargeFrame: 4, releaseFrame: 5,
+        sideOrb: 'assets/homm2/animations/ghost-monk-orb-right.png',
+        frontOrb: 'assets/homm2/animations/ghost-monk-orb-down.png',
+        // Atlas coordinates match the exact charged sphere, before/after extending the palms.
+        anchors: {
+          right: { x: 156, y: 95, width: 19, height: 18, extendX: 31, extendY: 0 },
+          left: { x: 156, y: 95, width: 19, height: 18, extendX: 31, extendY: 0 },
+          down: { x: 135, y: 91, width: 23, height: 24, extendX: 0, extendY: 0 },
+          up: { x: 135, y: 91, width: 23, height: 24, extendX: 0, extendY: -10 }
+        }
+      },
       directions: {
         right: { idle: 48, walk: [0, 1, 2, 3, 4, 5, 6, 7], attack: [24, 25, 26, 27, 28, 29, 30, 31], cast: [24, 25, 26, 27, 28, 29, 30, 31] },
         left: { idle: 48, walk: [0, 1, 2, 3, 4, 5, 6, 7], attack: [24, 25, 26, 27, 28, 29, 30, 31], cast: [24, 25, 26, 27, 28, 29, 30, 31], mirror: true },

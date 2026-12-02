@@ -87,6 +87,22 @@ test('previously published Ghost Monk asset URLs keep working with cached creatu
   }
 });
 
+test('a projectile cast switches its sheet and delivers frame callbacks before restoring the original idle', () => {
+  const { ctx, create, advance } = setup(), unit = create('ghost-monk'), frames = [];
+  const config = ctx.CREATURE_TEMPLATES['ghost-monk'].appearance.animations;
+  assert(ctx.playCreatureAttack(unit, { x: 4, y: 2 }, () => {}, 'cast', {
+    spriteSheet: config.projectileCast.spriteSheet,
+    onFrame: frame => frames.push(frame)
+  }));
+  assert.equal(unit.svg.image.attrs.href, config.projectileCast.spriteSheet);
+  advance(449); assert.deepEqual(frames, [24, 25, 26, 27, 28]);
+  advance(1); assert.deepEqual(frames, [24, 25, 26, 27, 28, 29]);
+  advance(270);
+  assert.deepEqual(frames, [24, 25, 26, 27, 28, 29, 30, 31]);
+  assert.equal(unit.svg.image.attrs.href, config.spriteSheet);
+  assert.equal(unit.svg.dataset.animation, 'idle');
+});
+
 test('standing wolves use dedicated idle poses rather than frozen walk or attack frames', () => {
   const { ctx, create, advance } = setup(), wolf = create();
   const directions = ctx.CREATURE_TEMPLATES.wolf.appearance.animations.directions;

@@ -71,6 +71,9 @@ names = ['wizard', 'monk', 'wolf', 'hill-giant', 'lake-spirit', 'nymph', 'black-
 if portraits.size != (len(names) * 144, 144):
     raise ValueError(f'Expected {len(names)} approved 144x144 portraits in one row')
 for index, name in enumerate(names):
+    # The current Specter portrait was authored separately after this sheet.
+    if name == 'specter':
+        continue
     save(cell(portraits, index, 0, len(names), 1), 'portrait-'+name)
 
 materials = Image.open(SOURCES / 'materials.png').convert('RGB')
@@ -93,9 +96,8 @@ SPELLS = {
 STATES = ['speed', 'slowness', 'freeze', 'burning', 'wet', 'heavy',
           'light', 'chill', 'adrenaline', 'adrenaline-crash', 'weakness', 'exhaustion',
           'vigor', 'bleeding', 'water-entity', 'levitation', 'old-age', 'summon-time', 'sharp-shell']
-RESISTANCES = {'ac': (2,3), 'physical': (1,5), 'fire': (0,0), 'water': (0,1),
-               'air': (1,2), 'earth': (2,5), 'mind': (4,4), 'poison': (3,5)}
-icons = Image.open(SOURCES / 'icons.png').convert('RGB')
+# Resistance icons are independently authored transparent 16x16 runtime assets.
+# This older sheet builder must never replace them with painted 64x64 crops.
 spell_icons = Image.open(SOURCES / 'spell-icons-base.png')
 if spell_icons.size != (384,384) or spell_icons.mode != 'P':
     raise ValueError('Base sheet must be the approved 384×384 indexed PNG')
@@ -111,7 +113,7 @@ for index, name in enumerate(edit_names):
     tile = fit_icon(edits.crop((left,top,right,bottom)), spell_icons)
     x,y = SPELLS[name]
     spell_icons.paste(tile, (x*64,y*64))
-slowness = Image.open(SOURCES / 'state-slowness-silver.png')
+slowness = Image.open(OUT / 'states/state-slowness.png')
 if slowness.size != (64,64) or slowness.mode != 'P' or slowness.getpalette() != spell_icons.getpalette():
     raise ValueError('Silver-chain icon must be 64×64 with the shared spell palette')
 # Keep the approved boot illustrations for states before replacing the spell art.
@@ -145,7 +147,8 @@ for kind, name in [('state', 'adrenaline-crash'), ('state', 'chill'),
                    ('state', 'exhaustion'), ('state', 'weakness'), ('spell', 'slow'),
                    ('spell', 'sparks'), ('spell', 'haste'), ('spell', 'boulder-smash'),
                    ('state', 'sharp-shell')]:
-    tile = Image.open(SOURCES / 'refinements' / f'{kind}-{name}.png')
+    # These final hand-tuned tiles are authoritative; do not keep duplicate sources.
+    tile = Image.open(OUT / ('spells' if kind == 'spell' else 'states') / f'{kind}-{name}.png')
     if tile.size != (64,64) or tile.mode != 'P' or tile.getpalette() != spell_icons.getpalette():
         raise ValueError(f'{kind}-{name} must be 64×64 with the shared spell palette')
     if kind == 'spell':
@@ -156,7 +159,7 @@ for kind, name in [('state', 'adrenaline-crash'), ('state', 'chill'),
 for name, spell in [('freeze', 'deep-freeze'), ('heavy', 'dead-weight'), ('old-age', 'apply-old-age')]:
     x,y = SPELLS[spell]
     state_icons[name] = spell_icons.crop((x*64,y*64,(x+1)*64,(y+1)*64))
-state_icons['heavy'] = Image.open(SOURCES / 'refinements' / 'state-heavy.png')
+state_icons['heavy'] = Image.open(OUT / 'states/state-heavy.png')
 if set(state_icons) != set(STATES):
     raise ValueError('Every state must have a pixel-art icon')
 # Keep one compiled sheet for review; sources/ contains only actual build inputs.
@@ -173,10 +176,6 @@ for name, (x,y) in SPELLS.items():
     # Keep its shared VGA palette and pixels intact: no RGB conversion or re-quantization.
     # This atlas is assembled above with exact cells, unlike the generated source.
     save(spell_icons.crop((x*64,y*64,(x+1)*64,(y+1)*64)), f'spell-{name}')
-for name, (x,y) in RESISTANCES.items():
-    save(cell(icons, x, y, 6, 6), f'res-{name}', (64,64))
-
-# Собственные умения существ могут иметь отдельные иконки вне общего атласа школ.
-save(Image.open(SOURCES / 'refinements' / 'spell-tongue-pull.png'), 'spell-tongue-pull')
+# Independently authored icons (including tongue pull) already live in spells/.
 
 print('Prepared portraits, leather and icons from source illustrations.')

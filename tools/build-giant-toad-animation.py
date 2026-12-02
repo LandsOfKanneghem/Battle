@@ -1,93 +1,91 @@
-"""Crop generated poses and pack at 2x resolution, retaining the original side idle.
+"""Build every giant-toad action from the approved original-sprite design.
 
-No new poses are painted here. Source rows supply all limb, jaw and tongue motion.
+Walking/idle pixels are copied from the approved walk sheet. Generated action
+poses use the same logical pixel grid before their 2x export. Tongues are drawn
+only by the target-dependent runtime effect, never by the body artwork.
 """
 from pathlib import Path
 from PIL import Image
 
-ROOT=Path(__file__).resolve().parents[1]
-W,H=384,256
-VIEW_X,VIEW_Y=80,42
-ANCHOR_X,ANCHOR_Y=152,204
+ROOT = Path(__file__).resolve().parents[1]
+W, H = 384, 256
+LOGICAL_W, LOGICAL_H = W // 2, H // 2
+VIEW_X, VIEW_Y = 80, 42
 
-def load(name):
- im=Image.open(ROOT/'assets/homm2/sources'/('giant-toad-'+name)).convert('RGBA')
- # Generated transparent exports have negligible-alpha background RGB fringe.
- # A hard alpha edge matches the game's pixel sprites and removes that empty fringe.
- im.putalpha(im.getchannel('A').point(lambda a:255 if a>=128 else 0))
- return im
 
-def grid(im,columns,rows):
- return [[im.crop((round(x*im.width/columns),round(y*im.height/rows),
-                   round((x+1)*im.width/columns),round((y+1)*im.height/rows)))
-          for x in range(columns)] for y in range(rows)]
+def crop_frame(sheet, index, columns):
+    return sheet.crop((index % columns * W, index // columns * H,
+                       index % columns * W + W, index // columns * H + H))
 
-main=grid(load('movement-bite.png'),8,7)
-special=grid(load('tongue-jump.png'),8,6)
-tongue_body=[cell for row in grid(load('tongue-body.png'),4,6) for cell in row]
-original=Image.open(ROOT/'assets/map-editor/mobs/giant-toad.png').convert('RGBA').resize((144,172),Image.Resampling.NEAREST)
-original.save(ROOT/'assets/map-editor/mobs/giant-toad-idle-2x.png',optimize=True)
-base_box=original.getbbox()
-target_width=base_box[2]-base_box[0]
-target_height=base_box[3]-base_box[1]
-ref_box=main[6][0].getbbox()
-scale_x=target_width/(ref_box[2]-ref_box[0])
-scale_y=target_height/(ref_box[3]-ref_box[1])
-frames=[Image.new('RGBA',(W,H)) for _ in range(104)]
 
-# Use one scale for the main sheet and one per directional supplemental row.
-# Retain source y-position within each row so the actual jump arc is preserved.
-def pack_row(cells,first,sx,sy,reference=None):
- box=(reference or cells[0]).getbbox()
- origin_x=(box[0]+box[2])/2
- origin_y=box[3]
- for i,cell in enumerate(cells):
-  scaled=cell.resize((round(cell.width*sx),round(cell.height*sy)),Image.Resampling.NEAREST)
-  frame=frames[first+i]
-  frame.alpha_composite(scaled,(round(ANCHOR_X-origin_x*sx),round(ANCHOR_Y-origin_y*sy)))
-  assert frame.getbbox(),(first,i)
+def action_cells(action):
+    sheet = Image.open(ROOT / f'assets/homm2/sources/giant-toad-unified-{action}-source.png').convert('RGBA')
+    # Empty generated-export fringe has negligible alpha; use hard pixel edges.
+    sheet.putalpha(sheet.getchannel('A').point(lambda alpha: 255 if alpha >= 128 else 0))
+    return [sheet.crop((round(col * sheet.width / 4), round(row * sheet.height / 6),
+                        round((col + 1) * sheet.width / 4), round((row + 1) * sheet.height / 6)))
+            for row in range(6) for col in range(4)]
 
-for row in range(6):pack_row(main[row],row*8,scale_x,scale_y)
-# The right and mirrored left standing pose remain exactly the original artwork.
-frames[48].alpha_composite(original,(VIEW_X,VIEW_Y))
-for direction,col in [('down',1),('up',2)]:
- pack_row([main[6][col]],48+col,scale_x,scale_y)
 
-for row in range(6):
- direction=row%3
- # The body opens its mouth; animations.js supplies the single tongue to the
- # selected target. A tongue baked into these frames would create a second one.
- cells=tongue_body[row*8:row*8+8] if row<3 else special[row]
- target=frames[48+direction].getbbox()
- reference=cells[0].getbbox()
- sx=(target[2]-target[0])/(reference[2]-reference[0])
- sy=(target[3]-target[1])/(reference[3]-reference[1])
- pack_row(cells,56+row*8,sx,sy)
+def upper_box(image):
+    box = image.getbbox()
+    return image.crop((0, 0, image.width, box[1] + round((box[3] - box[1]) * .65))).getbbox()
 
-# Approved walk poses use the original standing sprite's palette and pixel grid.
-# Merge only walking and its matching front/back idles; other actions stay intact.
-walk=Image.open(ROOT/'assets/homm2/sources/giant-toad-walk-original-style.png').convert('RGBA')
-assert walk.size==(W*4,H*7)
-for source_first,destination_first in [(0,0),(8,16),(16,32),(25,49),(26,50)]:
- for offset in range(8 if source_first<24 else 1):
-  i=source_first+offset
-  frames[destination_first+offset]=walk.crop((i%4*W,i//4*H,i%4*W+W,i//4*H+H))
 
-atlas=Image.new('RGBA',(W*8,H*13))
-for i,frame in enumerate(frames):atlas.alpha_composite(frame,(i%8*W,i//8*H))
-atlas.save(ROOT/'assets/homm2/animations/giant-toad-original-walk.png',optimize=True)
+walk = Image.open(ROOT / 'assets/homm2/sources/giant-toad-walk-original-style.png').convert('RGBA')
+assert walk.size == (W * 4, H * 7)
+frames = [Image.new('RGBA', (W, H)) for _ in range(104)]
+for first, destination, count in [(0, 0, 8), (8, 16, 8), (16, 32, 8), (24, 48, 3)]:
+    for offset in range(count):
+        frames[destination + offset] = crop_frame(walk, first + offset, 4)
 
-assert frames[48].crop((VIEW_X,VIEW_Y,VIEW_X+144,VIEW_Y+172)).tobytes()==original.tobytes()
-for row in list(range(6))+list(range(7,13)):
-    images=frames[row*8:row*8+8]
-    assert len({frame.tobytes() for frame in images})==8, (row, 'duplicate frames')
-    for frame in images:
-        x0,y0,x1,y1=frame.getbbox()
-        assert min(x0,y0)>0 and x1<W and y1<H, (row,frame.getbbox())
+for action, destinations in [('bite', [8, 24, 40]), ('tongue', [56, 64, 72]), ('jump', [80, 88, 96])]:
+    cells = action_cells(action)
+    for direction, destination in enumerate(destinations):
+        poses = cells[direction * 8:direction * 8 + 8]
+        idle = frames[48 + direction].resize((LOGICAL_W, LOGICAL_H), Image.Resampling.NEAREST)
+        target = idle.getbbox()
+        first = poses[0].getbbox()
+        sx = (target[2] - target[0]) / (first[2] - first[0])
+        sy = (target[3] - target[1]) / (first[3] - first[1])
+        upper = upper_box(idle)
+        center = (upper[0] + upper[2]) / 2
+        for offset, cell in enumerate(poses):
+            if offset == 0:
+                # Each action starts on the exact approved resting pixels.
+                frames[destination] = frames[48 + direction].copy()
+                continue
+            body = upper_box(cell)
+            baseline = first[3] if action == 'jump' else cell.getbbox()[3]
+            frame = Image.new('RGBA', (LOGICAL_W, LOGICAL_H))
+            scaled = cell.resize((round(cell.width * sx), round(cell.height * sy)), Image.Resampling.NEAREST)
+            frame.alpha_composite(scaled, (round(center - (body[0] + body[2]) / 2 * sx),
+                                           round(target[3] - baseline * sy)))
+            frames[destination + offset] = frame.resize((W, H), Image.Resampling.NEAREST)
+
+atlas = Image.new('RGBA', (W * 8, H * 13))
+for index, frame in enumerate(frames):
+    atlas.alpha_composite(frame, (index % 8 * W, index // 8 * H))
+atlas.save(ROOT / 'assets/homm2/animations/giant-toad-unified.png', optimize=True)
+
+original = Image.open(ROOT / 'assets/map-editor/mobs/giant-toad.png').convert('RGBA')
+original = original.resize((144, 172), Image.Resampling.NEAREST)
+original.save(ROOT / 'assets/map-editor/mobs/giant-toad-idle-2x.png', optimize=True)
+assert frames[48].crop((VIEW_X, VIEW_Y, VIEW_X + 144, VIEW_Y + 172)).tobytes() == original.tobytes()
+for row in list(range(6)) + list(range(7, 13)):
+    sequence = frames[row * 8:row * 8 + 8]
+    assert len({frame.tobytes() for frame in sequence}) == 8, (row, 'duplicate frames')
+    for frame in sequence:
+        x0, y0, x1, y1 = frame.getbbox()
+        assert min(x0, y0) > 0 and x1 < W and y1 < H, (row, frame.getbbox())
+        reduced = frame.resize((LOGICAL_W, LOGICAL_H), Image.Resampling.NEAREST)
+        assert reduced.resize((W, H), Image.Resampling.NEAREST).tobytes() == frame.tobytes(), (row, 'mixed pixel grids')
+for direction in range(3):
+    for first in [8 + direction * 16, 56 + direction * 8, 80 + direction * 8]:
+        assert frames[first].tobytes() == frames[48 + direction].tobytes(), (first, 'mismatched neutral pose')
 for frame in frames[56:80]:
-    # Allow a few warm skin highlights, but no protruding salmon/pink tongue
-    # (the original tongue frames contained hundreds of these pixels).
-    salmon_pixels=sum(1 for r,g,b,a in frame.get_flattened_data()
-                      if a and r>140 and b>70 and b>g*.75 and g<r*.8)
-    assert salmon_pixels<24, 'baked-in pink tongue'
-print('Giant toad: 8-frame walk, bite, tongue and jump, 2x source, original side idle preserved.')
+    assert not any(a and r > 140 and b > 70 and b > g * .75 and g < r * .8
+                   for r, g, b, a in frame.get_flattened_data()), 'baked-in pink tongue'
+for index in range(51, 56):
+    assert frames[index].getbbox() is None
+print('Giant toad: one original-style design for all 99 active poses; all actions start on their matching idle; original side stance preserved.')

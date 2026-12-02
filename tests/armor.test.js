@@ -8,7 +8,7 @@ function setup() {
   const ctx = { document: { createElementNS: () => ({ style: {}, setAttribute() {} }) },
     gameState: { entities: [], effectOrder: 0, SIZE: 12, cells: Array(144).fill({}), activeEntity() { return this.entities[0]; } } };
   ctx.window = ctx; vm.createContext(ctx);
-  const scripts = [...fs.readFileSync(path.join(root, 'index.html'), 'utf8').matchAll(/src="(data\/[^\"]+\.js)"/g)].map(match => match[1]);
+  const scripts = [...fs.readFileSync(path.join(root, 'index.html'), 'utf8').matchAll(/src="(data\/[^\"?]+\.js)(?:\?[^\"]*)?"/g)].map(match => match[1]);
   for (const file of [...scripts, 'combat.js']) vm.runInContext(fs.readFileSync(path.join(root, file), 'utf8'), ctx, { filename: file });
   require('./fixtures/trained-heroes.cjs')(ctx);
   const target = ctx.createCreature('wizard', { x: 5, y: 5 });

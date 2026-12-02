@@ -12,7 +12,7 @@ function setup(type = 'wizard', skills = [], progression) {
     playCubeExplosion() {}, playBiteAnimation() {}, playMissAnimation() {}, playFailureAnimation() {}, highlightSpellRange() {},
     playProjectileAnimation(from, to, kind, callback) { callback(); } };
   ctx.window = ctx; vm.createContext(ctx);
-  const data = [...fs.readFileSync(path.join(root, 'index.html'), 'utf8').matchAll(/src="(data\/[^\"]+\.js)"/g)].map(m => m[1]);
+  const data = [...fs.readFileSync(path.join(root, 'index.html'), 'utf8').matchAll(/src="(data\/[^\"?]+\.js)(?:\?[^\"]*)?"/g)].map(m => m[1]);
   for (const file of ['gameState.js', ...data, 'mapObjects.js', 'mapEquipment.js', 'heroProgression.js', 'heroSkills.js',
     'combat.js', 'spellTargeting.js', 'spellLogic.js']) vm.runInContext(fs.readFileSync(path.join(root, file), 'utf8'), ctx);
   const hero = ctx.createCreature(type, { x: 1, y: 1 }, { skills, ...(progression ? { progression } : {}) });

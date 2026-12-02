@@ -13,7 +13,7 @@ function setup() {
   ctx.window = ctx;
   vm.createContext(ctx);
   const scripts = [...fs.readFileSync(path.join(root, 'index.html'), 'utf8')
-    .matchAll(/src="(data\/[^\"]+\.js)"/g)].map(match => match[1]);
+    .matchAll(/src="(data\/[^\"?]+\.js)(?:\?[^\"]*)?"/g)].map(match => match[1]);
   for (const file of ['gameState.js', ...scripts, 'combat.js', 'spellTargeting.js', 'spellLogic.js', 'movement.js']) {
     vm.runInContext(fs.readFileSync(path.join(root, file), 'utf8'), ctx, { filename: file });
   }

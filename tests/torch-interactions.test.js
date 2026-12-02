@@ -14,7 +14,7 @@ function setup() {
     renderPosition() {}, updatePanel() {}, removeDefeatedEntities() {}, setTimeout: callback => callback(), queueMicrotask: callback => callback() };
   ctx.window = ctx;
   vm.createContext(ctx);
-  const data = [...fs.readFileSync(path.join(root, 'index.html'), 'utf8').matchAll(/src="(data\/[^\"]+\.js)"/g)].map(match => match[1]);
+  const data = [...fs.readFileSync(path.join(root, 'index.html'), 'utf8').matchAll(/src="(data\/[^\"?]+\.js)(?:\?[^\"]*)?"/g)].map(match => match[1]);
   for (const file of ['gameState.js', ...data, 'mapObjects.js', 'lighting.js', 'torchInteractions.js', 'combat.js', 'spellTargeting.js', 'spellLogic.js', 'movement.js']) {
     vm.runInContext(fs.readFileSync(path.join(root, file), 'utf8'), ctx, { filename: file });
   }

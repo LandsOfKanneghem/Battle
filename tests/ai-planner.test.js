@@ -15,7 +15,7 @@ function setup({ mp = 3, ap = 7, type = 'giant-toad', start = { x: 5, y: 3 }, ma
     playTonguePullAnimation() {}, playMissAnimation() {}, playStateAnimation() {},
     playProjectileAnimation: (from, to, type, done) => done() };
   ctx.window = ctx; vm.createContext(ctx);
-  const data = [...fs.readFileSync(path.join(root, 'index.html'), 'utf8').matchAll(/src="(data\/[^\"]+\.js)"/g)].map(m => m[1]);
+  const data = [...fs.readFileSync(path.join(root, 'index.html'), 'utf8').matchAll(/src="(data\/[^\"?]+\.js)(?:\?[^\"]*)?"/g)].map(m => m[1]);
   for (const file of ['gameState.js', ...data, 'combat.js', 'spellTargeting.js', 'spellLogic.js', 'aiPlanner.js', 'ai.js']) {
     vm.runInContext(fs.readFileSync(path.join(root, file), 'utf8'), ctx, { filename: file });
   }

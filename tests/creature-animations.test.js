@@ -74,6 +74,19 @@ test('Ghost Monk has eight walk/attack frames per direction and restores idle', 
   }
 });
 
+test('previously published Ghost Monk asset URLs keep working with cached creature definitions', () => {
+  const aliases = {
+    'assets/homm2/animations/ghost-monk-solid.png': ['assets/homm2/animations/ghost-monk.png', 'assets/homm2/animations/ghost-monk-opaque.png'],
+    'assets/homm2/deaths/ghost-monk-opaque.png': ['assets/homm2/deaths/ghost-monk.png'],
+    ...Object.fromEntries(['right', 'down', 'up'].map(facing => [
+      `assets/map-editor/mobs/ghost-monk-${facing}-opaque.png`, [`assets/map-editor/mobs/ghost-monk-${facing}.png`]
+    ]))
+  };
+  for (const [current, previous] of Object.entries(aliases)) {
+    for (const url of previous) assert.deepEqual(fs.readFileSync(path.join(root, url)), fs.readFileSync(path.join(root, current)), url);
+  }
+});
+
 test('standing wolves use dedicated idle poses rather than frozen walk or attack frames', () => {
   const { ctx, create, advance } = setup(), wolf = create();
   const directions = ctx.CREATURE_TEMPLATES.wolf.appearance.animations.directions;

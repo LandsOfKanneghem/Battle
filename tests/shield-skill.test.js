@@ -6,7 +6,7 @@ function setup(skills=['shield-1','shield-2'],shield='shield'){
     setTimeout:fn=>fn(),queueMicrotask:fn=>fn(),updatePanel(){},renderPosition(){},renderSpellPanel(){},clearHighlight(){},
     removeDefeatedEntities(){},playBiteAnimation(){},playMissAnimation(){},playFailureAnimation(){}};
   ctx.window=ctx;vm.createContext(ctx);
-  const data=[...fs.readFileSync(path.join(root,'index.html'),'utf8').matchAll(/src="(data\/[^\"]+\.js)"/g)].map(m=>m[1]);
+  const data=[...fs.readFileSync(path.join(root,'index.html'),'utf8').matchAll(/src="(data\/[^\"?]+\.js)(?:\?[^\"]*)?"/g)].map(m=>m[1]);
   for(const file of ['gameState.js',...data,'combat.js','spellTargeting.js','spellLogic.js','movement.js','aiPlanner.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),ctx,{filename:file});
   const hero=ctx.createCreature('warrior',{x:1,y:1},{skills,equipment:{leftHand:shield,belt:'starter-belt'}});
   hero.attributes.str=6;hero.attributes.att=0;hero.attributes.luc=0;

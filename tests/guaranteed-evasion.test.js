@@ -10,7 +10,7 @@ function setup(count=1) {
     playMissAnimation:cell=>misses.push(cell),playFailureAnimation(){},playBiteAnimation(){},playCubeExplosion(){},
     playProjectileAnimation:(from,to,type,done)=>done(),removeDefeatedEntities(){}};
   ctx.window=ctx;vm.createContext(ctx);
-  const data=[...fs.readFileSync(path.join(root,'index.html'),'utf8').matchAll(/src="(data\/[^\"]+\.js)"/g)].map(m=>m[1]);
+  const data=[...fs.readFileSync(path.join(root,'index.html'),'utf8').matchAll(/src="(data\/[^\"?]+\.js)(?:\?[^\"]*)?"/g)].map(m=>m[1]);
   for(const file of ['gameState.js',...data,'combat.js','spellTargeting.js','spellLogic.js','movement.js'])
     vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),ctx,{filename:file});
   require('./fixtures/trained-heroes.cjs')(ctx);

@@ -58,9 +58,14 @@ for direction, facing in enumerate(['right', 'down', 'up']):
                 living.alpha_composite(frame, (index * W, row * H))
     living.alpha_composite(idle, (direction * W, 6 * H))
     idle.crop((VX, VY, VX + 144, VY + 172)).save(ROOT / f'assets/map-editor/mobs/ghost-monk-{facing}-opaque.png', optimize=True)
+    # Published URLs remain valid for cached creature definitions.
+    idle.crop((VX, VY, VX + 144, VY + 172)).save(ROOT / f'assets/map-editor/mobs/ghost-monk-{facing}.png', optimize=True)
 
 living.save(ART / 'animations/ghost-monk-solid.png', optimize=True)
+for name in ['ghost-monk.png', 'ghost-monk-opaque.png']:
+    living.save(ART / 'animations' / name, optimize=True)
 dying.save(ART / 'deaths/ghost-monk-opaque.png', optimize=True)
+dying.save(ART / 'deaths/ghost-monk.png', optimize=True)
 portrait = Image.open(ART / 'sources/ghost-monk-portrait-source.png').convert('RGB')
 portrait.resize((128, 128), Image.Resampling.NEAREST).save(ART / 'portrait-ghost-monk.png', optimize=True)
 print('Packed 8-frame movement/attack/death, 3 idles, portrait; body alpha 255/255')

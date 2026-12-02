@@ -6,7 +6,7 @@ function setup(){
     setTimeout:fn=>fn(),queueMicrotask:fn=>fn(),updatePanel(){},renderPosition(){},renderSpellPanel(){},clearHighlight(){},
     playMissAnimation(){},playFailureAnimation(){},playBiteAnimation(){},removeDefeatedEntities(){},runAI(){}};
   ctx.window=ctx;vm.createContext(ctx);
-  const data=[...fs.readFileSync(path.join(root,'index.html'),'utf8').matchAll(/src="(data\/[^\"]+\.js)"/g)].map(m=>m[1]);
+  const data=[...fs.readFileSync(path.join(root,'index.html'),'utf8').matchAll(/src="(data\/[^\"?]+\.js)(?:\?[^\"]*)?"/g)].map(m=>m[1]);
   for(const file of ['gameState.js',...data,'combat.js','spellTargeting.js','spellLogic.js','movement.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),ctx);
   const state=ctx.gameState;state.cells=Array.from({length:144},(_,i)=>Object.assign(element(),{dataset:{x:i%12,y:Math.floor(i/12)}}));
   for(let y=0;y<12;y++)for(let x=0;x<12;x++)state.terrain.set(`${x},${y}`,'grass');

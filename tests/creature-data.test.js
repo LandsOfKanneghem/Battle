@@ -6,7 +6,7 @@ const vm = require('node:vm');
 
 const root = path.join(__dirname, '..');
 const dataScripts = [...fs.readFileSync(path.join(root, 'index.html'), 'utf8')
-  .matchAll(/src="(data\/[^\"]+\.js)"/g)].map(match => match[1]);
+  .matchAll(/src="(data\/[^\"?]+\.js)(?:\?[^\"]*)?"/g)].map(match => match[1]);
 
 test('Ghost Monk has Shadow stats and its own renamed spectral strike', () => {
   const ctx = setup(), shadow = ctx.createCreature('shadow', { x: 1, y: 1 });

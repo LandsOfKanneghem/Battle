@@ -2,7 +2,7 @@ const {test}=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),root=path.join(__dirname,'..');
 function setup(beforeCatalog=()=>{}){
   const ctx={document:{createElementNS:()=>({style:{},setAttribute(){}})}};ctx.window=ctx;vm.createContext(ctx);
-  const scripts=[...fs.readFileSync(path.join(root,'index.html'),'utf8').matchAll(/src="(data\/[^\"]+\.js)"/g)].map(m=>m[1]);
+  const scripts=[...fs.readFileSync(path.join(root,'index.html'),'utf8').matchAll(/src="(data\/[^\"?]+\.js)(?:\?[^\"]*)?"/g)].map(m=>m[1]);
   for(const file of scripts){
     if(file==='data/spells/index.js')beforeCatalog(ctx);
     vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),ctx,{filename:file});

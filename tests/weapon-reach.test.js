@@ -7,7 +7,7 @@ function setup(id='iron-greatsword') {
   const ctx={document:{createElement:element,createElementNS:element,getElementById:element},
     renderPosition(){},updatePanel(){},removeDefeatedEntities(){},playBiteAnimation(){},setTimeout:fn=>fn(),queueMicrotask:fn=>fn()};
   ctx.window=ctx;vm.createContext(ctx);
-  const data=[...fs.readFileSync(path.join(root,'index.html'),'utf8').matchAll(/src="(data\/[^\"]+\.js)"/g)].map(m=>m[1]);
+  const data=[...fs.readFileSync(path.join(root,'index.html'),'utf8').matchAll(/src="(data\/[^\"?]+\.js)(?:\?[^\"]*)?"/g)].map(m=>m[1]);
   for(const file of ['gameState.js',...data,'mapObjects.js','mapEquipment.js','heroProgression.js','heroSkills.js','combat.js','spellTargeting.js','spellLogic.js','aiPlanner.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),ctx);
   const state=ctx.gameState;
   state.cells=Array.from({length:144},(_,i)=>Object.assign(element(),{dataset:{x:i%12,y:Math.floor(i/12)}}));

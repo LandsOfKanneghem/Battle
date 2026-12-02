@@ -1,5 +1,6 @@
 """Pack approved Ghost Monk sheets; preserve per-direction anchors and opaque character pixels."""
 from pathlib import Path
+import subprocess
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -11,6 +12,16 @@ for action in ['movement', 'attack', 'death']:
     assert image.size == (2048, 768)
     image.putalpha(image.getchannel('A').point(lambda alpha: 255 if alpha >= 160 else 0))
     sources[action] = image
+
+# Alpha alone cannot undo pale, translucent-looking RGB in generated frames.
+# Use the approved idle palette for every floating frame before packing.
+matched = subprocess.run(['node', str(ROOT / 'tools/match-ghost-monk-movement.mjs')],
+                         input=sources['movement'].tobytes() + sources['attack'].tobytes(),
+                         stdout=subprocess.PIPE, check=True).stdout
+corrected = Image.frombytes('RGBA', (2048, 768), matched)
+assert corrected.getchannel('A').tobytes() == sources['movement'].getchannel('A').tobytes()
+sources['movement'] = corrected
+sources['movement'].save(ART / 'sources/ghost-monk-movement-source.png', optimize=True)
 
 
 def cell(action, direction, index):
@@ -48,7 +59,7 @@ for direction, facing in enumerate(['right', 'down', 'up']):
     living.alpha_composite(idle, (direction * W, 6 * H))
     idle.crop((VX, VY, VX + 144, VY + 172)).save(ROOT / f'assets/map-editor/mobs/ghost-monk-{facing}-opaque.png', optimize=True)
 
-living.save(ART / 'animations/ghost-monk-opaque.png', optimize=True)
+living.save(ART / 'animations/ghost-monk-solid.png', optimize=True)
 dying.save(ART / 'deaths/ghost-monk-opaque.png', optimize=True)
 portrait = Image.open(ART / 'sources/ghost-monk-portrait-source.png').convert('RGB')
 portrait.resize((128, 128), Image.Resampling.NEAREST).save(ART / 'portrait-ghost-monk.png', optimize=True)

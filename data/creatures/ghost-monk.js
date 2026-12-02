@@ -14,7 +14,7 @@ window.CREATURE_TEMPLATES['ghost-monk'] = {
     padding: { top: 0, right: 0, bottom: 0, left: 0 },
     // Sprites are fully opaque; only transparent background/dissolve pixels have zero alpha.
     animations: {
-      spriteSheet: 'assets/homm2/animations/ghost-monk-opaque.png',
+      spriteSheet: 'assets/homm2/animations/ghost-monk-solid.png',
       frameWidth: 288, frameHeight: 224, columns: 8, rows: 7,
       viewport: { x: 72, y: 26 },
       stepDuration: 320, attackDuration: 720,

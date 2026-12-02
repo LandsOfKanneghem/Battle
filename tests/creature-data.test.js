@@ -8,7 +8,7 @@ const root = path.join(__dirname, '..');
 const dataScripts = [...fs.readFileSync(path.join(root, 'index.html'), 'utf8')
   .matchAll(/src="(data\/[^\"]+\.js)"/g)].map(match => match[1]);
 
-test('Ghost Monk has Shadow stats and no abilities or equipment attacks', () => {
+test('Ghost Monk has Shadow stats and its own renamed spectral strike', () => {
   const ctx = setup(), shadow = ctx.createCreature('shadow', { x: 1, y: 1 });
   const ghost = ctx.createCreature('ghost-monk', { x: 2, y: 1 });
   for (const [key, value] of Object.entries(ctx.CREATURE_TEMPLATES.shadow)) {
@@ -16,8 +16,11 @@ test('Ghost Monk has Shadow stats and no abilities or equipment attacks', () => 
   }
   assert.deepEqual(JSON.parse(JSON.stringify(ghost.attributes)), JSON.parse(JSON.stringify(shadow.attributes)));
   for (const key of ['maxHP', 'maxWP', 'maxAP', 'maxMP', 'maxHitCount', 'maxSpellCasts']) assert.equal(ghost[key], shadow[key], key);
-  assert.equal(ghost.availableSpells.length, 0);
-  assert.equal(ghost.spellPages.length, 0);
+  assert.equal(ghost.availableSpells.length, 1);
+  const strike = ghost.availableSpells[0], original = shadow.availableSpells.find(s => s.id === 'spectral-strike');
+  assert.equal(strike.name, 'Призрачный удар');
+  for (const key of ['abilityType', 'magicSchool', 'damageBase', 'damagePerInt', 'damageType', 'apCost', 'maxUsesPerTurn', 'maxCooldown', 'range', 'minRange', 'modifiable', 'noLOS', 'target']) assert.equal(strike[key], original[key], key);
+  assert.notEqual(strike, original);
   assert.equal(ghost.name, 'Дух монаха');
 });
 

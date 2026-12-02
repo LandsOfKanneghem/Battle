@@ -1,4 +1,4 @@
-"""Pack approved Ghost Monk sheets; preserve per-direction anchors and 70% alpha."""
+"""Pack approved Ghost Monk sheets; preserve per-direction anchors and opaque character pixels."""
 from pathlib import Path
 from PIL import Image
 
@@ -9,7 +9,7 @@ sources = {}
 for action in ['movement', 'attack', 'death']:
     image = Image.open(ART / f'sources/ghost-monk-{action}-source.png').convert('RGBA')
     assert image.size == (2048, 768)
-    image.putalpha(image.getchannel('A').point(lambda alpha: 178 if alpha >= 160 else 0))
+    image.putalpha(image.getchannel('A').point(lambda alpha: 255 if alpha >= 160 else 0))
     sources[action] = image
 
 
@@ -52,4 +52,4 @@ living.save(ART / 'animations/ghost-monk.png', optimize=True)
 dying.save(ART / 'deaths/ghost-monk.png', optimize=True)
 portrait = Image.open(ART / 'sources/ghost-monk-portrait-source.png').convert('RGB')
 portrait.resize((128, 128), Image.Resampling.NEAREST).save(ART / 'portrait-ghost-monk.png', optimize=True)
-print('Packed 8-frame movement/attack/death, 3 idles, portrait; body alpha 178/255')
+print('Packed 8-frame movement/attack/death, 3 idles, portrait; body alpha 255/255')

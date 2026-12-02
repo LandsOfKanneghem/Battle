@@ -27,7 +27,7 @@ function setup() {
       cells: Array.from({ length: 144 }, (_, i) => ({ getBoundingClientRect: () => ({ left: i % 12 * 48, top: Math.floor(i / 12) * 48 }) })) } };
   ctx.window = ctx; vm.createContext(ctx);
   for (const file of ['data/creatures/wolf.js', 'data/creatures/black-wolf.js', 'data/creatures/dragon-turtle.js',
-    'data/creatures/hill-giant.js', 'data/creatures/giant-toad.js', 'data/creatures/lake-spirit.js', 'data/creatures/shadow.js', 'data/creatures/specter.js', 'creatureAnimations.js']) vm.runInContext(fs.readFileSync(path.join(root, file), 'utf8'), ctx);
+    'data/creatures/hill-giant.js', 'data/creatures/giant-toad.js', 'data/creatures/lake-spirit.js', 'data/creatures/shadow.js', 'data/creatures/specter.js', 'data/creatures/ghost-monk.js', 'creatureAnimations.js']) vm.runInContext(fs.readFileSync(path.join(root, file), 'utf8'), ctx);
   const create = (type = 'wolf') => {
     const entity = { id: type, type, hp: 30, mp: 5, position: { x: 2, y: 2 }, svg: ctx.createCreatureSvg(type) };
     ctx.gameState.entities.push(entity); return entity;
@@ -51,6 +51,26 @@ test('wolf atlas contains every declared frame at the expected resolution', () =
   assert.equal(png.readUInt32BE(20), config.rows * config.frameHeight);
   for (const direction of Object.values(config.directions)) {
     for (const frame of [direction.idle, ...direction.walk, ...direction.attack]) assert(frame >= 0 && frame < config.columns * config.rows);
+  }
+});
+
+test('Ghost Monk has eight walk/attack frames per direction and restores idle', () => {
+  const { ctx, create, advance } = setup(), unit = create('ghost-monk');
+  const c = ctx.CREATURE_TEMPLATES['ghost-monk'].appearance.animations;
+  const png = fs.readFileSync(path.join(root, c.spriteSheet));
+  assert.equal(png.readUInt32BE(16), c.frameWidth * c.columns);
+  assert.equal(png.readUInt32BE(20), c.frameHeight * c.rows);
+  for (const [direction, from] of [['up', { x: 2, y: 3 }], ['down', { x: 2, y: 1 }],
+    ['right', { x: 1, y: 2 }], ['left', { x: 3, y: 2 }]]) {
+    assert.equal(c.directions[direction].walk.length, 8);
+    assert.equal(c.directions[direction].attack.length, 8);
+    let completed = 0;
+    assert(ctx.playCreatureWalk(unit, from, () => completed++)); advance(c.stepDuration);
+    assert.equal(unit.svg.dataset.facing, direction);
+    assert(ctx.playCreatureAttack(unit, { x: 4 - from.x, y: 4 - from.y }, () => completed++)); advance(c.attackDuration);
+    assert.equal(completed, 2);
+    assert.equal(unit.svg.dataset.animation, 'idle');
+    assert.equal(unit.svg.dataset.animationFrame, c.directions[direction].idle);
   }
 });
 

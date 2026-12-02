@@ -30,7 +30,7 @@ function setup() {
     stopCreatureAnimation() {}, hasActiveState: (entity, id) => entity.states?.some(s => s.id === id),
     battleLog: { removed: entity => removed.push(entity.id) } };
   ctx.window = ctx; vm.createContext(ctx);
-  for (const file of ['gameState.js', ...['wolf', 'black-wolf', 'dragon-turtle', 'hill-giant', 'giant-toad', 'shadow'].map(kind => `data/creatures/${kind}.js`), 'battleRemains.js', 'movement.js']) {
+  for (const file of ['gameState.js', ...['wolf', 'black-wolf', 'dragon-turtle', 'hill-giant', 'giant-toad', 'shadow', 'ghost-monk'].map(kind => `data/creatures/${kind}.js`), 'battleRemains.js', 'movement.js']) {
     vm.runInContext(fs.readFileSync(path.join(root, file), 'utf8'), ctx, { filename: file });
   }
   const state = ctx.gameState, field = node(); field.connected = true;
@@ -150,4 +150,26 @@ test('unsupported creatures disappear normally; missing death art falls back to 
   h.create('wolf'); h.ctx.removeDefeatedEntities();
   const visual = h.state.cells[3 * 12 + 3].children[0]; visual.events.error(); h.advance(1000);
   assert.equal(h.state.corpses.length, 1); assert.equal(h.timers.size, 0);
+});
+
+test('Ghost Monk plays its sheet after removal and leaves no corpse', async () => {
+  const h = setup(), ghost = h.create('ghost-monk');
+  const loaded = [];
+  h.ctx.Image = class { set src(value) { loaded.push(value); this.onload(); } };
+  await h.ctx.preloadCreatureDeath('ghost-monk');
+  assert.deepEqual(loaded, ['assets/homm2/deaths/ghost-monk.png']);
+  ghost.svg.classList.add('entity-invisible');
+  h.ctx.removeDefeatedEntities();
+  const visual = h.state.cells[3 * 12 + 3].children[0];
+  assert(!visual.classList.contains('entity-invisible'));
+  assert(!h.state.entities.includes(ghost));
+  h.state.turnVersion++;
+  h.advance(449);
+  assert.equal(visual.dataset.deathFrame, '7');
+  assert.match(visual.innerHTML, /deaths\/ghost-monk\.png/);
+  assert.equal(visual.isConnected, true);
+  h.advance(1);
+  assert.equal(visual.isConnected, false);
+  assert.equal(h.state.corpses.length, 0);
+  assert.equal(h.shadowCalls.length, 0);
 });

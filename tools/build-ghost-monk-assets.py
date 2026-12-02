@@ -1,0 +1,55 @@
+"""Pack approved Ghost Monk sheets; preserve per-direction anchors and 70% alpha."""
+from pathlib import Path
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parents[1]
+ART = ROOT / 'assets/homm2'
+W, H, VX, VY = 288, 224, 72, 26
+sources = {}
+for action in ['movement', 'attack', 'death']:
+    image = Image.open(ART / f'sources/ghost-monk-{action}-source.png').convert('RGBA')
+    assert image.size == (2048, 768)
+    image.putalpha(image.getchannel('A').point(lambda alpha: 178 if alpha >= 160 else 0))
+    sources[action] = image
+
+
+def cell(action, direction, index):
+    return sources[action].crop((index * 256, direction * 256, (index + 1) * 256, (direction + 1) * 256))
+
+
+living = Image.new('RGBA', (W * 8, H * 7))
+dying = Image.new('RGBA', (W * 8, H * 3))
+for direction, facing in enumerate(['right', 'down', 'up']):
+    reference = cell('attack', direction, 0).getbbox()
+    canonical_w, canonical_h = reference[2] - reference[0], reference[3] - reference[1]
+    scale = 150 / canonical_h
+    idle = None
+    for action in ['movement', 'attack', 'death']:
+        origin = cell(action, direction, 0).getbbox()
+        sx = scale * canonical_w / (origin[2] - origin[0])
+        sy = scale * canonical_h / (origin[3] - origin[1])
+        x = round(VX + 72 - (origin[0] + origin[2]) / 2 * sx)
+        y = round(VY + 164 - origin[3] * sy)
+        for index in range(8):
+            frame = Image.new('RGBA', (W, H))
+            image = cell(action, direction, index).resize((round(256 * sx), round(256 * sy)), Image.Resampling.NEAREST)
+            frame.alpha_composite(image, (x, y))
+            if action == 'attack' and index == 0:
+                idle = frame.copy()
+            if action == 'death' and index == 0:
+                frame = idle.copy()
+            bounds = frame.getbbox()
+            assert bounds is None or (0 < bounds[0] < bounds[2] < W and 0 < bounds[1] < bounds[3] < H), (action, facing, index, bounds)
+            if action == 'death':
+                dying.alpha_composite(frame, (index * W, direction * H))
+            else:
+                row = direction + (3 if action == 'attack' else 0)
+                living.alpha_composite(frame, (index * W, row * H))
+    living.alpha_composite(idle, (direction * W, 6 * H))
+    idle.crop((VX, VY, VX + 144, VY + 172)).save(ROOT / f'assets/map-editor/mobs/ghost-monk-{facing}.png', optimize=True)
+
+living.save(ART / 'animations/ghost-monk.png', optimize=True)
+dying.save(ART / 'deaths/ghost-monk.png', optimize=True)
+portrait = Image.open(ART / 'sources/ghost-monk-portrait-source.png').convert('RGB')
+portrait.resize((128, 128), Image.Resampling.NEAREST).save(ART / 'portrait-ghost-monk.png', optimize=True)
+print('Packed 8-frame movement/attack/death, 3 idles, portrait; body alpha 178/255')

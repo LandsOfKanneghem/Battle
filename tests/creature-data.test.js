@@ -8,6 +8,19 @@ const root = path.join(__dirname, '..');
 const dataScripts = [...fs.readFileSync(path.join(root, 'index.html'), 'utf8')
   .matchAll(/src="(data\/[^\"]+\.js)"/g)].map(match => match[1]);
 
+test('Ghost Monk has Shadow stats and no abilities or equipment attacks', () => {
+  const ctx = setup(), shadow = ctx.createCreature('shadow', { x: 1, y: 1 });
+  const ghost = ctx.createCreature('ghost-monk', { x: 2, y: 1 });
+  for (const [key, value] of Object.entries(ctx.CREATURE_TEMPLATES.shadow)) {
+    if (typeof value === 'number') assert.equal(ctx.CREATURE_TEMPLATES['ghost-monk'][key], value, key);
+  }
+  assert.deepEqual(JSON.parse(JSON.stringify(ghost.attributes)), JSON.parse(JSON.stringify(shadow.attributes)));
+  for (const key of ['maxHP', 'maxWP', 'maxAP', 'maxMP', 'maxHitCount', 'maxSpellCasts']) assert.equal(ghost[key], shadow[key], key);
+  assert.equal(ghost.availableSpells.length, 0);
+  assert.equal(ghost.spellPages.length, 0);
+  assert.equal(ghost.name, 'Дух монаха');
+});
+
 function setup() {
   const context = { gameState: { effectOrder: 0 },
     document: { createElementNS: () => ({ style: {}, setAttribute() {} }) } };

@@ -10,7 +10,7 @@
   window.preloadCreatureDeath = function(kind) {
     const config = window.CREATURE_TEMPLATES?.[kind]?.appearance?.death;
     if (!config?.spriteSheet) return Promise.resolve();
-    return Promise.all([config.spriteSheet, ...Object.values(config.corpseSprites)].map(src => {
+    return Promise.all([config.spriteSheet, ...Object.values(config.corpseSprites ?? {})].map(src => {
       if (!preloads.has(src)) preloads.set(src, new Promise(resolve => {
         const image = new Image();
         image.onload = () => resolve(true);
@@ -40,6 +40,7 @@
   function settle(record) {
     if (!pending.has(record)) return;
     if (!current(record)) { discard(record); return; }
+    if (!record.config.corpseSprites) { discard(record); return; }
     clearTimers(record);
     pending.delete(record);
     record.svg.removeEventListener('error', record.onError, true);
@@ -65,13 +66,13 @@
 
   window.playCreatureDeath = function(entity, { hidden = false } = {}) {
     const config = window.CREATURE_TEMPLATES?.[entity.type]?.appearance?.death;
-    if (!config || (!config.corpseSprites && config.mode !== 'dissolve')) return false;
+    if (!config || (!config.corpseSprites && config.mode !== 'dissolve' && config.mode !== 'animation')) return false;
     const position = { ...(entity.deathPosition ?? entity.position) };
     const cell = state().cells[position.y * state().SIZE + position.x];
     if (!cell) return false;
     const dissolve = config.mode === 'dissolve';
-    // Clone physical sprites so old walking/attack callbacks cannot rewrite a
-    // corpse. Shadow keeps its registered SVG for the existing pixel mask.
+    // Clone sheet-based deaths so old walking/attack callbacks cannot rewrite
+    // them. Shadow keeps its registered SVG for the existing pixel mask.
     const svg = dissolve ? entity.svg : entity.svg.cloneNode(true);
     if (!dissolve) entity.svg.remove();
     cell.appendChild(svg);

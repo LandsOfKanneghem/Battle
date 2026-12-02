@@ -13,7 +13,7 @@ window.CREATURE_TEMPLATES['giant-toad'] = {
     displaySize: { width: 90, height: 108 },
     padding: { top: 88.388888, right: 4.8, bottom: 9.555556, left: 4.8 },
     animations: {
-      spriteSheet: 'assets/homm2/animations/giant-toad-single-tongue.png',
+      spriteSheet: 'assets/homm2/animations/giant-toad-original-walk.png',
       frameWidth: 384, frameHeight: 256, columns: 8, rows: 13,
       viewport: { x: 80, y: 42 },
       stepDuration: 640, attackDuration: 800, tongueDuration: 800, jumpDuration: 800,

@@ -3,6 +3,7 @@
 (() => {
   const states = new WeakMap();
   const active = new Set();
+  let maskSerial = 0;
   const configFor = entity => window.CREATURE_TEMPLATES?.[entity?.type]?.appearance?.animations;
 
   function showFrame(state, frame) {
@@ -26,6 +27,9 @@
   function stop(state) {
     state.timers.forEach(clearTimeout);
     state.timers.clear();
+    state.cleanup?.();
+    state.cleanup = null;
+    state.schedule = null;
     state.motion?.cancel();
     state.motion = null;
     state.onDone = null;
@@ -79,12 +83,12 @@
       ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
   }
 
-  function play(entity, action, from, to, duration, onDone) {
+  function play(entity, action, from, to, duration, onDone, overrideFrames = null) {
     const state = states.get(entity?.svg);
     if (!state || !entity.svg.animate) return false;
     stop(state);
     face(state, from, to);
-    const frames = state.config.directions[state.direction][action];
+    const frames = overrideFrames ?? state.config.directions[state.direction][action];
     const battle = window.gameState.battleVersion, turn = window.gameState.turnVersion;
     const current = () => window.gameState.battleVersion === battle && window.gameState.turnVersion === turn
       && entity.hp > 0 && window.gameState.entities.includes(entity);
@@ -100,6 +104,7 @@
       }, delay);
       state.timers.add(timer);
     }
+    state.schedule = later;
     frames.slice(1).forEach((frame, i) => later(() => showFrame(state, frame), duration * (i + 1) / frames.length));
     later(() => { const finish = state.onDone; stop(state); finish?.(); }, duration);
     return state;
@@ -131,6 +136,62 @@
       { transform: `translate(calc(-50% + ${dx}px), ${dy}px)`, offset: .5 },
       { transform: 'translateX(-50%)' }
     ], { duration, easing: 'ease-in-out' });
+    return true;
+  };
+
+  window.playCreatureDisappear = function(entity, onDone) {
+    const config = configFor(entity), previous = states.get(entity?.svg);
+    if (!config?.disappearDuration || !previous) return false;
+    const idle = config.directions[previous.direction].idle;
+    const state = play(entity, 'disappear', entity.position, entity.position,
+      config.disappearDuration, onDone, [idle]);
+    if (!state) return false;
+    const ns = 'http://www.w3.org/2000/svg';
+    const defs = document.createElementNS(ns, 'defs');
+    const mask = document.createElementNS(ns, 'mask');
+    const id = `creature-pixel-dissolve-${++maskSerial}`;
+    const x = -(config.viewport?.x ?? 0), y = -(config.viewport?.y ?? 0);
+    const size = config.dissolveCellSize ?? 8;
+    for (const [key, value] of Object.entries({ id, maskUnits: 'userSpaceOnUse',
+      maskContentUnits: 'userSpaceOnUse', x, y, width: config.frameWidth, height: config.frameHeight })) {
+      mask.setAttribute(key, value);
+    }
+    const cells = [];
+    for (let row = 0; row * size < config.frameHeight; row++) {
+      for (let col = 0; col * size < config.frameWidth; col++) {
+        const cell = document.createElementNS(ns, 'rect');
+        for (const [key, value] of Object.entries({ x: x + col * size, y: y + row * size,
+          width: size, height: size, fill: 'white' })) cell.setAttribute(key, value);
+        mask.appendChild(cell);
+        // A fixed spatial hash avoids consuming random rolls used by combat.
+        let rank = Math.imul(col + 1, 0x45d9f3b) ^ Math.imul(row + 1, 0x27d4eb2d);
+        rank = Math.imul(rank ^ (rank >>> 16), 0x45d9f3b);
+        cells.push({ cell, rank: (rank ^ (rank >>> 16)) >>> 0 });
+      }
+    }
+    cells.sort((a, b) => a.rank - b.rank);
+    defs.appendChild(mask);
+    state.svg.appendChild(defs);
+    const oldMask = state.group.getAttribute('mask');
+    state.group.setAttribute('mask', `url(#${id})`);
+    state.svg.dataset.dissolveStep = '0';
+    state.cleanup = () => {
+      if (oldMask === null) state.group.removeAttribute('mask');
+      else state.group.setAttribute('mask', oldMask);
+      defs.remove();
+      delete state.svg.dataset.dissolveStep;
+    };
+    let removed = 0;
+    const steps = 12;
+    for (let step = 1; step <= steps; step++) {
+      state.schedule(() => {
+        const end = Math.floor(cells.length * step / steps);
+        while (removed < end) cells[removed++].cell.remove();
+        state.svg.dataset.dissolveStep = String(step);
+      }, config.disappearDuration * step / (steps + 1));
+    }
+    // The final empty mask is held briefly. onDone applies invisibility in the
+    // same callback that removes the mask, preventing a visible enemy flash.
     return true;
   };
 

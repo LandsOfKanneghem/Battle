@@ -18,6 +18,7 @@ window.CREATURE_TEMPLATES['shadow'] = {
       frameWidth: 320, frameHeight: 256, columns: 4, rows: 10,
       viewport: { x: 60, y: 42 },
       stepDuration: 320, attackDuration: 700,
+      disappearDuration: 900, dissolveCellSize: 8,
       directions: {
         right: { idle: 24, walk: [0, 1, 2, 3], attack: [4, 5, 28, 29, 6, 30, 31, 7], cast: [4, 5, 28, 29, 6, 30, 31, 7] },
         left: { idle: 24, walk: [0, 1, 2, 3], attack: [4, 5, 28, 29, 6, 30, 31, 7], cast: [4, 5, 28, 29, 6, 30, 31, 7], mirror: true },

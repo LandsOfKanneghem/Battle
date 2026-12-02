@@ -8,10 +8,15 @@ const root = path.join(__dirname, '..');
 function setup() {
   let time = 0, serial = 0;
   const timers = new Map(), motions = [];
-  const node = () => ({ attrs: {}, events: {}, dataset: {},
+  const node = () => ({ attrs: {}, events: {}, dataset: {}, children: [],
     setAttribute(key, value) { this.attrs[key] = String(value); },
+    getAttribute(key) { return this.attrs[key] ?? null; },
+    removeAttribute(key) { delete this.attrs[key]; },
+    appendChild(child) { this.children.push(child); child.parent = this; return child; },
+    remove() { if (this.parent) this.parent.children.splice(this.parent.children.indexOf(this), 1); },
     addEventListener(key, callback) { this.events[key] = callback; } });
   const ctx = { CREATURE_TEMPLATES: {}, INVISIBILITY: { icon: '' },
+    document: { createElementNS: () => node() },
     setTimeout: (callback, delay) => { const id = ++serial; timers.set(id, { callback, at: time + delay }); return id; },
     clearTimeout: id => timers.delete(id),
     createCreatureSvg: () => ({ ...node(), innerHTML: '<image href="static.png"/>', image: node(), idleImage: node(), group: node(),
@@ -314,6 +319,56 @@ test('waist-deep Shadow uses its selected silhouette, four gliding directions an
   advance(phaseDuration - 1); assert.equal(releases, 0);
   advance(1); assert.equal(releases, 1);
   assert.equal(shadow.svg.dataset.animation, 'idle');
+});
+
+test('Shadow disappears in pixel blocks and releases invisibility only after the empty mask', () => {
+  const { ctx, create, advance } = setup(), shadow = create('shadow');
+  vm.runInContext('Math.random = () => { throw new Error("visual effect must not consume combat rolls"); }', ctx);
+  let releases = 0;
+  const config = ctx.CREATURE_TEMPLATES.shadow.appearance.animations;
+  assert(ctx.playCreatureDisappear(shadow, () => releases++));
+  assert.equal(shadow.svg.dataset.animation, 'disappear');
+  assert.equal(shadow.svg.dataset.animationFrame, config.directions.right.idle);
+  const mask = shadow.svg.children[0].children[0], count = mask.children.length;
+  assert.match(shadow.svg.group.attrs.mask, /^url\(#creature-pixel-dissolve-/);
+  assert.equal(mask.attrs.x, '-60'); assert.equal(mask.attrs.y, '-42');
+  let elapsed = 0;
+  for (let step = 1; step <= 12; step++) {
+    const at = Math.ceil(config.disappearDuration * step / 13);
+    advance(at - elapsed); elapsed = at;
+    assert.equal(shadow.svg.dataset.dissolveStep, String(step));
+    assert.equal(mask.children.length, count - Math.floor(count * step / 12));
+    assert.equal(releases, 0);
+    assert.equal(shadow.svg.attrs.opacity, undefined, 'blocks disappear without fading the whole sprite');
+  }
+  assert.equal(mask.children.length, 0);
+  advance(config.disappearDuration - elapsed - 1); assert.equal(releases, 0);
+  advance(1); assert.equal(releases, 1);
+  assert.equal(shadow.svg.children.length, 0);
+  assert.equal(shadow.svg.group.attrs.mask, undefined);
+  assert.equal(shadow.svg.dataset.dissolveStep, undefined);
+  assert.equal(shadow.svg.dataset.animation, 'idle');
+  advance(1000); assert.equal(releases, 1);
+  for (const kind of ['specter', 'wolf', 'giant-toad']) {
+    assert.equal(ctx.playCreatureDisappear(create(kind), () => releases++), false);
+  }
+});
+
+test('pixel disappearance cleans up on cancellation, stale turns and missing artwork', () => {
+  for (const reason of ['reset', 'turn', 'atlas']) {
+    const { ctx, create, advance } = setup(), shadow = create('shadow');
+    let releases = 0;
+    assert(ctx.playCreatureDisappear(shadow, () => releases++));
+    advance(400);
+    if (reason === 'reset') ctx.resetCreatureAnimations();
+    else if (reason === 'turn') ctx.gameState.turnVersion++;
+    else shadow.svg.image.events.error();
+    advance(1500);
+    assert.equal(releases, reason === 'atlas' ? 1 : 0);
+    assert.equal(shadow.svg.children.length, 0);
+    assert.equal(shadow.svg.group.attrs.mask, undefined);
+    assert.equal(shadow.svg.dataset.dissolveStep, undefined);
+  }
 });
 
 test('Specter keeps its original body size while padded frames contain the aura and baked hand flashes', () => {

@@ -260,6 +260,8 @@
         'rock', () => setTimeout(finish, 0), spell);
     }, 'throw')) {
       // The projectile launches after the wind-up, with one damage application on arrival.
+    } else if (spell.id === 'turn-invisible' && window.playCreatureDisappear?.(caster, finish)) {
+      // The disappearing sprite completes the cast and applies invisibility once.
     } else if (['turn-invisible', 'spectral-strike'].includes(spell.id) && window.playCreatureAttack?.(caster, target.position, () => {
       if (spell.id === 'turn-invisible') window.playStateAnimation(cell, spell.stateId);
       else window.playSpectralStrikeAnimation(cell, spell);

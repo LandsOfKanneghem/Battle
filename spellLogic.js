@@ -443,6 +443,7 @@ const spellAnimationHandlers = {
     if (!window.playCreatureAttack?.(ctx.caster, ctx.target, release, 'cast')) release();
   },
   'turn-invisible': ctx => {
+    if (window.playCreatureDisappear?.(ctx.caster, ctx.finishCast)) return;
     const release = () => {
       ctx.deps.playStateAnimation(ctx.targetCell, ctx.spell.stateId);
       ctx.setTimeout(ctx.finishCast, 500);

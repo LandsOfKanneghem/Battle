@@ -64,9 +64,18 @@ for row in range(6):
  sy=(target[3]-target[1])/(reference[3]-reference[1])
  pack_row(cells,56+row*8,sx,sy)
 
+# Approved walk poses use the original standing sprite's palette and pixel grid.
+# Merge only walking and its matching front/back idles; other actions stay intact.
+walk=Image.open(ROOT/'assets/homm2/sources/giant-toad-walk-original-style.png').convert('RGBA')
+assert walk.size==(W*4,H*7)
+for source_first,destination_first in [(0,0),(8,16),(16,32),(25,49),(26,50)]:
+ for offset in range(8 if source_first<24 else 1):
+  i=source_first+offset
+  frames[destination_first+offset]=walk.crop((i%4*W,i//4*H,i%4*W+W,i//4*H+H))
+
 atlas=Image.new('RGBA',(W*8,H*13))
 for i,frame in enumerate(frames):atlas.alpha_composite(frame,(i%8*W,i//8*H))
-atlas.save(ROOT/'assets/homm2/animations/giant-toad-single-tongue.png',optimize=True)
+atlas.save(ROOT/'assets/homm2/animations/giant-toad-original-walk.png',optimize=True)
 
 assert frames[48].crop((VIEW_X,VIEW_Y,VIEW_X+144,VIEW_Y+172)).tobytes()==original.tobytes()
 for row in list(range(6))+list(range(7,13)):

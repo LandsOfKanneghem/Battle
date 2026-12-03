@@ -208,7 +208,10 @@
                 + (w.target.guaranteedBlocksUsed ?? 0) - (initial.target.guaranteedBlocksUsed ?? 0)), 0);
               next.resources = outcomes.reduce((sum, w) => sum + w.probability * (w.actor.ap * 10 + w.actor.mp), 0);
               candidates.push(next);
-              if ((next.score > 0 || next.score === 0 && next.defensesSpent > 0) && (!best || compare(next, best) < 0)) best = next;
+              // Even a zero-HP-damage attack is a valid fallback (armor wear,
+              // absorbed hits or an otherwise fully protected target). Positive
+              // plans still win; spending defenses remains the next tie-breaker.
+              if (next.score >= 0 && (!best || compare(next, best) < 0)) best = next;
             }
           }
         }

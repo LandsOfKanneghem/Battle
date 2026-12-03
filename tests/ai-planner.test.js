@@ -12,7 +12,7 @@ function setup({ mp = 3, ap = 7, type = 'giant-toad', start = { x: 5, y: 3 }, ma
     querySelectorAll: () => [] }, Math: Object.create(Math),
     setTimeout: fn => timers.push(fn), queueMicrotask: fn => fn(),
     updatePanel() {}, removeDefeatedEntities() {}, playBiteAnimation() {}, playJumpAnimation() {}, playFailureAnimation() {},
-    playTonguePullAnimation() {}, playMissAnimation() {}, playStateAnimation() {},
+    playTonguePullAnimation() {}, playMissAnimation() {}, playStateAnimation() {}, playSpectralStrikeAnimation() {},
     playProjectileAnimation: (from, to, type, done) => done() };
   ctx.window = ctx; vm.createContext(ctx);
   const data = [...fs.readFileSync(path.join(root, 'index.html'), 'utf8').matchAll(/src="(data\/[^\"?]+\.js)(?:\?[^\"]*)?"/g)].map(m => m[1]);
@@ -247,4 +247,51 @@ test('Heavy on a target prevents the planner from inventing a tongue-plus-bite c
   h.turn();
   assert.equal(h.wizard.position.y, 5);
   assert(!h.casts.some(c => c.id === 'poison-bite' && c.target === h.wizard.id));
+});
+
+function armoredOnlyTarget(h, indestructible = false) {
+  h.state.entities = [h.toad, h.fighter];
+  h.fighter.ac = 0;
+  h.fighter.armorSources = [{ id: 'test-armor', ac: 500, maxDurability: 20, durability: 20, indestructible }];
+  for (const type of ['physical','poison','fire','water','air','earth','mind','light','dark','pure']) h.fighter[type] = 500;
+}
+
+for (const type of ['rogue','wolf','black-wolf','bear','werewolf','hound','hill-giant','giant-toad','dragon-turtle','shadow','specter','ghost-monk','lake-spirit','nymph']) {
+  test(`${type} attacks a fully protected target even when this turn cannot remove HP`, () => {
+    const h = setup({ type, start: { x: 5, y: 3 }, warrior: { x: 5, y: 4 }, mp: 0 });
+    const attack = h.toad.availableSpells.find(s => h.ctx.getSpellDamage(s,h.toad)>0 && (s.minRange ?? 1)<=1);
+    assert(attack);
+    h.toad.availableSpells = [attack]; h.toad.ap = attack.apCost;
+    armoredOnlyTarget(h);
+    const hp = h.fighter.hp;
+    const before = JSON.stringify(h.state.entities);
+    const plan = h.plan(); assert(plan, 'zero HP damage must not make AI idle');
+    assert.equal(plan.kind, 'cast'); assert.equal(plan.spellId, attack.id);
+    assert.equal(plan.targetId, h.fighter.id);
+    assert.equal(JSON.stringify(h.state.entities), before, 'planning must not wear live armor');
+    h.turn();
+    assert.equal(h.casts.length, 1); assert.equal(h.casts[0].target, h.fighter.id);
+    assert.equal(h.fighter.hp, hp); assert.equal(h.toad.ap, 0);
+    assert.equal(h.fighter.armorSources[0].durability, attack.abilityType==='weapon-strike' ? 19 : 20);
+  });
+}
+
+test('zero-damage fallback still attacks indestructible armor and respects per-turn limits', () => {
+  const h=setup({type:'rogue',mp:0,ap:12,start:{x:5,y:3},warrior:{x:5,y:4}});
+  armoredOnlyTarget(h,true);
+  const hp=h.fighter.hp;
+  h.turn();
+  assert.equal(h.casts.length,2,'dagger strike is limited to two attempts');
+  assert.equal(h.toad.ap,6);assert.equal(h.fighter.hp,hp);
+  assert.equal(h.fighter.armorSources[0].durability,20);
+});
+
+test('AI closes the distance and attacks armor when no vulnerable target exists', () => {
+  const h=setup({type:'rogue',mp:4,ap:6,start:{x:5,y:0},warrior:{x:5,y:4}});
+  armoredOnlyTarget(h);
+  assert.equal(h.plan().kind,'move');
+  h.turn();
+  assert.equal(h.moves.length,3);assert.equal(h.casts.length,2);
+  assert.equal(h.toad.mp,1);assert.equal(h.toad.ap,0);
+  assert.equal(h.fighter.armorSources[0].durability,18);
 });

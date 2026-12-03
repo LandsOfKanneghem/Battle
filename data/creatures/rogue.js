@@ -14,7 +14,7 @@ window.CREATURE_TEMPLATES.rogue = {
     animations: {
       spriteSheet: 'assets/homm2/animations/rogue.png',
       frameWidth: 288, frameHeight: 224, columns: 8, rows: 7,
-      viewport: { x: 72, y: 26 }, stepDuration: 360, attackDuration: 920,
+      viewport: { x: 72, y: 26 }, stepDuration: 360, attackDuration: 920, attackLunge: false,
       directions: {
         right: { idle: 48, walk: [0,1,2,3,4,5,6,7], attack: [24,25,26,27,28,29,30,31] },
         left: { idle: 48, walk: [0,1,2,3,4,5,6,7], attack: [24,25,26,27,28,29,30,31], mirror: true },

@@ -135,6 +135,7 @@
     const duration = config[`${action}Duration`] ?? config.attackDuration;
     const state = play(entity, action, entity.position, target, duration, onDone, null, false, options);
     if (!state) return false;
+    if (action === 'attack' && config.attackLunge === false) return true;
     const dx = action !== 'attack' ? 0 : Math.sign(target.x - entity.position.x) * 9;
     const dy = action !== 'attack' ? 0 : Math.sign(target.y - entity.position.y) * 7;
     state.motion = entity.svg.animate([

@@ -542,3 +542,16 @@ test('dagger strike handler plays the Rogue atlas before applying damage and fal
     setTimeout: ctx.setTimeout });
   advance(500); assert.equal(hits, 2); assert.equal(impacts, 2);
 });
+
+test('planted Rogue attacks keep their SVG position while other creatures retain their lunge', () => {
+  const { ctx, create, advance, motions } = setup(), rogue = create('rogue');
+  for (const target of [{ x: 3, y: 2 }, { x: 1, y: 2 }, { x: 2, y: 3 }, { x: 2, y: 1 }]) {
+    const count = motions.length;
+    assert(ctx.playCreatureAttack(rogue, target, () => {}));
+    assert.equal(motions.length, count, 'no translation of the entire Rogue');
+    advance(920);
+  }
+  const wolf = create('wolf');
+  assert(ctx.playCreatureAttack(wolf, { x: 3, y: 2 }, () => {}));
+  assert.equal(motions.at(-1).frames[1].transform, 'translate(calc(-50% + 9px), 0px)');
+});

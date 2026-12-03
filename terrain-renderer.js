@@ -141,12 +141,19 @@
     const litCanvas = canvas.cloneNode();
     const lit = litCanvas.getContext('2d');
     lit.imageSmoothingEnabled = false;
+    const paintedBrightness = Array(COLUMNS * ROWS).fill(null);
     litCanvas.repaintLighting = currentLighting => {
-      lit.clearRect(0, 0, litCanvas.width, litCanvas.height);
       for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLUMNS; x++) {
-        lit.filter = `brightness(${window.BattleLighting.at(currentLighting, x, y)})`;
+        const index = y * COLUMNS + x;
+        const brightness = window.BattleLighting.at(currentLighting, x, y);
+        // Movement often changes no light at all. Avoid re-filtering the entire
+        // field on every step; compare values so mutable/mobile lights still work.
+        if (paintedBrightness[index] === brightness) continue;
+        lit.clearRect(x * TILE_SIZE, y * TILE_SIZE, TILE_SIZE, TILE_SIZE);
+        lit.filter = brightness === 1 ? 'none' : `brightness(${brightness})`;
         lit.drawImage(canvas, x * TILE_SIZE, y * TILE_SIZE, TILE_SIZE, TILE_SIZE,
           x * TILE_SIZE, y * TILE_SIZE, TILE_SIZE, TILE_SIZE);
+        paintedBrightness[index] = brightness;
       }
     };
     litCanvas.repaintLighting(lighting);

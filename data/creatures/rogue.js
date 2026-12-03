@@ -15,11 +15,12 @@ window.CREATURE_TEMPLATES.rogue = {
       spriteSheet: 'assets/homm2/animations/rogue.png',
       frameWidth: 288, frameHeight: 224, columns: 8, rows: 7,
       viewport: { x: 72, y: 26 }, stepDuration: 360, attackDuration: 920, attackLunge: false,
+      // Loop only the moving poses; the leading/trailing guard poses caused a hitch per cell.
       directions: {
-        right: { idle: 48, walk: [0,1,2,3,4,5,6,7], attack: [24,25,26,27,28,29,30,31] },
-        left: { idle: 48, walk: [0,1,2,3,4,5,6,7], attack: [24,25,26,27,28,29,30,31], mirror: true },
-        down: { idle: 49, walk: [8,9,10,11,12,13,14,15], attack: [32,33,34,35,36,37,38,39] },
-        up: { idle: 50, walk: [16,17,18,19,20,21,22,23], attack: [40,41,42,43,44,45,46,47] }
+        right: { idle: 48, walk: [1,2,3,4,5,6], attack: [24,25,26,27,28,29,30,31] },
+        left: { idle: 48, walk: [1,2,3,4,5,6], attack: [24,25,26,27,28,29,30,31], mirror: true },
+        down: { idle: 49, walk: [9,10,11,12,13,14], attack: [32,33,34,35,36,37,38,39] },
+        up: { idle: 50, walk: [17,18,19,20,21,22], attack: [40,41,42,43,44,45,46,47] }
       }
     },
     death: {

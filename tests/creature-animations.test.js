@@ -506,7 +506,7 @@ test('a player-controlled wolf stays movement-locked until the final frame and p
   advance(280); assert.equal(state.isMoving, false); assert.equal(wolf.mp, 3);
 });
 
-test('Rogue plays all eight-frame directions and returns to matching idle', () => {
+test('Rogue walks and plays eight-frame attacks in every direction', () => {
   const { ctx, create, advance } = setup(), unit = create('rogue');
   const c = ctx.CREATURE_TEMPLATES.rogue.appearance.animations;
   const png = fs.readFileSync(path.join(root,c.spriteSheet));
@@ -554,4 +554,31 @@ test('planted Rogue attacks keep their SVG position while other creatures retain
   const wolf = create('wolf');
   assert(ctx.playCreatureAttack(wolf, { x: 3, y: 2 }, () => {}));
   assert.equal(motions.at(-1).frames[1].transform, 'translate(calc(-50% + 9px), 0px)');
+});
+
+test('Rogue walks multiple cells without displaying guard frames and idles only on stopping', () => {
+  const { ctx, create, advance, motions } = setup(), rogue = create('rogue'), state = ctx.gameState;
+  Object.assign(state, { isAlly: () => true, activeEntityId: rogue.id, isMoving: true,
+    entryCost: () => 1, isFree: () => true,
+    stepQueue: [{ x: 3, y: 2 }, { x: 4, y: 2 }, { x: 5, y: 2 }] });
+  ctx.isFrozen = () => false; ctx.updatePanel = () => {}; ctx.renderPosition = () => {};
+  vm.runInContext(fs.readFileSync(path.join(root, 'movement.js'), 'utf8'), ctx);
+  ctx.takeStep();
+  const guard = new Set([0,7,8,15,16,23,48,49,50]);
+  for (let elapsed = 0; elapsed < 1080; elapsed += 15) {
+    assert.equal(state.isMoving, true);
+    assert.equal(rogue.svg.dataset.animation, 'walk');
+    assert(!guard.has(Number(rogue.svg.dataset.animationFrame)), `guard frame at ${elapsed}ms`);
+    assert.equal(rogue.mp, 4-Math.floor(elapsed/360), 'one MP payment per cell');
+    advance(15);
+  }
+  assert.equal(rogue.position.x, 5); assert.equal(rogue.mp, 2);
+  assert.equal(state.isMoving, false);
+  assert.equal(rogue.svg.dataset.animation, 'idle');
+  assert.equal(rogue.svg.dataset.animationFrame, 48);
+  assert.equal(motions.length, 3);
+  for (const motion of motions) assert.equal(motion.options.duration, 360);
+  for (const direction of Object.values(ctx.CREATURE_TEMPLATES.rogue.appearance.animations.directions)) {
+    assert(direction.walk.every(frame => !guard.has(frame)));
+  }
 });

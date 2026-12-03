@@ -67,7 +67,7 @@
         if (!templates[creature?.type]?.appearance.portrait) continue;
         const image = slot.querySelector('svg image');
         const url = templates[creature.type].appearance.portrait;
-        if (image?.hasAttribute('data-animation-atlas')) {
+        if (image?.hasAttribute('data-animation-atlas') || slot.querySelector('[data-static-facing]')) {
           const thumbnail = slot.querySelector('svg');
           thumbnail.setAttribute('viewBox', '0 0 40 40');
           thumbnail.innerHTML = `<image href="${url}" width="40" height="40"/>`;

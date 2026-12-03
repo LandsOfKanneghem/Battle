@@ -89,6 +89,7 @@
     if (!state || !entity.svg.animate) return false;
     stop(state);
     face(state, from, to);
+    entity.facing = state.direction;
     const frames = overrideFrames ?? state.config.directions[state.direction][action];
     const battle = window.gameState.battleVersion, turn = window.gameState.turnVersion;
     const current = () => window.gameState.battleVersion === battle && (afterDeath ? entity.hp <= 0
@@ -226,6 +227,28 @@
       { transform: landing, offset: .75 },
       { transform: landing, offset: 1 }
     ], { duration: config.jumpDuration, easing: 'ease-in-out' });
+    return true;
+  };
+
+  window.setCreatureFacing = (entity, direction) => {
+    if (!entity?.svg || !['up','down','right','left'].includes(direction)) return false;
+    entity.facing = direction;
+    const state = states.get(entity.svg);
+    if (state) {
+      stop(state); state.direction = direction;
+      showFrame(state, state.config.directions[direction].idle);
+    } else {
+      const svg = entity.svg;
+      let group = svg.querySelector('[data-static-facing]');
+      if (!group) {
+        svg.innerHTML = `<g data-static-facing>${svg.innerHTML}</g>`;
+        group = svg.querySelector('[data-static-facing]');
+      }
+      const appearance = window.CREATURE_TEMPLATES[entity.type].appearance;
+      const width = (appearance.sourceSize ?? window.DEFAULT_CREATURE_SOURCE_SIZE).width;
+      group.setAttribute('transform', direction === 'left' ? `translate(${width} 0) scale(-1 1)` : '');
+      svg.dataset.facing = direction;
+    }
     return true;
   };
 

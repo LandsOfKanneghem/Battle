@@ -85,7 +85,7 @@ window.captureInitialStats = function(creature) {
           maxDurability, durability: maxDurability };
       });
     const creature = {
-      id, name: template.name, type: template.type, Equipment, consumables, skills,
+      id, name: template.name, type: template.type, facing: loadout.facing ?? 'right', Equipment, consumables, skills,
       level, baseHP: template.baseHP, hpPerLevel: template.hpPerLevel, hp: maxHP, maxHP,
       baseWP: template.baseWP, wpPerLevel: template.wpPerLevel, wp: maxWP, maxWP,
       baseAP: template.baseAP, ap: template.baseAP + wisBonus, maxAP: template.baseAP + wisBonus,
@@ -142,6 +142,7 @@ window.captureInitialStats = function(creature) {
         neutralizes: [...(overrides.neutralizes ?? templateState.neutralizes)],
         blocks: [...(overrides.blocks ?? templateState.blocks)] });
     }
+    window.setCreatureFacing?.(creature, creature.facing);
     creature.svg.setAttribute('aria-label', creature.name);
     window.recalculateStateStats?.(creature);
     window.captureInitialStats(creature);

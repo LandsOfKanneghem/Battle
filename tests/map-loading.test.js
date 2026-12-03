@@ -381,3 +381,17 @@ test('v8 lit and unlit wall torches load on floor cells with separate valid wall
   data.objects[0].wallY = 2;
   assert.throws(() => ctx.validateBattleMap(data), /крепление|стена/);
 });
+
+test('saved creature facing survives map validation and malformed values reject atomically', () => {
+  const ctx=setup();
+  for(const facing of ['up','down','right','left']){
+    const data=fixture();data.mobs=[{type:'wolf',team:'enemy',x:2,y:3,facing}];
+    assert.equal(ctx.validateBattleMap(data).mobs[0].facing,facing);
+  }
+  for(const facing of ['north','',null,1,{}]){
+    const data=fixture();data.mobs=[{type:'wolf',team:'enemy',x:2,y:3,facing}];
+    assert.throws(()=>ctx.validateBattleMap(data),/направление/);
+  }
+  const old=fixture();old.mobs=[{type:'wolf',team:'enemy',x:2,y:3}];
+  assert.equal(ctx.validateBattleMap(old).mobs[0].facing,undefined);
+});

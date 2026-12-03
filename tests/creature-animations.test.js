@@ -582,3 +582,16 @@ test('Rogue walks multiple cells without displaying guard frames and idles only 
     assert(direction.walk.every(frame => !guard.has(frame)));
   }
 });
+
+test('saved facing selects its idle before any movement and keeps subsequent action directions current', () => {
+  const { ctx, create, advance }=setup(),rogue=create('rogue');
+  for(const direction of ['up','down','left','right']){
+    assert(ctx.setCreatureFacing(rogue,direction));
+    assert.equal(rogue.facing,direction);assert.equal(rogue.svg.dataset.facing,direction);
+    assert.equal(rogue.svg.dataset.animation,'idle');
+    assert.equal(rogue.svg.dataset.animationFrame,ctx.CREATURE_TEMPLATES.rogue.appearance.animations.directions[direction].idle);
+  }
+  assert.equal(ctx.setCreatureFacing(rogue,'north'),false);assert.equal(rogue.facing,'right');
+  ctx.playCreatureAttack(rogue,{x:2,y:1},()=>{});advance(920);
+  assert.equal(rogue.facing,'up');assert.equal(rogue.svg.dataset.facing,'up');
+});

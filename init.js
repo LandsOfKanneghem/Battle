@@ -54,11 +54,13 @@
       if (!mob || !Object.hasOwn(window.CREATURE_TEMPLATES, mob.type)) {
         throw new Error('Недостаточно данных для загрузки карты');
       }
+      if (mob.facing !== undefined && !['up','down','right','left'].includes(mob.facing)) throw new Error('Неверное направление существа.');
       checkPosition(mob);
       const team = data.version >= 4 ? mob.team : teamOf(window.CREATURE_TEMPLATES[mob.type]);
       if (!['ally', 'enemy'].includes(team) || (['wizard', 'monk', 'warrior', 'archer', 'halfling', 'druid'].includes(mob.type) && team !== 'ally'))
         throw new Error('Неверная сторона существа.');
       return { type: mob.type, team, x: mob.x, y: mob.y,
+        ...(mob.facing === undefined ? {} : { facing: mob.facing }),
         ...window.MapEquipment.read({ ...mob, team }, window.EQUIPMENT_ITEMS),
         ...window.HeroProgression.read({ ...mob, team }), ...window.HeroSkills.read({ ...mob, team }) };
     });

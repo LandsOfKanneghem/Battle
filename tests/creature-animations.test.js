@@ -524,3 +524,21 @@ test('Rogue plays all eight-frame directions and returns to matching idle', () =
     assert.equal(unit.svg.dataset.animationFrame,c.directions[direction].idle);
   }
 });
+
+test('dagger strike handler plays the Rogue atlas before applying damage and falls back without an atlas', () => {
+  const { ctx, create, advance } = setup(), rogue = create('rogue');
+  vm.runInContext(fs.readFileSync(path.join(root, 'spellLogic.js'), 'utf8'), ctx);
+  const handler = vm.runInContext("spellAnimationHandlers['daggers-strike']", ctx);
+  let hits = 0, impacts = 0;
+  handler({ caster: rogue, target: { x: 3, y: 2 }, targetCell: {},
+    deps: { playBiteAnimation: () => impacts++ }, finishCast: () => hits++,
+    setTimeout: ctx.setTimeout });
+  assert.equal(rogue.svg.dataset.animation, 'attack');
+  advance(919); assert.equal(hits, 0); assert.equal(impacts, 0);
+  advance(1); assert.equal(hits, 1); assert.equal(impacts, 1);
+  assert.equal(rogue.svg.dataset.animation, 'idle');
+  handler({ caster: create('hound'), target: { x: 3, y: 2 }, targetCell: {},
+    deps: { playBiteAnimation: () => impacts++ }, finishCast: () => hits++,
+    setTimeout: ctx.setTimeout });
+  advance(500); assert.equal(hits, 2); assert.equal(impacts, 2);
+});

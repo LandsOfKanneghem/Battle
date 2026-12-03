@@ -531,6 +531,13 @@ const spellAnimationHandlers = {
     ctx.deps.playBiteAnimation(ctx.targetCell);
     ctx.setTimeout(ctx.finishCast, 500);
   },
+  'daggers-strike': ctx => {
+    if (window.playCreatureAttack?.(ctx.caster, ctx.target, () => {
+      ctx.deps.playBiteAnimation(ctx.targetCell); ctx.finishCast();
+    })) return;
+    ctx.deps.playBiteAnimation(ctx.targetCell);
+    ctx.setTimeout(ctx.finishCast, 500);
+  },
   'boulder-smash': ctx => {
     if (window.playCreatureAttack?.(ctx.caster, ctx.target, () => {
       ctx.deps.playBiteAnimation(ctx.targetCell); ctx.finishCast();

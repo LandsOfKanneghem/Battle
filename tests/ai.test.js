@@ -270,3 +270,19 @@ test('spectral caster finds LOS around a wall and keeps ranged positioning after
   assert.ok(h.ctx.checkLOS(h.caster.position, h.victim.position));
   assert.ok(h.moves.every(p => tiles[p.y][p.x] !== 'void'));
 });
+
+test('Rogue AI waits for the dagger animation before dealing its single hit', () => {
+  const { ctx, caster, attacks, turn } = setup({ type: 'rogue', position: { x: 2, y: 1 },
+    target: { x: 1, y: 1 }, spells: [spell('daggers-strike', 1)] });
+  let animations = 0;
+  ctx.playCreatureAttack = (entity, point, finish) => {
+    assert.equal(entity, caster); assert.equal(attacks.length, 0);
+    animations++;
+    ctx.setTimeout(finish);
+    return true;
+  };
+  turn();
+  assert.equal(animations, 1);
+  assert.equal(attacks.length, 1);
+  assert.equal(attacks[0].id, 'daggers-strike');
+});

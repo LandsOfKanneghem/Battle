@@ -564,3 +564,25 @@ test('weapon stats are read from equipment for normal attacks and warrior techni
   template.Equipment.rightHand=null;
   assert(!ctx.createCreature('warrior',{x:2,y:1}).availableSpells.some(s=>s.id==='sword-strike'));
 });
+
+test('Rogue has level-one Warrior base stats and an independent innate dagger strike', () => {
+  const ctx = setup(), template = ctx.CREATURE_TEMPLATES.rogue;
+  const warrior = ctx.CREATURE_TEMPLATES.warrior;
+  for (const [key, value] of Object.entries(warrior)) {
+    if (typeof value === 'number' && key !== 'partyOrder') assert.equal(template[key], value, key);
+  }
+  assert.deepEqual(JSON.parse(JSON.stringify(template.attributes)), JSON.parse(JSON.stringify(warrior.attributes)));
+  const a = ctx.createCreature('rogue', { x: 1, y: 1 });
+  const b = ctx.createCreature('rogue', { x: 2, y: 1 });
+  assert.equal(a.maxHP, 40); assert.equal(a.maxWP, 14);
+  assert.equal(a.maxAP, 6); assert.equal(a.maxMP, 4);
+  assert.equal(a.availableSpells.length, 1);
+  const strike = a.availableSpells[0], sword = ctx.EQUIPMENT_ITEMS['warrior-weapon'].attack;
+  assert.equal(strike.name, 'Удар кинжалами');
+  assert.equal(strike.level, undefined);
+  assert.equal(strike.fromEquipment, undefined);
+  assert.equal(strike.requiresWeapon, undefined);
+  for (const key of ['abilityType','damageBase','damagePerStr','damageType','baseAccuracy','baseCritChance','apCost','range','minRange','maxUsesPerTurn','maxCooldown']) assert.equal(strike[key], sword[key], key);
+  strike.cooldown = 2;
+  assert.equal(b.availableSpells[0].cooldown, 0);
+});

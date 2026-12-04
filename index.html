@@ -570,7 +570,7 @@
     const mapStatus = document.getElementById('map-status');
     async function loadBattle(readMap) {
       loadMapButton.disabled = true;
-      mapStatus.textContent = 'Загрузка карты…';
+      mapStatus.textContent = '';
       try {
         await readMap();
         mapStatus.textContent = '';

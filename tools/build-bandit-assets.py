@@ -8,6 +8,7 @@ Run with Python and Pillow; --review-dir optionally exports runtime contact shee
 from pathlib import Path
 import argparse
 import json
+import statistics
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -84,6 +85,21 @@ def hood_size(image):
             max(y for x, y in head) - min(y for x, y in head) + 1)
 
 
+def cloth_tones(image):
+    # Compare cloth pixels, excluding pose-dependent background and metal.
+    pixels = image.load()
+    tones = []
+    for y in range(image.height):
+        for x in range(image.width):
+            r, g, b, a = pixels[x, y]
+            if a == 255 and g > r * 1.3 and g > b * 1.3 and g > 30:
+                tones.append(.2126 * r + .7152 * g + .0722 * b)
+    if not tones:
+        raise ValueError('Missing Bandit sweater palette')
+    deciles = statistics.quantiles(tones, n=10, method='inclusive')
+    return statistics.median(tones), deciles[8] - deciles[0]
+
+
 idle = load('standing', 3, 1)
 atlas = Image.new('RGBA', (W * 8, H * 11))
 death = Image.new('RGBA', (W * 8, H * 3))
@@ -107,6 +123,14 @@ for action, columns, offset in [('walk', 8, 0), ('melee', 8, 24), ('throw', 12, 
                 # Allow rotation/foreshortening, reject the old inflated heads.
                 if w * h > width * height * 1.35:
                     raise ValueError(f'death/{direction}/{index}: oversized hood/head')
+        if action == 'throw':
+            brightness, contrast = cloth_tones(idle[direction])
+            for index in range(1, columns - 1):
+                level, spread = cloth_tones(frames[direction * columns + index])
+                if abs(level - brightness) > brightness * .06:
+                    raise ValueError(f'throw/{direction}/{index}: cloth brightness jump')
+                if abs(spread - contrast) > contrast * .18:
+                    raise ValueError(f'throw/{direction}/{index}: inconsistent cloth contrast')
     for i, current in enumerate(frames):
         at = offset + i
         target = death if action == 'death' else atlas

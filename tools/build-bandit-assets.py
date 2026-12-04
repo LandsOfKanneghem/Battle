@@ -52,6 +52,38 @@ def head_center(image):
     return (min(head) + max(head)) / 2
 
 
+def hood_size(image):
+    # Compare the hood/face itself, not the changing arm span during a fall.
+    # The first moving poses must keep the stature of the approved idle.
+    pixels = image.load()
+    top = image.getchannel('A').getbbox()[1]
+    remaining = set()
+    for y in range(top, min(H, top + 55)):
+        for x in range(W):
+            r, g, b, a = pixels[x, y]
+            if a and r > 30 and r - g > 10 and g - b > 3:
+                remaining.add((x, y))
+    components = []
+    while remaining:
+        stack = [remaining.pop()]
+        points = []
+        while stack:
+            x, y = stack.pop()
+            points.append((x, y))
+            for dx in (-1, 0, 1):
+                for dy in (-1, 0, 1):
+                    neighbor = (x + dx, y + dy)
+                    if neighbor in remaining:
+                        remaining.remove(neighbor)
+                        stack.append(neighbor)
+        components.append(points)
+    if not components:
+        raise ValueError('Missing Bandit hood')
+    head = max(components, key=len)
+    return (max(x for x, y in head) - min(x for x, y in head) + 1,
+            max(y for x, y in head) - min(y for x, y in head) + 1)
+
+
 idle = load('standing', 3, 1)
 atlas = Image.new('RGBA', (W * 8, H * 11))
 death = Image.new('RGBA', (W * 8, H * 3))
@@ -68,6 +100,13 @@ for action, columns, offset in [('walk', 8, 0), ('melee', 8, 24), ('throw', 12, 
             for index in range(1, 7):
                 if abs(head_center(frames[direction * columns + index]) - anchor) > 1:
                     raise ValueError(f'walk/{direction}/{index}: sideways body jitter')
+        if action == 'death':
+            width, height = hood_size(idle[direction])
+            for index in range(1, 4):
+                w, h = hood_size(frames[direction * columns + index])
+                # Allow rotation/foreshortening, reject the old inflated heads.
+                if w * h > width * height * 1.35:
+                    raise ValueError(f'death/{direction}/{index}: oversized hood/head')
     for i, current in enumerate(frames):
         at = offset + i
         target = death if action == 'death' else atlas

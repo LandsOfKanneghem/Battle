@@ -20,8 +20,8 @@ window.CREATURE_TEMPLATES.bandit = {
         projectile: 'assets/homm2/animations/bandit-axe-flight.png',
         frameSize: 64, frames: 8, releaseIndex: 3,
         anchors: {
-          right: { x: 171, y: 70 }, left: { x: 171, y: 70 },
-          down: { x: 105, y: 73 }, up: { x: 184, y: 66 }
+          right: { x: 164, y: 69 }, left: { x: 164, y: 69 },
+          down: { x: 113, y: 73 }, up: { x: 177, y: 65 }
         }
       },
       directions: {

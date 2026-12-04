@@ -26,6 +26,32 @@ def load(action, columns, rows):
             for y in range(rows) for x in range(columns)]
 
 
+def head_center(image):
+    # Register the head silhouette, not hands/weapon pixels near the belt.
+    # The crown band is above the walking arms in all three prepared views.
+    alpha = image.getchannel('A').crop((0, 44, W, 69))
+    pixels = alpha.load()
+    remaining = {(x, y) for y in range(alpha.height) for x in range(W) if pixels[x, y]}
+    components = []
+    while remaining:
+        stack = [remaining.pop()]
+        points = []
+        while stack:
+            x, y = stack.pop()
+            points.append(x)
+            for dx in (-1, 0, 1):
+                for dy in (-1, 0, 1):
+                    neighbor = (x + dx, y + dy)
+                    if neighbor in remaining:
+                        remaining.remove(neighbor)
+                        stack.append(neighbor)
+        components.append(points)
+    if not components:
+        raise ValueError('Missing Bandit head silhouette')
+    head = max(components, key=len)
+    return (min(head) + max(head)) / 2
+
+
 idle = load('standing', 3, 1)
 atlas = Image.new('RGBA', (W * 8, H * 11))
 death = Image.new('RGBA', (W * 8, H * 3))
@@ -37,6 +63,11 @@ for action, columns, offset in [('walk', 8, 0), ('melee', 8, 24), ('throw', 12, 
             raise ValueError(f'{action}/{direction}: start must match the approved stance')
         if action != 'death' and frames[(direction + 1) * columns - 1].tobytes() != idle[direction].tobytes():
             raise ValueError(f'{action}/{direction}: end must match the approved stance')
+        if action == 'walk':
+            anchor = head_center(idle[direction])
+            for index in range(1, 7):
+                if abs(head_center(frames[direction * columns + index]) - anchor) > 1:
+                    raise ValueError(f'walk/{direction}/{index}: sideways body jitter')
     for i, current in enumerate(frames):
         at = offset + i
         target = death if action == 'death' else atlas

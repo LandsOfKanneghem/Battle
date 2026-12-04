@@ -18,17 +18,18 @@ window.CREATURE_TEMPLATES.bandit = {
       throwDuration: 1200, attackLunge: false,
       axeThrow: {
         projectile: 'assets/homm2/animations/bandit-axe-flight.png',
-        frameSize: 48, frames: 8, releaseIndex: 3,
+        frameSize: 64, frames: 8, releaseIndex: 3,
         anchors: {
-          right: { x: 196, y: 84 }, left: { x: 196, y: 84 },
-          down: { x: 112, y: 84 }, up: { x: 183, y: 70 }
+          right: { x: 171, y: 70 }, left: { x: 171, y: 70 },
+          down: { x: 105, y: 73 }, up: { x: 184, y: 66 }
         }
       },
       directions: {
-        right: { idle: 84, walk: [0,1,2,3,4,5,6,7], attack: [24,25,26,27,28,29,30,31], throw: [48,49,50,51,52,53,54,55,56,57,58,59] },
-        left: { idle: 84, walk: [0,1,2,3,4,5,6,7], attack: [24,25,26,27,28,29,30,31], throw: [48,49,50,51,52,53,54,55,56,57,58,59], mirror: true },
-        down: { idle: 85, walk: [8,9,10,11,12,13,14,15], attack: [32,33,34,35,36,37,38,39], throw: [60,61,62,63,64,65,66,67,68,69,70,71] },
-        up: { idle: 86, walk: [16,17,18,19,20,21,22,23], attack: [40,41,42,43,44,45,46,47], throw: [72,73,74,75,76,77,78,79,80,81,82,83] }
+        // Moving frames only: the source endpoints are exact resting poses.
+        right: { idle: 84, walk: [1,2,3,4,5,6], attack: [24,25,26,27,28,29,30,31], throw: [48,49,50,51,52,53,54,55,56,57,58,59] },
+        left: { idle: 84, walk: [1,2,3,4,5,6], attack: [24,25,26,27,28,29,30,31], throw: [48,49,50,51,52,53,54,55,56,57,58,59], mirror: true },
+        down: { idle: 85, walk: [9,10,11,12,13,14], attack: [32,33,34,35,36,37,38,39], throw: [60,61,62,63,64,65,66,67,68,69,70,71] },
+        up: { idle: 86, walk: [17,18,19,20,21,22], attack: [40,41,42,43,44,45,46,47], throw: [72,73,74,75,76,77,78,79,80,81,82,83] }
       }
     },
     death: {

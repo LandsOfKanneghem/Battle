@@ -235,8 +235,10 @@
     const cell = state().cells[target.position.y * state().SIZE + target.position.x];
     const blockedLanding = spell.requiresEmptyCell && !state().isFree(target.position, caster);
     window.updatePanel();
-    function finish() {
-      if (!current(caster, version)) return;
+    let effectApplied = false;
+    function applyEffect() {
+      if (!current(caster, version) || effectApplied) return;
+      effectApplied = true;
       if ((!spell.requiresEmptyCell && state().entities.includes(target) && target.hp > 0)
         || (spell.requiresEmptyCell && !blockedLanding)) {
         window.applySpellEffect(spell, target.position, caster, window.spellDeps);
@@ -244,6 +246,11 @@
       }
       if (!current(caster, version)) return;
       window.updatePanel();
+    }
+    function finish() {
+      if (!current(caster, version)) return;
+      applyEffect();
+      if (!current(caster, version)) return;
       onDone();
     }
     const sfc = spell.abilityType === 'spell' ? failureChance(caster) : 0;
@@ -251,10 +258,12 @@
       window.battleLog?.failure(caster, spell);
       window.playFailureAnimation(cell);
       setTimeout(() => { if (current(caster, version)) onDone(); }, 0);
-    } else if (['bite', 'poison-bite', 'boulder-smash', 'daggers-strike'].includes(spell.id) && window.playCreatureAttack?.(caster, target.position, () => {
+    } else if (['bite', 'poison-bite', 'boulder-smash', 'daggers-strike', 'axe-strike'].includes(spell.id) && window.playCreatureAttack?.(caster, target.position, () => {
       window.playBiteAnimation(cell); finish();
     })) {
       // The animated creature owns the bite timing; static creatures use the old branch below.
+    } else if (spell.id === 'axe-throw' && window.playCreatureAxeThrow?.(caster, target.position, applyEffect, finish)) {
+      // Apply one impact on arrival; resume AI only after the rear-belt reload.
     } else if (spell.id === 'boulder-throw' && window.playCreatureAttack?.(caster, target.position, () => {
       window.playProjectileAnimation(state().cells[caster.position.y * state().SIZE + caster.position.x], cell,
         'rock', () => setTimeout(finish, 0), spell);
@@ -294,7 +303,7 @@
         animated ? { caster, duration: window.CREATURE_TEMPLATES[caster.type].appearance.animations.tongueDuration } : undefined);
       if (!animated) setTimeout(finish, 500);
     } else if (spell.isShot) {
-      const type = spell.id === 'sling-shot' ? 'sling-stone' : spell.id === 'bow-shot' ? 'arrow' : spell.id === 'boulder-throw' ? 'rock' : spell.damageType === 'water' ? 'water' : 'fire';
+      const type = spell.id === 'sling-shot' ? 'sling-stone' : spell.id === 'bow-shot' ? 'arrow' : ['boulder-throw', 'axe-throw'].includes(spell.id) ? 'rock' : spell.damageType === 'water' ? 'water' : 'fire';
       window.playProjectileAnimation(state().cells[caster.position.y * state().SIZE + caster.position.x], cell,
         type, () => setTimeout(finish, 0), spell);
       // Для камня используем SVG самой способности.

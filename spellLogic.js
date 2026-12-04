@@ -538,6 +538,18 @@ const spellAnimationHandlers = {
     ctx.deps.playBiteAnimation(ctx.targetCell);
     ctx.setTimeout(ctx.finishCast, 500);
   },
+  'axe-strike': ctx => {
+    if (window.playCreatureAttack?.(ctx.caster, ctx.target, () => {
+      ctx.deps.playBiteAnimation(ctx.targetCell); ctx.finishCast();
+    })) return;
+    ctx.deps.playBiteAnimation(ctx.targetCell);
+    ctx.setTimeout(ctx.finishCast, 500);
+  },
+  'axe-throw': ctx => {
+    if (window.playCreatureAxeThrow?.(ctx.caster, ctx.target, ctx.applyEffect, ctx.finishCast)) return;
+    ctx.deps.playProjectileAnimation(ctx.fromCell, ctx.targetCell, 'rock',
+      () => ctx.setTimeout(ctx.finishCast, 0), ctx.spell);
+  },
   'boulder-smash': ctx => {
     if (window.playCreatureAttack?.(ctx.caster, ctx.target, () => {
       ctx.deps.playBiteAnimation(ctx.targetCell); ctx.finishCast();
@@ -750,18 +762,26 @@ window.castSpell = function(targetCell, deps) {
   gameState.isCasting = true;
   cancelSpell(); // Также очищает превью и обновляет disabled у кнопок.
 
+  let effectApplied = false;
   const ctx = { spell, target, caster, targetCell, fromCell, sparkTargets, primaryTarget,
-    shotHit: null, finishCast, deps,
+    shotHit: null, applyEffect: applyCastEffect, finishCast, deps,
     // Обёртка сохраняет обычный вызов браузерного таймера без привязки this к ctx.
     setTimeout: (callback, delay) => setTimeout(() => {
       if (battleVersion === gameState.battleVersion) callback();
     }, delay) };
 
-  function finishCast() {
-    if (battleVersion !== gameState.battleVersion) return;
-    // Фаза 2: HP и очередь меняются лишь после завершения анимации.
+  function applyCastEffect() {
+    if (battleVersion !== gameState.battleVersion || effectApplied) return;
+    effectApplied = true;
+    // A projectile can hit while its caster is still recovering the weapon.
     applySpellEffect(spell, target, caster, deps, sparkTargets, ctx.shotHit);
     removeDefeatedEntities();
+    queueMicrotask(updatePanel);
+  }
+
+  function finishCast() {
+    if (battleVersion !== gameState.battleVersion) return;
+    applyCastEffect();
     // Обновление UI выполнится сразу после callback, уже со снятой блокировкой.
     queueMicrotask(updatePanel);
     gameState.isCasting = false;

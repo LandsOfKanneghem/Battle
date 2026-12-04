@@ -41,3 +41,14 @@ Keep these published Ghost Monk URLs for cached creature definitions:
 
 The Ghost Monk builder maintains those compatibility copies. Its front and rear
 poses are inside the animation sheets; separate static files are unnecessary.
+
+Bandit
+------
+
+`python tools/build-bandit-assets.py` packs the six `bandit-*-source.png` sheets
+with Pillow, NumPy and SciPy. It extracts silhouettes using source alpha, exports
+opaque character pixels, anchors living poses to the boots and applies one fixed
+transform throughout each backward fall and its final corpse. The 8-column atlas
+contains 24 walking, 24 melee, 36 throwing/reloading and three standing frames.
+The axe flight has a separate eight-frame atlas. Its release is synchronized to
+the empty-hand frame; damage occurs on arrival and actions resume after reload.

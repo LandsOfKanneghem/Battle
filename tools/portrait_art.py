@@ -30,13 +30,15 @@ def portrait_image(name, fallback=None):
             raise KeyError(f'No portrait artwork for {name}')
         return fallback
     image = sheet(entry['sheet'])
-    column, row = entry['column'], entry['row']
-    # Exclude the atlas separator lines; they are not portrait frames.
-    box = (round(column * image.width / 3) + 2,
-           round(row * image.height / 3) + 2,
-           round((column + 1) * image.width / 3) - 2,
-           round((row + 1) * image.height / 3) - 2)
-    return image.crop(box).resize(tuple(entry['size']), Image.Resampling.NEAREST).quantize(
+    if 'column' in entry:
+        column, row = entry['column'], entry['row']
+        # Exclude the atlas separator lines; they are not portrait frames.
+        box = (round(column * image.width / 3) + 2,
+               round(row * image.height / 3) + 2,
+               round((column + 1) * image.width / 3) - 2,
+               round((row + 1) * image.height / 3) - 2)
+        image = image.crop(box)
+    return image.resize(tuple(entry['size']), Image.Resampling.NEAREST).quantize(
         colors=256, method=Image.Quantize.MEDIANCUT)
 
 

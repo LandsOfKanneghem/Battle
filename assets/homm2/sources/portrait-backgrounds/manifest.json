@@ -196,5 +196,12 @@
       144,
       144
     ]
+  },
+  "portrait-skeleton": {
+    "sheet": "skeleton.png",
+    "size": [
+      128,
+      128
+    ]
   }
 }

@@ -429,6 +429,11 @@ const spellAnimationHandlers = {
     window.playSwordStrikeAnimation(ctx.targetCell);
     ctx.setTimeout(ctx.finishCast, 400);
   },
+  'skeleton-sword-strike': ctx => {
+    if (window.playCreatureAttack?.(ctx.caster, ctx.target, ctx.finishCast)) return;
+    window.playSwordStrikeAnimation(ctx.targetCell);
+    ctx.setTimeout(ctx.finishCast, 400);
+  },
   'torch': ctx => ctx.setTimeout(ctx.finishCast, 0),
   'spectral-strike': ctx => {
     if (window.playCreatureProjectileCast?.(ctx.caster, ctx.target, ctx.finishCast)) return;

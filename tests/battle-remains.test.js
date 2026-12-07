@@ -30,7 +30,7 @@ function setup() {
     stopCreatureAnimation() {}, hasActiveState: (entity, id) => entity.states?.some(s => s.id === id),
     battleLog: { removed: entity => removed.push(entity.id) } };
   ctx.window = ctx; vm.createContext(ctx);
-  for (const file of ['gameState.js', ...['wolf', 'black-wolf', 'dragon-turtle', 'hill-giant', 'giant-toad', 'shadow', 'ghost-monk'].map(kind => `data/creatures/${kind}.js`), 'battleRemains.js', 'movement.js']) {
+  for (const file of ['gameState.js', ...['wolf', 'black-wolf', 'dragon-turtle', 'hill-giant', 'giant-toad', 'shadow', 'ghost-monk', 'skeleton'].map(kind => `data/creatures/${kind}.js`), 'battleRemains.js', 'movement.js']) {
     vm.runInContext(fs.readFileSync(path.join(root, file), 'utf8'), ctx, { filename: file });
   }
   const state = ctx.gameState, field = node(); field.connected = true;
@@ -60,7 +60,7 @@ function setup() {
   return { ctx, state, create, advance, removed, queued, shadowCalls, timers };
 }
 
-for (const kind of ['wolf', 'black-wolf', 'dragon-turtle', 'hill-giant', 'giant-toad']) {
+for (const kind of ['wolf', 'black-wolf', 'dragon-turtle', 'hill-giant', 'giant-toad', 'skeleton']) {
   test(`${kind}: removed from combat immediately, corpse after 450 ms even on the next turn`, () => {
     const h = setup(), dead = h.create(kind); h.state.activeEntityId = dead.id;
     h.ctx.removeDefeatedEntities();
@@ -83,7 +83,7 @@ for (const kind of ['wolf', 'black-wolf', 'dragon-turtle', 'hill-giant', 'giant-
 
 test('all configured deaths and corpses have packed assets and the requested short duration', () => {
   const { ctx } = setup();
-  for (const kind of ['wolf', 'black-wolf', 'dragon-turtle', 'hill-giant', 'giant-toad']) {
+  for (const kind of ['wolf', 'black-wolf', 'dragon-turtle', 'hill-giant', 'giant-toad', 'skeleton']) {
     const config = ctx.CREATURE_TEMPLATES[kind].appearance.death;
     assert.equal(config.duration, 450);
     const atlas = fs.readFileSync(path.join(root, config.spriteSheet));
@@ -95,6 +95,22 @@ test('all configured deaths and corpses have packed assets and the requested sho
   }
   assert.equal(ctx.CREATURE_TEMPLATES.shadow.appearance.death.mode, 'dissolve');
   assert.equal(ctx.CREATURE_TEMPLATES.shadow.appearance.death.corpseSprites, undefined);
+});
+
+test('Skeleton starts crumbling immediately in every facing and keeps the pile on the death tile', () => {
+  for (const facing of ['right', 'left', 'down', 'up']) {
+    const h = setup(), dead = h.create('skeleton', {x:4,y:3}); dead.svg.dataset.facing = facing;
+    h.ctx.removeDefeatedEntities();
+    const visual = h.state.cells[3*12+4].children[0];
+    assert.equal(visual.dataset.deathFrame, '0');
+    assert.match(visual.innerHTML, /deaths\/skeleton.png/);
+    assert.equal(visual.dataset.animationOverflow, 'true');
+    dead.position = {x:9,y:9}; h.advance(450);
+    const corpse = h.state.corpses[0];
+    assert.equal(corpse.position.x, 4); assert.equal(corpse.position.y, 3);
+    assert.equal(corpse.element, visual);
+    assert.match(corpse.element.innerHTML, new RegExp(`corpses/skeleton-${facing === 'left' ? 'right' : facing}.png`));
+  }
 });
 
 test('death position and mirrored facing are fixed independently from later entity movement', () => {

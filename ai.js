@@ -279,7 +279,7 @@
       window.battleLog?.failure(caster, spell);
       window.playFailureAnimation(cell);
       setTimeout(() => { if (current(caster, version)) onDone(); }, 0);
-    } else if (['bite', 'poison-bite', 'boulder-smash', 'daggers-strike', 'axe-strike'].includes(spell.id) && window.playCreatureAttack?.(caster, target.position, () => {
+    } else if (['bite', 'poison-bite', 'boulder-smash', 'daggers-strike', 'axe-strike', 'skeleton-sword-strike'].includes(spell.id) && window.playCreatureAttack?.(caster, target.position, () => {
       window.playBiteAnimation(cell); finish();
     })) {
       // The animated creature owns the bite timing; static creatures use the old branch below.

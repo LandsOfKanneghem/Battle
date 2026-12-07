@@ -97,6 +97,11 @@
     svg.dataset.deathFrame = '0';
     record.onError = () => settle(record);
     svg.addEventListener('error', record.onError, { capture: true, once: true });
+    if (config.startWithFrame) {
+      svg.setAttribute('viewBox', '0 0 144 172');
+      svg.dataset.animationOverflow = 'true';
+      svg.innerHTML = imageMarkup(record, 0);
+    }
     for (let frame = 1; frame < 8; frame++) {
       later(record, () => {
         svg.setAttribute('viewBox', '0 0 144 172');

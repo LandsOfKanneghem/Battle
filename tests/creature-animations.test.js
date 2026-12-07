@@ -29,7 +29,7 @@ function setup() {
   ctx.gameState.canTraverse = (...args) => ctx.gameState.isFree(...args);
   ctx.gameState.isFlying = () => false;
   for (const file of ['data/creatures/wolf.js', 'data/creatures/black-wolf.js', 'data/creatures/dragon-turtle.js',
-    'data/creatures/hill-giant.js', 'data/creatures/giant-toad.js', 'data/creatures/lake-spirit.js', 'data/creatures/shadow.js', 'data/creatures/ghost-monk.js', 'data/creatures/rogue.js', 'data/creatures/bat.js', 'creatureAnimations.js']) vm.runInContext(fs.readFileSync(path.join(root, file), 'utf8'), ctx);
+    'data/creatures/hill-giant.js', 'data/creatures/giant-toad.js', 'data/creatures/lake-spirit.js', 'data/creatures/shadow.js', 'data/creatures/ghost-monk.js', 'data/creatures/rogue.js', 'data/creatures/skeleton.js', 'data/creatures/bat.js', 'creatureAnimations.js']) vm.runInContext(fs.readFileSync(path.join(root, file), 'utf8'), ctx);
   const create = (type = 'wolf') => {
     const entity = { id: type, type, hp: 30, mp: 5, position: { x: 2, y: 2 }, svg: ctx.createCreatureSvg(type) };
     ctx.gameState.entities.push(entity); return entity;
@@ -487,6 +487,42 @@ test('Rogue walks and plays eight-frame attacks in every direction', () => {
     assert.equal(completed,1); assert.equal(unit.svg.dataset.animation,'idle');
     assert.equal(unit.svg.dataset.animationFrame,c.directions[direction].idle);
   }
+});
+
+test('Skeleton walks, swings through eight frames and restores its directional idle', () => {
+  const { ctx, create, advance, motions } = setup(), unit = create('skeleton');
+  const c = ctx.CREATURE_TEMPLATES.skeleton.appearance.animations;
+  const png = fs.readFileSync(path.join(root, c.spriteSheet));
+  assert.equal(png.readUInt32BE(16), c.frameWidth * c.columns);
+  assert.equal(png.readUInt32BE(20), c.frameHeight * c.rows);
+  for (const [direction, from] of [['up',{x:2,y:3}],['down',{x:2,y:1}],['right',{x:1,y:2}],['left',{x:3,y:2}]]) {
+    assert(ctx.playCreatureWalk(unit, from, () => {})); advance(c.stepDuration);
+    assert.equal(unit.svg.dataset.facing, direction);
+    let completed = 0;
+    const motionCount = motions.length;
+    assert(ctx.playCreatureAttack(unit, {x:4-from.x,y:4-from.y}, () => completed++));
+    for (let frame = 0; frame < 8; frame++) {
+      assert.equal(unit.svg.dataset.animationFrame, c.directions[direction].attack[frame]);
+      advance(c.attackDuration / 8);
+    }
+    assert.equal(completed, 1); assert.equal(motions.length, motionCount);
+    assert.equal(unit.svg.dataset.animation, 'idle');
+    assert.equal(unit.svg.dataset.animationFrame, c.directions[direction].idle);
+  }
+});
+
+test('Skeleton sword strike waits for its swing and retains the static fallback', () => {
+  const { ctx, create, advance } = setup();
+  vm.runInContext(fs.readFileSync(path.join(root, 'spellLogic.js'), 'utf8'), ctx);
+  const handler = vm.runInContext("spellAnimationHandlers['skeleton-sword-strike']", ctx);
+  let hits = 0, staticEffects = 0;
+  ctx.playSwordStrikeAnimation = () => staticEffects++;
+  const context = { caster: create('skeleton'), target: { x: 3, y: 2 }, targetCell: {},
+    finishCast: () => hits++, setTimeout: ctx.setTimeout };
+  handler(context); advance(719); assert.equal(hits, 0);
+  advance(1); assert.equal(hits, 1); assert.equal(staticEffects, 0);
+  handler({...context, caster: create('hound')});
+  assert.equal(staticEffects, 1); advance(400); assert.equal(hits, 2);
 });
 
 test('dagger strike handler plays the Rogue atlas before applying damage and falls back without an atlas', () => {

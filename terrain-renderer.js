@@ -2,7 +2,7 @@
 (() => {
   const TILE_SIZE = 48, COLUMNS = 12, ROWS = 12;
   const TERRAIN = Object.freeze({ grass: 0, sand: 1, 'deep-water': 2, dirt: 3, swamp: 4, 'shallow-water': 5,
-    'monastery-floor': 6, 'cave-earth': 7, void: 8 });
+    'monastery-floor': 6, 'cave-earth': 7, void: 8, 'wooden-floor': 9 });
   const landLayers = [
     { terrain: TERRAIN.dirt, image: 'dirt', level: 1 },
     { terrain: TERRAIN.swamp, image: 'swamp', level: 2 },
@@ -16,7 +16,7 @@
 
   let artwork;
   function loadArtwork() {
-    return artwork ??= Promise.all(['base', 'sand', 'water', 'dirt', 'swamp', 'shallow-water', 'monastery-floor', 'cave-earth',
+    return artwork ??= Promise.all(['base', 'sand', 'water', 'dirt', 'swamp', 'shallow-water', 'monastery-floor', 'cave-earth', 'wooden-floor',
       'monastery-floor-edges', 'cave-earth-edges', 'wall-monastery', 'wall-dungeon'].map(name =>
       new Promise((resolve, reject) => {
         const image = new Image();
@@ -91,6 +91,12 @@
         const wall = wallInfo(x, y);
         if (wall) context.drawImage(window.UndergroundRenderer.wallTile(wall.style, wall.mask, images[`wall-${wall.style}`]),
           x * TILE_SIZE, y * TILE_SIZE, TILE_SIZE, TILE_SIZE);
+        return;
+      }
+      if (terrain === TERRAIN['wooden-floor']) {
+        // Plank floors have straight edges; fill the complete tile in both map types.
+        context.drawImage(images['wooden-floor'], variant*TILE_SIZE, 0, TILE_SIZE, TILE_SIZE,
+          x*TILE_SIZE, y*TILE_SIZE, TILE_SIZE, TILE_SIZE);
         return;
       }
       if (terrain === TERRAIN['monastery-floor'] || terrain === TERRAIN['cave-earth']) {

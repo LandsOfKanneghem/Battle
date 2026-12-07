@@ -58,7 +58,7 @@ window.gameState = {
     if (gameState.isWater(terrain)) {
       return entity && (window.hasActiveState?.(entity, 'levitation') || gameState.isFlying(entity)) ? 1 : Infinity;
     }
-    return { grass: 1, dirt: 1, 'monastery-floor': 1, 'cave-earth': 1, sand: 2, swamp: 2 }[terrain] ?? Infinity;
+    return { grass: 1, dirt: 1, 'monastery-floor': 1, 'cave-earth': 1, 'wooden-floor': 1, sand: 2, swamp: 2 }[terrain] ?? Infinity;
   },
   pathCost: (path, entity = gameState.activeEntity()) => path.reduce((cost, point) => cost + gameState.entryCost(point, entity), 0),
   isFullyLit(point) {

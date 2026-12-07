@@ -29,6 +29,19 @@ function fixture(mapType = 'surface') {
   return map;
 }
 
+for (const mapType of ['surface', 'underground']) test(`wooden floor loads and costs one movement point on ${mapType}`, () => {
+  const ctx = setup(), map = fixture(mapType);
+  map.tiles = Array.from({ length: 12 }, () => Array(12).fill('wooden-floor'));
+  const loaded = ctx.validateBattleMap(map);
+  assert.equal(loaded.tiles[0][0], 'wooden-floor');
+  const caster = { id: 'wizard', type: 'wizard', hp: 20, states: [], position: { x: 1, y: 1 } };
+  ctx.gameState.entities = [caster]; ctx.gameState.activeEntityId = caster.id;
+  for (let y = 0; y < 12; y++) for (let x = 0; x < 12; x++) ctx.gameState.terrain.set(`${x},${y}`, loaded.tiles[y][x]);
+  const path = ctx.buildPath(caster.position, { x: 4, y: 1 }, caster);
+  assert.equal(path.length, 3); assert.equal(ctx.gameState.pathCost(path, caster), 3);
+  assert(ctx.gameState.canStop({ x: 4, y: 1 }, caster));
+});
+
 test('retired Specter maps normalize to Shadow without registering a Specter template', () => {
   const ctx = setup(), map = fixture();
   ctx.CREATURE_TEMPLATES.shadow = { type: 'shadow' };

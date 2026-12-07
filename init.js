@@ -1,7 +1,7 @@
 // Загрузка карт MapEditor. Весь файл проверяется до изменения текущего боя.
 (() => {
   const terrainTypes = new Set(['grass', 'sand', 'deep-water', 'shallow-water', 'dirt', 'swamp',
-    'monastery-floor', 'cave-earth', 'void']);
+    'monastery-floor', 'cave-earth', 'wooden-floor', 'void']);
   const mapTypes = new Set(['surface', 'underground']);
   const wallTypes = new Set(['monastery', 'dungeon']);
   const teamOf = template => ['wizard', 'monk', 'warrior', 'archer', 'halfling', 'druid'].includes(template.type) || template.isSummon ? 'ally' : 'enemy';

@@ -3,6 +3,7 @@
 (() => {
   const states = new WeakMap();
   const active = new Set();
+  const animatedIdles = new Set();
   let maskSerial = 0;
   const configFor = entity => window.CREATURE_TEMPLATES?.[entity?.type]?.appearance?.animations;
 
@@ -24,7 +25,29 @@
     state.svg.dataset.animationFrame = frame;
   }
 
-  function stop(state) {
+  function startIdle(state) {
+    const frames = state.config.directions[state.direction].idleFrames;
+    if (!frames?.length) return;
+    animatedIdles.add(state);
+    // Native discrete SVG animation needs no perpetual JS timers. It is removed
+    // before an attack/death and recreated only when the creature returns to idle.
+    for (const [attribute, coordinate] of [
+      ['x', frame => -(frame % state.config.columns) * state.config.frameWidth],
+      ['y', frame => -Math.floor(frame / state.config.columns) * state.config.frameHeight]
+    ]) {
+      const animation = document.createElementNS('http://www.w3.org/2000/svg', 'animate');
+      for (const [name, value] of Object.entries({ attributeName: attribute, values: frames.map(coordinate).join(';'),
+        calcMode: 'discrete', dur: `${state.config.idleDuration ?? state.config.stepDuration}ms`, repeatCount: 'indefinite' })) animation.setAttribute(name, value);
+      state.image.appendChild(animation);
+      state.idleAnimations.push(animation);
+      if (state.svg.isConnected) animation.beginElement?.();
+    }
+  }
+
+  function stop(state, resumeIdle = true) {
+    state.idleAnimations.forEach(animation => animation.remove());
+    state.idleAnimations = [];
+    animatedIdles.delete(state);
     state.timers.forEach(clearTimeout);
     state.timers.clear();
     state.cleanup?.();
@@ -37,6 +60,7 @@
     state.svg.dataset.animation = 'idle';
     state.image.setAttribute('href', state.config.spriteSheet);
     showFrame(state, state.config.directions[state.direction].idle);
+    if (resumeIdle) startIdle(state);
   }
 
   const createSvg = window.createCreatureSvg;
@@ -55,7 +79,7 @@
       : `width="${logical.width}" height="${logical.height}"`;
     if (viewport) svg.dataset.animationOverflow = 'true';
     svg.innerHTML = `<g data-animation-direction><svg ${bounds} viewBox="0 0 ${w} ${h}" overflow="hidden"><image data-animation-atlas href="${config.spriteSheet}" width="${w * config.columns}" height="${h * config.rows}"/><image data-animation-idle width="${w}" height="${h}" visibility="hidden"/></svg></g>`;
-    const state = { svg, config, direction: 'right', timers: new Set(), motion: null,
+    const state = { svg, config, direction: 'right', timers: new Set(), motion: null, idleAnimations: [],
       logicalWidth: logical.width,
       image: svg.querySelector('[data-animation-atlas]'), idleImage: svg.querySelector('[data-animation-idle]'),
       group: svg.querySelector('[data-animation-direction]') };
@@ -64,7 +88,7 @@
     state.image.addEventListener('error', () => {
       // An unavailable optional atlas falls back to the original static artwork.
       const onDone = state.onDone;
-      stop(state); states.delete(svg); svg.innerHTML = original;
+      stop(state, false); states.delete(svg); svg.innerHTML = original;
       delete svg.dataset.animation; delete svg.dataset.facing; delete svg.dataset.animationFrame;
       delete svg.dataset.animationOverflow;
       onDone?.();
@@ -87,7 +111,7 @@
   function play(entity, action, from, to, duration, onDone, overrideFrames = null, afterDeath = false, options = {}) {
     const state = states.get(entity?.svg);
     if (!state || !entity.svg.animate) return false;
-    stop(state);
+    stop(state, false);
     face(state, from, to);
     entity.facing = state.direction;
     const frames = overrideFrames ?? state.config.directions[state.direction][action];
@@ -235,8 +259,9 @@
     entity.facing = direction;
     const state = states.get(entity.svg);
     if (state) {
-      stop(state); state.direction = direction;
+      stop(state, false); state.direction = direction;
       showFrame(state, state.config.directions[direction].idle);
+      startIdle(state);
     } else {
       const svg = entity.svg;
       let group = svg.querySelector('[data-static-facing]');
@@ -254,7 +279,7 @@
 
   window.stopCreatureAnimation = entity => {
     const state = states.get(entity?.svg);
-    if (state) stop(state);
+    if (state) stop(state, false);
   };
-  window.resetCreatureAnimations = () => [...active].forEach(stop);
+  window.resetCreatureAnimations = () => [...new Set([...active, ...animatedIdles])].forEach(state => stop(state, false));
 })();

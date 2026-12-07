@@ -10,7 +10,7 @@ const spell = (id, range, extra = {}) => ({ id, range, minRange: 1, modifiable: 
   noLOS: false, apCost: 4, cooldown: 0, maxCooldown: 0, usesThisTurn: 0,
   maxUsesPerTurn: 1, abilityType: 'weapon-strike', baseAccuracy: 100, damage: 4, ...extra });
 
-function setup({ position, target, mp = 3, ap = 5, type = 'hill-giant', spells = [spell('bite', 1)], tiles, crates = [], levitation = false }) {
+function setup({ position, target, mp = 3, ap = 5, type = 'hill-giant', spells = [spell('bite', 1)], tiles, crates = [], levitation = false, flight = false }) {
   const timers = [], moves = [], attacks = [];
   const ctx = { document: { getElementById: () => ({}), createElement: () => ({}), querySelectorAll: () => [] },
     setTimeout: fn => timers.push(fn) };
@@ -22,7 +22,7 @@ function setup({ position, target, mp = 3, ap = 5, type = 'hill-giant', spells =
   const state = ctx.gameState;
   const caster = { id: 'mob', type, ai: 'mob', hp: 1000, ap,
     mp, maxMP: mp, position: { ...position }, availableSpells: spells,
-    states: levitation ? [{ id: 'levitation', duration: 10 }] : [], sfc: 0 };
+    states: flight ? [{ id: 'flight', permanent: true, unremovable: true }] : levitation ? [{ id: 'levitation', duration: 10 }] : [], sfc: 0 };
   const victim = { id: 'wizard', type: 'wizard', hp: 1000, eva: 0, position: { ...target } };
   state.entities = [caster, victim];
   state.turnOrderIds = [caster.id, victim.id];
@@ -285,4 +285,19 @@ test('Rogue AI waits for the dagger animation before dealing its single hit', ()
   assert.equal(animations, 1);
   assert.equal(attacks.length, 1);
   assert.equal(attacks[0].id, 'daggers-strike');
+});
+
+test('Bat AI crosses a crate, another creature and water, then lands before biting',()=>{
+  const tiles=Array.from({length:12},(_,y)=>Array.from({length:12},(_,x)=>y===1&&x>=1&&x<=7?'grass':'void'));
+  tiles[1][4]='deep-water';
+  const h=setup({position:{x:1,y:1},target:{x:6,y:1},mp:5,type:'bat',flight:true,tiles,crates:[{x:2,y:1}]});
+  h.state.entities.push({id:'blocker',type:'wolf',hp:100,states:[],position:{x:3,y:1}});
+  h.turn();assert(h.attacks.length);assert(h.moves.some(p=>p.x===2)&&h.moves.some(p=>p.x===3)&&h.moves.some(p=>p.x===4));
+  assert(h.state.canStop(h.caster.position,h.caster));assert(h.attacks.every(a=>a.from.x===5&&a.from.y===1));
+});
+test('Bat AI does not enter a non-landing stretch longer than its turn budget',()=>{
+  const tiles=Array.from({length:12},(_,y)=>Array.from({length:12},(_,x)=>y===1&&x>=1&&x<=7?'grass':'void'));
+  tiles[1][4]='deep-water';
+  const h=setup({position:{x:1,y:1},target:{x:6,y:1},mp:3,type:'bat',flight:true,tiles,crates:[{x:2,y:1},{x:3,y:1}]});
+  h.turn();assert.equal(h.caster.position.x,1);assert.equal(h.moves.length,0);assert.equal(h.attacks.length,0);
 });

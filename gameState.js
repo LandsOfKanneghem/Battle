@@ -52,10 +52,11 @@ window.gameState = {
   // Утилиты читают актуальные свойства контейнера, а не снимки при загрузке скрипта.
   keyOf: ({ x, y }) => `${x},${y}`,
   isWater: terrain => terrain === 'deep-water' || terrain === 'shallow-water',
+  isFlying: entity => !!entity?.states && !!window.hasActiveState?.(entity, 'flight'),
   entryCost(point, entity = gameState.activeEntity()) {
     const terrain = gameState.terrain.get(gameState.keyOf(point));
     if (gameState.isWater(terrain)) {
-      return entity && window.hasActiveState?.(entity, 'levitation') ? 1 : Infinity;
+      return entity && (window.hasActiveState?.(entity, 'levitation') || gameState.isFlying(entity)) ? 1 : Infinity;
     }
     return { grass: 1, dirt: 1, 'monastery-floor': 1, 'cave-earth': 1, sand: 2, swamp: 2 }[terrain] ?? Infinity;
   },
@@ -77,6 +78,28 @@ window.gameState = {
     && !gameState.entities.some(other => other.id !== (entity?.id ?? gameState.activeEntityId)
       && !(ignoreHidden && gameState.isHiddenFrom(other, entity))
       && other.position.x === x && other.position.y === y),
+  // Flight bypasses occupants, never terrain walls, void or map bounds.
+  canTraverse(point, entity = gameState.activeEntity(), ignoreHidden = false) {
+    return gameState.isFree(point, entity, ignoreHidden) || (gameState.isFlying(entity)
+      && point.x >= 0 && point.x < gameState.SIZE && point.y >= 0 && point.y < gameState.HEIGHT
+      && Number.isFinite(gameState.entryCost(point, entity)));
+  },
+  canStop(point, entity = gameState.activeEntity(), ignoreHidden = false) {
+    return !gameState.isWater(gameState.terrain.get(gameState.keyOf(point)))
+      && gameState.isFree(point, entity, ignoreHidden);
+  },
+  // Before entering a non-stopping stretch, reserve enough MP to get out.
+  // This also handles a hidden occupant at the planned landing cell.
+  canFinishCrossing(path, entity) {
+    let cost = 0;
+    for (const point of path) {
+      if (!gameState.canTraverse(point, entity)) return false;
+      cost += gameState.entryCost(point, entity);
+      if (cost > entity.mp) return false;
+      if (gameState.canStop(point, entity)) return true;
+    }
+    return false;
+  },
   activeEntity() {
     return gameState.entities.find(entity => entity.id === gameState.activeEntityId);
   },

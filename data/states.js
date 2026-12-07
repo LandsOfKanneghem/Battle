@@ -34,7 +34,7 @@ const WET = {
 const HEAVY = {
   id: 'heavy', name: 'Тяжесть', mpBonus: 0, initiativeBonus: 0,
   description: 'Цель нельзя двигать, цель не может использовать любые формы прыжков, левитации и полета. При этом цель может телепортироваться и быть телепортирована, а также перемещаться под землей.', duration: 2, casterName: '', suppressed: false,
-  overrides: ['light', 'levitation'], neutralizes: [], blocks: [], permanent: false, innate: false,
+  overrides: ['light', 'levitation', 'flight'], neutralizes: [], blocks: [], permanent: false, innate: false,
   icon: `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M15 14 V10 Q15 4 20 4 Q25 4 25 10 V14" fill="none" stroke="#c5c9ce" stroke-width="4"/><path d="M11 14 H29 L35 35 H5 Z" fill="#57616e" stroke="#bbc4cf" stroke-width="2"/><path d="M20 18 V29 M15 24 L20 29 L25 24" fill="none" stroke="#e5e9ef" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`
 };
 const LIGHT = {
@@ -100,6 +100,13 @@ const LEVITATION = {
   casterName: '', suppressed: false, overrides: [], neutralizes: [], blocks: [], permanent: false, innate: false,
   icon: `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 6 Q22 14 26 16 Q34 20 30 28 Q26 36 20 36 Q14 36 10 28 Q6 20 14 16 Q18 14 20 6 Z" fill="#d5edf6" stroke="#829ea9" stroke-width="2"/><path d="M12 30 Q16 26 20 30 M20 30 Q24 26 28 30" fill="none" stroke="#a0d4ff" stroke-width="2"/></svg>`
 };
+const FLIGHT = {
+  id: 'flight', name: 'Полёт', duration: 0, mpBonus: 0, initiativeBonus: 0,
+  description: 'Позволяет пересекать воду за 1 ОП и пролетать над существами и объектами. Остановка возможна только на свободной клетке суши. Стены, пустота и границы карты непроходимы.',
+  casterName: '', suppressed: false, overrides: [], neutralizes: [], blocks: [],
+  permanent: true, unremovable: true,
+  icon: '<svg viewBox="0 0 64 64" aria-hidden="true"><image href="assets/homm2/states/state-flight.png" width="64" height="64"/></svg>'
+};
 const OLD_AGE = {
   id: 'old-age', name: 'Старость', duration: 2, mpBonus: 0, initiativeBonus: 0,
   description: 'Понижает все базовые характеристики живого существа на 2 ед.',
@@ -141,7 +148,7 @@ const MAIMED = {
   overrides: [], neutralizes: [], blocks: [], permanent: false, innate: false,
   icon: '<svg viewBox="0 0 64 64" aria-hidden="true"><image href="assets/homm2/states/state-maimed.png" width="64" height="64"/></svg>'
 };
-const stateTypes = new Map([[DISARMED.id, DISARMED], [MAIMED.id, MAIMED], [WEAK_POISON.id, WEAK_POISON], [INVISIBILITY.id, INVISIBILITY], [SHARP_SHELL.id, SHARP_SHELL], [OLD_AGE.id, OLD_AGE], [LEVITATION.id, LEVITATION], [WATER_ENTITY.id, WATER_ENTITY], [SPEED.id, SPEED], [SLOWNESS.id, SLOWNESS], [FREEZE.id, FREEZE], [BURNING.id, BURNING], [WET.id, WET], [HEAVY.id, HEAVY], [LIGHT.id, LIGHT], [CHILL.id, CHILL], [ADRENALINE.id, ADRENALINE], [ADRENALINE_CRASH.id, ADRENALINE_CRASH], [WEAKNESS.id, WEAKNESS], [EXHAUSTION.id, EXHAUSTION], [VIGOR.id, VIGOR], [BLEEDING.id, BLEEDING]]);
+const stateTypes = new Map([[FLIGHT.id, FLIGHT], [DISARMED.id, DISARMED], [MAIMED.id, MAIMED], [WEAK_POISON.id, WEAK_POISON], [INVISIBILITY.id, INVISIBILITY], [SHARP_SHELL.id, SHARP_SHELL], [OLD_AGE.id, OLD_AGE], [LEVITATION.id, LEVITATION], [WATER_ENTITY.id, WATER_ENTITY], [SPEED.id, SPEED], [SLOWNESS.id, SLOWNESS], [FREEZE.id, FREEZE], [BURNING.id, BURNING], [WET.id, WET], [HEAVY.id, HEAVY], [LIGHT.id, LIGHT], [CHILL.id, CHILL], [ADRENALINE.id, ADRENALINE], [ADRENALINE_CRASH.id, ADRENALINE_CRASH], [WEAKNESS.id, WEAKNESS], [EXHAUSTION.id, EXHAUSTION], [VIGOR.id, VIGOR], [BLEEDING.id, BLEEDING]]);
 
 // Дополнительные связи, заданные специальными правилами боя, а не массивами overrides/blocks.
 const STATE_INTERACTION_NOTES = {
@@ -166,8 +173,9 @@ const STATE_INTERACTION_NOTES = {
   burning: ['Заморозка защищает от тиков урона.', 'Опаляющие руки снимают Влагу, Охлаждение и Заморозку перед наложением Горения.'],
   wet: ['Опаляющие руки снимают Влагу после нанесения урона.'],
   chill: ['Опаляющие руки снимают Охлаждение после нанесения урона.'],
-  heavy: ['Подавляет Левитацию, но не снимает её. После снятия Тяжести Левитация возобновляется, если ещё действует.',
+  heavy: ['Подавляет Левитацию и Полёт, но не снимает их. После снятия Тяжести они возобновляются, если ещё действуют.',
     'Блокирует притягивание языком и отталкивание, но не телепортацию.'],
+  flight: ['Постоянное неснимаемое состояние. Под Тяжестью временно не действует, как Левитация.'],
   levitation: ['Под Тяжестью не действует, но её длительность продолжает отсчитываться.',
     'Если Лёгкость перекрыла Тяжесть, Левитация снова действует.'],
   light: ['Нельзя наложить, если Тяжесть неснимаемая.', 'Перекрывая Тяжесть, позволяет снова использовать Прыжок и Левитацию.'],

@@ -26,8 +26,10 @@ function setup() {
       battlefield: { classList: { remove() {} } },
       cells: Array.from({ length: 144 }, (_, i) => ({ getBoundingClientRect: () => ({ left: i % 12 * 48, top: Math.floor(i / 12) * 48 }) })) } };
   ctx.window = ctx; vm.createContext(ctx);
+  ctx.gameState.canTraverse = (...args) => ctx.gameState.isFree(...args);
+  ctx.gameState.isFlying = () => false;
   for (const file of ['data/creatures/wolf.js', 'data/creatures/black-wolf.js', 'data/creatures/dragon-turtle.js',
-    'data/creatures/hill-giant.js', 'data/creatures/giant-toad.js', 'data/creatures/lake-spirit.js', 'data/creatures/shadow.js', 'data/creatures/specter.js', 'data/creatures/ghost-monk.js', 'data/creatures/rogue.js', 'creatureAnimations.js']) vm.runInContext(fs.readFileSync(path.join(root, file), 'utf8'), ctx);
+    'data/creatures/hill-giant.js', 'data/creatures/giant-toad.js', 'data/creatures/lake-spirit.js', 'data/creatures/shadow.js', 'data/creatures/specter.js', 'data/creatures/ghost-monk.js', 'data/creatures/rogue.js', 'data/creatures/bat.js', 'creatureAnimations.js']) vm.runInContext(fs.readFileSync(path.join(root, file), 'utf8'), ctx);
   const create = (type = 'wolf') => {
     const entity = { id: type, type, hp: 30, mp: 5, position: { x: 2, y: 2 }, svg: ctx.createCreatureSvg(type) };
     ctx.gameState.entities.push(entity); return entity;
@@ -594,4 +596,24 @@ test('saved facing selects its idle before any movement and keeps subsequent act
   assert.equal(ctx.setCreatureFacing(rogue,'north'),false);assert.equal(rogue.facing,'right');
   ctx.playCreatureAttack(rogue,{x:2,y:1},()=>{});advance(920);
   assert.equal(rogue.facing,'up');assert.equal(rogue.svg.dataset.facing,'up');
+});
+
+test('Bat alone animates its idle with the flying frames, pauses it for attacks and cancels it on death/reset',()=>{
+  const {ctx,create,advance}=setup(),bat=create('bat'),wolf=create('wolf');
+  const c=ctx.CREATURE_TEMPLATES.bat.appearance.animations;
+  assert.equal(wolf.svg.image.children.length,0);
+  for(const direction of ['right','left','down','up']){
+    ctx.setCreatureFacing(bat,direction);
+    assert.equal(bat.svg.image.children.length,2);
+    assert.equal(bat.svg.image.children[0].attrs.repeatCount,'indefinite');
+    assert.equal(bat.svg.image.children[0].attrs.calcMode,'discrete');
+    assert.equal(bat.svg.image.children[0].attrs.dur,'360ms');
+    assert.deepEqual(c.directions[direction].idleFrames,c.directions[direction].walk);
+    let hits=0;assert(ctx.playCreatureAttack(bat,{x:4,y:2},()=>hits++));assert.equal(bat.svg.image.children.length,0);
+    advance(420);assert.equal(hits,1);assert.equal(bat.svg.image.children.length,2);
+  }
+  ctx.stopCreatureAnimation(bat);assert.equal(bat.svg.image.children.length,0);
+  ctx.setCreatureFacing(bat,'down');assert.equal(bat.svg.image.children.length,2);
+  ctx.resetCreatureAnimations();assert.equal(bat.svg.image.children.length,0);
+  const image=fs.readFileSync(path.join(root,c.spriteSheet));assert.equal(image.readUInt32BE(16),c.frameWidth*c.columns);assert.equal(image.readUInt32BE(20),c.frameHeight*c.rows);
 });

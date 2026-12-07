@@ -6,7 +6,7 @@
   <title>Поле волшебника</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="homm2.css?v=20261202-monk-opacity-100">
+  <link rel="stylesheet" href="homm2.css?v=20261207-flight">
   <link rel="stylesheet" href="mapLibrary.css">
 </head>
 <body>
@@ -161,7 +161,7 @@
       </filter>
     </defs>
   </svg>
-  <script src="data/states.js?v=20261202-folders"></script>
+  <script src="data/states.js?v=20261207-flight"></script>
   <script src="data/equipment.js?v=20261202-folders"></script>
   <script src="data/equipment/headgear.js?v=20261202-folders"></script>
   <script src="data/equipment/boots.js?v=20261202-folders"></script>
@@ -203,6 +203,7 @@
   <script src="data/creatures/nymph.js?v=20261202-folders"></script>
   <script src="data/creatures/hill-giant.js?v=20261202-folders"></script>
   <script src="data/creatures/giant-toad.js?v=20261202-folders"></script>
+  <script src="data/creatures/bat.js?v=20261207-flight"></script>
   <script src="data/creatures/wolf.js?v=20261202-folders"></script>
   <script src="data/creatures/werewolf.js?v=20261202-folders"></script>
   <script src="data/creatures/hound.js?v=20261202-folders"></script>
@@ -210,8 +211,8 @@
   <script src="data/creatures/bear.js?v=20261202-folders"></script>
   <script src="data/creatures/dragon-turtle.js?v=20261202-folders"></script>
   <script src="homm2-graphics.js?v=20261203-facing"></script>
-  <script src="gameState.js"></script>
-  <script src="creatureAnimations.js?v=20261203-facing"></script>
+  <script src="gameState.js?v=20261207-flight"></script>
+  <script src="creatureAnimations.js?v=20261207-flight"></script>
   <script src="battleRemains.js"></script>
   <script src="battleLog.js"></script>
   <script src="turnQueue.js"></script>
@@ -233,9 +234,9 @@
   <script src="banditProjectile.js?v=20261204-bandit"></script>
   <script src="ui.js"></script>
   <script src="spellTargeting.js"></script>
-  <script src="movement.js"></script>
-  <script src="aiPlanner.js?v=20261203-zero-damage"></script>
-  <script src="ai.js?v=20261204-bandit"></script>
+  <script src="movement.js?v=20261207-flight"></script>
+  <script src="aiPlanner.js?v=20261207-flight"></script>
+  <script src="ai.js?v=20261207-flight"></script>
   <script>
     gameState.previousSpellPageButton.addEventListener('click', () => window.changeSpellPage(-1));
     gameState.nextSpellPageButton.addEventListener('click', () => window.changeSpellPage(1));
@@ -399,6 +400,7 @@
       if (refreshLighting) window.refreshTorchLighting(false);
       // Перенос DOM-элемента мгновенный: никаких CSS-переходов.
       for (const entity of gameState.entities) {
+        entity.svg.classList.toggle('entity-flying', gameState.isFlying(entity));
         entity.svg.style.setProperty('--entity-lighting', window.BattleLighting.at(gameState.lighting, entity.position.x, entity.position.y));
         gameState.cells[entity.position.y * gameState.SIZE + entity.position.x].appendChild(entity.svg);
       }
@@ -460,7 +462,7 @@
       // Позиция, MP и Левитация включены в ключ, чтобы не использовать устаревшее превью.
       const blockers = gameState.entities.filter(entity => !gameState.isHiddenFrom(entity, mover))
         .map(entity => `${entity.id}@${gameState.keyOf(entity.position)}`).join(';');
-      const key = `${blockers}:${mover.id}:${gameState.keyOf(target)}:${gameState.keyOf(mover.position)}:${mover.mp}:${window.hasActiveState(mover, 'levitation')}`;
+      const key = `${blockers}:${mover.id}:${gameState.keyOf(target)}:${gameState.keyOf(mover.position)}:${mover.mp}:${window.hasActiveState(mover, 'levitation')}:${gameState.isFlying(mover)}`;
       if (gameState.previewKey === key) return;
       window.clearHighlight();
       // Стоимость нужна только для свободного места назначения.

@@ -164,10 +164,10 @@
       if (nodes.get(keyOfNode(node)) !== node) continue;
       for (const [dx, dy] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) {
         const point = { x: node.point.x + dx, y: node.point.y + dy };
-        if (!state().isFree(point, entity, true)) continue;
+        if (!state().canTraverse(point, entity, true)) continue;
         const stepCost = state().entryCost(point, entity);
         const cost = node.cost + stepCost;
-        const water = state().isWater(state().terrain.get(state().keyOf(point)));
+        const water = !state().canStop(point, entity, true);
         const crossingCost = node.waterCost + stepCost;
         // Шаг или переправа должны помещаться в один ход; на воде ждать нельзя.
         const turnCost = water || node.waterCost > 0 ? crossingCost : stepCost;
@@ -179,7 +179,7 @@
         open.push(next);
       }
     }
-    return [...nodes.values()].filter(node => !state().isWater(state().terrain.get(state().keyOf(node.point))));
+    return [...nodes.values()].filter(node => state().canStop(node.point, entity, true));
   }
 
   function advanceTowards(entity, destination, version, turn) {
@@ -191,7 +191,7 @@
       cost += state().entryCost(path[i], entity);
       if (cost > entity.mp) break;
       // Даже с Левитацией промежуточная остановка должна быть на суше.
-      if (!state().isWater(state().terrain.get(state().keyOf(path[i])))) steps = i + 1;
+      if (state().canStop(path[i], entity, true)) steps = i + 1;
     }
     if (steps) aiMove(entity, path.slice(0, steps), version, () => runCombatAI(entity, version, turn));
     else finishAITurn(entity, version);
@@ -204,7 +204,8 @@
       if (window.isFrozen(entity)) { finishAITurn(entity, version); return; }
       const next = path[index];
       const cost = state().entryCost(next, entity);
-      if (!state().isFree(next, entity) || cost > entity.mp) { finishAITurn(entity, version); return; }
+      if (!state().canTraverse(next, entity) || cost > entity.mp || (state().isFlying(entity)
+          && !state().canFinishCrossing(path.slice(index), entity))) { finishAITurn(entity, version); return; }
       const previous = { ...entity.position };
       entity.position = { ...next };
       entity.mp -= cost;
@@ -214,7 +215,7 @@
       function finishStep(animated) {
         if (!current(entity, version)) return;
         // Дальнобойное существо останавливается, как только появляется доступная атака.
-        const onLand = !state().isWater(state().terrain.get(state().keyOf(next)));
+        const onLand = state().canStop(next, entity);
         if (index >= path.length || (stopForAttack && onLand && availablePairs(entity).length)) onDone();
         else if (animated) step();
         else setTimeout(step, state().STEP_MS);

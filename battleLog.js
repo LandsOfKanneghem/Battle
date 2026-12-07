@@ -23,7 +23,7 @@
     }
   };
   const beneficialEffects = new Set([
-    'invisibility', 'speed', 'light', 'adrenaline', 'vigor', 'levitation', 'water-entity',
+    'invisibility', 'speed', 'light', 'adrenaline', 'vigor', 'levitation', 'flight', 'water-entity',
     'liquid-membrane', 'sky-shot', 'power-hour', 'sprint',
     'fire-shield', 'water-shield', 'earth-shield', 'air-shield', 'stone-skin'
   ]);

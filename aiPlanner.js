@@ -17,6 +17,10 @@
     && !occupants(world).some(unit => unit !== world.actor && distance(unit.position, point) === 0);
   const los = (from, to, world) => window.checkLOS(from, to, world.actor.id, occupants(world));
   const land = (point, world) => !world.map.isWater(world.map.terrain.get(world.map.keyOf(point)));
+  const landing = (point, world) => land(point, world) && free(point, world);
+  const traversable = (point, world) => free(point, world) || (active(world.actor, 'flight')
+    && point.x >= 0 && point.x < world.map.SIZE && point.y >= 0 && point.y < world.map.HEIGHT
+    && Number.isFinite(world.map.entryCost(point, world.actor)));
   function canAttack(world, spell) {
     const range = window.effectiveSpellRange(spell, world.actor);
     const d = window.spellDistance(spell, world.actor.position, world.target.position);
@@ -24,7 +28,7 @@
     if (spell.isCharge && (!charge || charge.blocked)) return false;
     return world.actor.hp > 0 && world.target.hp > 0 && usable(world.actor, spell)
       && spell.target !== 'none' && spell.target !== 'ally' && window.getSpellDamage(spell, world.actor) > 0
-      && d >= (spell.minRange ?? 1) && d <= range && land(world.actor.position, world)
+      && d >= (spell.minRange ?? 1) && d <= range && landing(world.actor.position, world)
       && (spell.noLOS || los(world.actor.position, world.target.position, world));
   }
   function spend(actor, spell) {
@@ -55,17 +59,17 @@
       open.sort((a, b) => a.cost - b.cost);
       const node = open.shift();
       if (nodes.get(key(node)) !== node) continue;
-      if (land(node.point, world)) results.push(node);
+      if (landing(node.point, world)) results.push(node);
       for (const [dx, dy] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) {
         const point = { x: node.point.x + dx, y: node.point.y + dy };
-        if (!free(point, world)) continue;
-        const step = world.map.entryCost(point, actor), water = !land(point, world);
+        if (!traversable(point, world)) continue;
+        const step = world.map.entryCost(point, actor), water = !landing(point, world);
         const commands = node.commands.slice(), last = commands.at(-1);
         if (last?.kind === 'move') commands[commands.length - 1] = { kind: 'move', path: [...last.path, point] };
         else commands.push({ kind: 'move', path: [point] });
         add({ ...node, point, cost: node.cost + step, water: water ? node.water + step : 0, commands });
       }
-      if (node.jump || !land(node.point, world)) continue;
+      if (node.jump || !landing(node.point, world)) continue;
       for (const jump of jumps) {
         const range = window.effectiveSpellRange(jump, actor);
         for (let y = Math.max(0, node.point.y - range); y <= Math.min(world.map.HEIGHT - 1, node.point.y + range); y++) {
@@ -87,7 +91,7 @@
       if (command.kind === 'move') {
         for (const point of command.path) {
           const cost = next.map.entryCost(point, next.actor);
-          if (!free(point, next) || next.actor.mp < cost) return null;
+          if (!traversable(point, next) || next.actor.mp < cost) return null;
           next.actor.mp -= cost; next.actor.position = { ...point };
         }
       } else {
@@ -99,7 +103,7 @@
         spend(next.actor, spell); next.actor.position = { ...command.point };
       }
     }
-    return next;
+    return landing(next.actor.position, next) ? next : null;
   }
   function hurt(spell, target, attacker = null, blocked = false) {
     const damage = window.damageBreakdown(spell, target, attacker, false, blocked);

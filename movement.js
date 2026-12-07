@@ -10,9 +10,7 @@ window.scheduleBattleStep = function() {
 };
 
 window.buildPath = function(start, target, entity = window.gameState.activeEntity()) {
-  if (!window.gameState.isFree(start, entity, true) || !window.gameState.isFree(target, entity, true)) return null;
-  // Воду можно пересекать с Левитацией, но точка назначения всегда на суше.
-  if (window.gameState.isWater(window.gameState.terrain.get(window.gameState.keyOf(target)))) return null;
+  if (!window.gameState.canTraverse(start, entity, true) || !window.gameState.canStop(target, entity, true)) return null;
   const heuristic = (point) => Math.abs(point.x - target.x) + Math.abs(point.y - target.y);
   const open = [{ ...start, g: 0, h: heuristic(start), parent: null, axis: null, turn: 0 }];
   const bestCost = new Map([[window.gameState.keyOf(start), 0]]);
@@ -34,7 +32,7 @@ window.buildPath = function(start, target, entity = window.gameState.activeEntit
     }
     for (const [dx, dy] of directions) {
       const next = { x: current.x + dx, y: current.y + dy };
-      if (!window.gameState.isFree(next, entity, true)) continue;
+      if (!window.gameState.canTraverse(next, entity, true)) continue;
       const g = current.g + window.gameState.entryCost(next, entity);
       if (g >= (bestCost.get(window.gameState.keyOf(next)) ?? Infinity)) continue;
       bestCost.set(window.gameState.keyOf(next), g);
@@ -59,7 +57,8 @@ window.takeStep = function() {
   if (!window.gameState.isMoving || !mover || window.gameState.stepQueue.length === 0) return;
   const next = window.gameState.stepQueue[0];
   // Маршрут строился по известным препятствиям; перед шагом проверяем настоящую занятость.
-  if (!window.gameState.isFree(next, mover)) {
+  if (!window.gameState.canTraverse(next, mover) || (window.gameState.isFlying(mover)
+      && !window.gameState.canFinishCrossing(window.gameState.stepQueue, mover))) {
     const blocker = window.gameState.entities.find(entity => entity.hp > 0
       && window.gameState.keyOf(entity.position) === window.gameState.keyOf(next)
       && window.gameState.isHiddenFrom(entity, mover));

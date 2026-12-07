@@ -12,14 +12,14 @@ window.CREATURE_TEMPLATES.skeleton = {
     sourceSize: { width: 144, height: 172 }, displaySize: { width: 72, height: 86 },
     padding: { top: 0, right: 0, bottom: 0, left: 0 },
     animations: {
-      spriteSheet: 'assets/homm2/animations/skeleton.png',
+      spriteSheet: 'assets/homm2/animations/skeleton-walk8.png',
       frameWidth: 288, frameHeight: 224, columns: 8, rows: 7,
       viewport: { x: 72, y: 26 }, stepDuration: 360, attackDuration: 720, attackLunge: false,
       directions: {
-        right: { idle: 48, walk: [0,1,2,3,4,5], attack: [24,25,26,27,28,29,30,31] },
-        left: { idle: 48, walk: [0,1,2,3,4,5], attack: [24,25,26,27,28,29,30,31], mirror: true },
-        down: { idle: 49, walk: [8,9,10,11,12,13], attack: [32,33,34,35,36,37,38,39] },
-        up: { idle: 50, walk: [16,17,18,19,20,21], attack: [40,41,42,43,44,45,46,47] }
+        right: { idle: 48, walk: [0,1,2,3,4,5,6,7], attack: [24,25,26,27,28,29,30,31] },
+        left: { idle: 48, walk: [0,1,2,3,4,5,6,7], attack: [24,25,26,27,28,29,30,31], mirror: true },
+        down: { idle: 49, walk: [8,9,10,11,12,13,14,15], attack: [32,33,34,35,36,37,38,39] },
+        up: { idle: 50, walk: [16,17,18,19,20,21,22,23], attack: [40,41,42,43,44,45,46,47] }
       }
     },
     death: {

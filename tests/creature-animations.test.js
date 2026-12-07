@@ -496,7 +496,15 @@ test('Skeleton walks, swings through eight frames and restores its directional i
   assert.equal(png.readUInt32BE(16), c.frameWidth * c.columns);
   assert.equal(png.readUInt32BE(20), c.frameHeight * c.rows);
   for (const [direction, from] of [['up',{x:2,y:3}],['down',{x:2,y:1}],['right',{x:1,y:2}],['left',{x:3,y:2}]]) {
-    assert(ctx.playCreatureWalk(unit, from, () => {})); advance(c.stepDuration);
+    let walked = 0;
+    assert(ctx.playCreatureWalk(unit, from, () => walked++));
+    assert.equal(c.directions[direction].walk.length, 8);
+    for (let frame = 0; frame < 8; frame++) {
+      assert.equal(unit.svg.dataset.animation, 'walk');
+      assert.equal(unit.svg.dataset.animationFrame, c.directions[direction].walk[frame]);
+      advance(c.stepDuration / 8);
+    }
+    assert.equal(walked, 1); assert.equal(unit.svg.dataset.animation, 'idle');
     assert.equal(unit.svg.dataset.facing, direction);
     let completed = 0;
     const motionCount = motions.length;

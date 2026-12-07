@@ -172,25 +172,32 @@
     }, 0);
   }
   function compare(a, b) {
-    return b.score - a.score || b.defensesSpent - a.defensesSpent || b.resources - a.resources || a.order - b.order;
+    return (a.shadowPriority ?? 0) - (b.shadowPriority ?? 0)
+      || b.score - a.score || b.defensesSpent - a.defensesSpent || b.resources - a.resources || a.order - b.order;
   }
   window.planAIAction = function(actor) {
     const map = window.gameState;
     // Hidden opponents do not participate in targets, LOS, collision or pull simulation.
     const visible = map.entities.filter(unit => unit.hp > 0 && !map.isHiddenFrom(unit, actor));
     const targets = visible.filter(unit => map.isAlly(unit) !== map.isAlly(actor)).sort((a, b) => a.id.localeCompare(b.id));
+    const isShadow = actor.type === 'shadow';
+    const shadeKeys = new Set();
+    if (isShadow) for (let y = 0; y < map.HEIGHT; y++) for (let x = 0; x < map.SIZE; x++) {
+      if (!map.isFullyLit({ x, y })) shadeKeys.add(map.keyOf({ x, y }));
+    }
     let best = null, order = 0;
     for (const target of targets) {
       const initial = { actor: clone(actor), target: clone(target), map,
         others: visible.filter(unit => unit !== actor && unit !== target), probability: 1 };
       const shadeCache = new Map();
       const canRetreatToShade = world => {
+        if (shadeKeys.has(map.keyOf(world.actor.position))) return true;
+        if (!shadeKeys.size) return false;
         const key = `${map.keyOf(world.actor.position)}:${world.actor.mp}:${world.target.hp > 0}`;
         if (!shadeCache.has(key)) shadeCache.set(key,
-          mobility(world).some(node => !map.isFullyLit(node.point)));
+          mobility(world).some(node => shadeKeys.has(map.keyOf(node.point))));
         return shadeCache.get(key);
       };
-      const keepShade = actor.type === 'shadow' && canRetreatToShade(initial);
       let beam = [{ outcomes: [initial], first: null }];
       const minCost = Math.min(...actor.availableSpells.filter(s => s.target !== 'none'
         && window.getSpellDamage(s, actor) > 0 && s.apCost > 0).map(s => s.apCost));
@@ -210,11 +217,15 @@
                 const relocated = relocate(w, position.commands);
                 return relocated ? attack(relocated, spell.id) : [w];
               });
-              // Preserve enough MP to end in shade whenever that was possible
-              // at the start of planning. Other creatures keep the same search.
-              if (keepShade && outcomes.some(w => w.actor.hp > 0 && !canRetreatToShade(w))) continue;
               const next = { outcomes, first: node.first ?? position.commands[0]
                 ?? { kind: 'cast', spellId: spell.id, targetId: target.id }, order: order++ };
+              if (isShadow) {
+                next.attackedInLight = node.attackedInLight || map.isFullyLit(moved.actor.position);
+                // Every category contains attacks: shade changes their ranking,
+                // never whether an otherwise useful attack is allowed at all.
+                next.shadowPriority = outcomes.some(w => w.actor.hp > 0 && !canRetreatToShade(w))
+                  ? 2 : next.attackedInLight ? 1 : 0;
+              }
               next.score = value(next, initial);
               // A slow attacker may have only one attempt per turn. Removing a
               // guaranteed dodge/block is useful even when this turn deals no HP damage.
@@ -237,7 +248,7 @@
           const key = JSON.stringify(n.outcomes.map(w => [w.probability, w.actor.position, w.actor.ap, w.actor.mp,
             w.actor.hp, w.actor.states, w.target.position, w.target.hp, w.target.baseES, w.target.esBonuses,
             w.target.states, w.target.armorSources, w.target.guaranteedEvasionsUsed, w.target.guaranteedBlocksUsed,
-            w.actor.availableSpells.map(s => [s.usesThisTurn, s.cooldown]) ]));
+            w.actor.availableSpells.map(s => [s.usesThisTurn, s.cooldown]) ]).concat([n.attackedInLight]));
           if (seen.has(key)) return false;
           seen.add(key); return true;
         }).slice(0, 8);

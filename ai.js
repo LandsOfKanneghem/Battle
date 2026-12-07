@@ -120,17 +120,22 @@
     const reachable = reachablePositions(entity);
     const shade = reachable.filter(node => node.cost <= entity.mp && !state().isFullyLit(node.point));
     if (shade.length) {
-      // End in shade even if no shaded square has LOS, or all enemies are hidden.
+      // After attacks, seek shade even without LOS or visible enemies.
       // Among shaded options keep the existing ranged positioning preference.
       const firing = strike ? shade.filter(node => targets.some(target => canAttackFrom(entity, strike, target, node.point))) : [];
-      const choices = firing.length ? firing : shade;
-      const range = node => targets.length ? Math.min(...targets.map(t => manhattan(node.point, t.position))) : 0;
-      choices.sort((a, b) => (firing.length ? range(b) - range(a) : range(a) - range(b))
-        || a.cost - b.cost || a.point.y - b.point.y || a.point.x - b.point.x);
-      const destination = choices[0];
-      if (destination.cost > 0) advanceTowards(entity, destination, version, turn);
-      else finishAITurn(entity, version);
-      return;
+      // If attacks remain but no firing square is reachable this turn, pursue
+      // the enemy instead of waiting forever in a safe, out-of-range square.
+      const needsApproach = targets.length && usableSpells(entity).includes(strike) && !firing.length;
+      if (!needsApproach) {
+        const choices = firing.length ? firing : shade;
+        const range = node => targets.length ? Math.min(...targets.map(t => manhattan(node.point, t.position))) : 0;
+        choices.sort((a, b) => (firing.length ? range(b) - range(a) : range(a) - range(b))
+          || a.cost - b.cost || a.point.y - b.point.y || a.point.x - b.point.x);
+        const destination = choices[0];
+        if (destination.cost > 0) advanceTowards(entity, destination, version, turn);
+        else finishAITurn(entity, version);
+        return;
+      }
     }
     if (!strike || !targets.length) { finishAITurn(entity, version); return; }
     const startKey = state().keyOf(turn.start);

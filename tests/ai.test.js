@@ -212,12 +212,37 @@ test('Shadow spends its attacks, then ends in shade even if that square has no a
   assert.equal(h.attacks.length, 2);
   assert.deepEqual({ ...h.caster.position }, { x: 5, y: 4 });
 });
-for (const mp of [1, 2]) test(`Shadow reserves a return to shade with ${mp} MP instead of being stranded in light`, () => {
+for (const mp of [1, 2]) test(`Shadow attacks with ${mp} MP and returns to shade only when possible`, () => {
   const h = setup({ type: 'shadow', position: { x: 1, y: 1 }, target: { x: 6, y: 1 },
     ap: 6, mp, spells: [spectralStrike()] });
   lighting(h, [{ x: 1, y: 1 }]); h.turn();
-  assert.equal(h.attacks.length, mp === 1 ? 0 : 2);
-  assert.deepEqual({ ...h.caster.position }, { x: 1, y: 1 });
+  assert.equal(h.attacks.length, 2);
+  assert.deepEqual({ ...h.caster.position }, { x: mp === 1 ? 2 : 1, y: 1 });
+});
+test('Shadow prefers attacking from a dark square over a cheaper light square with a safe return', () => {
+  const h = setup({ type: 'shadow', position: { x: 6, y: 5 }, target: { x: 1, y: 5 },
+    ap: 6, mp: 2, spells: [spectralStrike()] });
+  lighting(h, [{ x: 6, y: 5 }, { x: 4, y: 5 }]); h.turn();
+  assert.equal(h.attacks.length, 2);
+  assert(h.attacks.every(a => !h.state.isFullyLit(a.from)));
+  assert.deepEqual({ ...h.caster.position }, { x: 4, y: 5 });
+});
+test('Shadow prefers a light attack with a safe return over a higher-value exposed target', () => {
+  const h = setup({ type: 'shadow', position: { x: 5, y: 5 }, target: { x: 0, y: 5 },
+    ap: 6, mp: 2, spells: [spectralStrike()] });
+  h.state.entities.push({ ...h.victim, id: 'weak-target', hp: 1, position: { x: 5, y: 11 } });
+  lighting(h, [{ x: 5, y: 5 }]); h.turn();
+  assert.equal(h.attacks.length, 2);
+  assert.deepEqual(h.attacks.map(a => ({ ...a.to })), [{ x: 0, y: 5 }, { x: 0, y: 5 }]);
+  assert.deepEqual({ ...h.caster.position }, { x: 5, y: 5 });
+});
+test('Shadow leaves a distant dark refuge to approach and eventually attack', () => {
+  const h = setup({ type: 'shadow', position: { x: 10, y: 5 }, target: { x: 1, y: 5 },
+    ap: 6, mp: 2, spells: [spectralStrike()] });
+  lighting(h, [{ x: 10, y: 5 }]);
+  for (let i = 0; i < 5 && !h.attacks.length; i++) h.turn();
+  assert(h.attacks.length > 0);
+  assert(h.moves.length > 0);
 });
 test('Shadow seeks shade even when there are no visible enemies', () => {
   const h = setup({ type: 'shadow', position: { x: 5, y: 5 }, target: { x: 1, y: 5 },

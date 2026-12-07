@@ -5,7 +5,7 @@ Object.assign(window.EQUIPMENT_ITEMS, {
     "name": "Факел",
     "itemType": "Расходник",
     "allowedSlots": ["consumables"],
-    "iconPath": "assets/homm2/spells/spell-torch.png",
+    "iconPath": "assets/equipment/unlit-torch.png",
     "consumable": {"apCost": 2, "torchDuration": 4},
   },
   "healing-potion": {

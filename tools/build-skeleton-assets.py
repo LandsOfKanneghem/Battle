@@ -1,9 +1,9 @@
 """Pack approved variant-four Skeleton art without repainting or fitting poses.
 
-Each direction uses a fixed walk scale and ground origin, matching the idle
-body height without refitting individual frames. Existing idle, attack and
-death poses keep their original scale; a fallen pile is never enlarged.
-The attack source includes the approved replacement for side frame two.
+Walk and sword-cut sources follow the approved HoMM III motion reference.
+Their padded 352px cells already share a body height and ground anchor, so
+one uniform pixel scale preserves proportions across all frames/directions.
+Existing idle and death artwork keep their original size and position.
 Run with Python and Pillow.
 """
 from pathlib import Path
@@ -15,24 +15,26 @@ ART = ROOT / 'assets/homm2'
 SOURCES = ART / 'sources/skeleton'
 W, H, CELL, SCALED = 288, 224, 256, 176
 GROUND = 190
-WALK_SCALES = [170, 170, 176]
-BASELINES = {'idle': [243, 243, 243], 'walk': [243, 246, 242],
-             'attack': [234, 237, 236], 'death': [254, 250, 252]}
+MOTION_CELL = 352
+BASELINES = {'idle': [243, 243, 243], 'walk': [304, 304, 304],
+             'attack': [304, 304, 304], 'death': [254, 250, 252]}
 
 
 def load(name, columns, rows):
     image = Image.open(SOURCES / f'{name}.png').convert('RGBA')
-    if image.size != (columns * CELL, rows * CELL):
+    cell = MOTION_CELL if name in ('walk', 'attack') else CELL
+    if image.size != (columns * cell, rows * cell):
         raise ValueError(f'Unexpected {name} sheet size: {image.size}')
     return image
 
 
 def pose(image, column, row, action, direction):
-    box = (column * CELL, row * CELL, (column + 1) * CELL, (row + 1) * CELL)
-    size = WALK_SCALES[direction] if action == 'walk' else SCALED
+    cell = MOTION_CELL if action in ('walk', 'attack') else CELL
+    box = (column * cell, row * cell, (column + 1) * cell, (row + 1) * cell)
+    size = round(cell * SCALED / CELL)
     source = image.crop(box).resize((size, size), Image.Resampling.NEAREST)
     frame = Image.new('RGBA', (W, H))
-    origin = ((W - size) // 2, GROUND - round(BASELINES[action][direction] * size / CELL))
+    origin = ((W - size) // 2, GROUND - round(BASELINES[action][direction] * size / cell))
     frame.alpha_composite(source, origin)
     return frame
 
@@ -54,7 +56,7 @@ for direction, name in enumerate(('right', 'down', 'up')):
         fallen = pose(death, min(column, 5), direction, 'death', direction)
         deaths.alpha_composite(fallen, (column * W, direction * H))
     fallen.save(ART / f'corpses/skeleton-{name}.png', optimize=True)
-atlas.save(ART / 'animations/skeleton-walk8.png', optimize=True)
+atlas.save(ART / 'animations/skeleton-homm3-motion.png', optimize=True)
 deaths.save(ART / 'deaths/skeleton.png', optimize=True)
 portrait_image('portrait-skeleton').save(ART / 'portraits/portrait-skeleton.png', optimize=True)
-print('Packed Skeleton idle, walk, corrected attack, collapse, bone piles and portrait.')
+print('Packed Skeleton idle, HoMM III-inspired walk/cut, collapse, bone piles and portrait.')

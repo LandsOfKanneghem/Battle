@@ -155,7 +155,7 @@ test('Sparks preview treats a hidden primary as empty while a real hit bounces o
   shadow.position = { x: 4, y: 1 };
   monk.position = { x: 11, y: 11 };
   const visible = ctx.createCreature('wolf', { x: 4, y: 2 });
-  const hidden = ctx.createCreature('specter', { x: 5, y: 1 });
+  const hidden = ctx.createCreature('shadow', { x: 5, y: 1 });
   state.entities.push(visible, hidden);
   hide(shadow); hide(hidden);
   const sparks = spell('sparks');

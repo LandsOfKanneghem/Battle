@@ -74,7 +74,7 @@ names = ['wizard', 'monk', 'wolf', 'hill-giant', 'lake-spirit', 'nymph', 'black-
 if portraits.size != (len(names) * 144, 144):
     raise ValueError(f'Expected {len(names)} approved 144x144 portraits in one row')
 for index, name in enumerate(names):
-    # The current Specter portrait was authored separately after this sheet.
+    # Retired portrait cell: preserve the original atlas coordinates.
     if name == 'specter':
         continue
     save(cell(portraits, index, 0, len(names), 1), 'portrait-'+name)

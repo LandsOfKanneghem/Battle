@@ -60,7 +60,7 @@
     if (!current(entity, version)) return;
     if (window.isFrozen(entity)) { finishAITurn(entity, version); return; }
     const invisibility = usableSpells(entity).find(spell => spell.id === 'turn-invisible'
-      && !window.hasActiveState(entity, 'invisibility'));
+      && !window.hasActiveState(entity, spell.stateId));
     if (invisibility) {
       aiCast(entity, invisibility, entity, version, () => runCombatAI(entity, version, turn));
       return;
@@ -77,7 +77,7 @@
       aiCast(entity, spell, target, version, () => runCombatAI(entity, version, turn));
       return;
     }
-    if (entity.type === 'shadow' || entity.type === 'specter') {
+    if (entity.type === 'shadow') {
       positionSpectralCaster(entity, version, turn);
       return;
     }
@@ -115,9 +115,24 @@
     const strike = entity.availableSpells.find(spell => spell.id === 'spectral-strike');
     const targets = enemies().sort((a, b) => manhattan(entity.position, a.position) - manhattan(entity.position, b.position)
       || a.id.localeCompare(b.id));
-    if (!strike || entity.mp <= 0 || !targets.length) { finishAITurn(entity, version); return; }
+    if (entity.mp <= 0) { finishAITurn(entity, version); return; }
     // Позицию для следующей атаки выбираем и после исчерпания ОД/лимита кастов.
     const reachable = reachablePositions(entity);
+    const shade = reachable.filter(node => node.cost <= entity.mp && !state().isFullyLit(node.point));
+    if (shade.length) {
+      // End in shade even if no shaded square has LOS, or all enemies are hidden.
+      // Among shaded options keep the existing ranged positioning preference.
+      const firing = strike ? shade.filter(node => targets.some(target => canAttackFrom(entity, strike, target, node.point))) : [];
+      const choices = firing.length ? firing : shade;
+      const range = node => targets.length ? Math.min(...targets.map(t => manhattan(node.point, t.position))) : 0;
+      choices.sort((a, b) => (firing.length ? range(b) - range(a) : range(a) - range(b))
+        || a.cost - b.cost || a.point.y - b.point.y || a.point.x - b.point.x);
+      const destination = choices[0];
+      if (destination.cost > 0) advanceTowards(entity, destination, version, turn);
+      else finishAITurn(entity, version);
+      return;
+    }
+    if (!strike || !targets.length) { finishAITurn(entity, version); return; }
     const startKey = state().keyOf(turn.start);
     const candidates = [];
     for (const node of reachable) for (const target of targets) {

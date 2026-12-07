@@ -31,13 +31,13 @@ window.CREATURE_TEMPLATES['shadow'] = {
   },
   // Собственные копии заклинаний: параметры существа можно менять независимо.
   spells: [{
-    id: 'turn-invisible', name: 'Уйти в невидимость', abilityType: 'spell', magicSchool: 'dark',
-    description: 'Накладывает на заклинателя Невидимость.',
-    stateId: 'invisibility', durationBase: 2, durationPerInt: 0, stackable: false,
+    id: 'turn-invisible', name: 'Уйти в тень', abilityType: 'spell', magicSchool: 'dark',
+    description: 'Бессрочно накладывает Теневую невидимость. При яркости клетки 100% и выше заклинатель виден, но состояние сохраняется.',
+    stateId: 'shadow-invisibility', durationBase: Infinity, durationPerInt: 0, stackable: false,
     apCost: 3, maxUsesPerTurn: 1, maxCooldown: 4,
     range: 0, minRange: 0, modifiable: false, noLOS: false, isAOE: false, aoeSize: 1,
     target: 'ally',
-    effectDescription: 'Невидимость',
+    effectDescription: 'Теневая невидимость',
     svg: INVISIBILITY.icon
   }, {
     id: 'spectral-strike', name: 'Спектральный удар', abilityType: 'spell', magicSchool: 'dark', isShot: false,

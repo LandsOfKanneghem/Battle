@@ -61,8 +61,12 @@ window.gameState = {
     return { grass: 1, dirt: 1, 'monastery-floor': 1, 'cave-earth': 1, sand: 2, swamp: 2 }[terrain] ?? Infinity;
   },
   pathCost: (path, entity = gameState.activeEntity()) => path.reduce((cost, point) => cost + gameState.entryCost(point, entity), 0),
+  isFullyLit(point) {
+    return (window.BattleLighting?.at(gameState.lighting, point.x, point.y) ?? 1) >= 1;
+  },
   isInvisible(entity) {
-    return !!entity?.states && !!window.hasActiveState?.(entity, 'invisibility');
+    return !!entity?.states && (!!window.hasActiveState?.(entity, 'invisibility')
+      || (!!window.hasActiveState?.(entity, 'shadow-invisibility') && !gameState.isFullyLit(entity.position)));
   },
   isHiddenFrom(entity, observer) {
     return !!entity && !!observer && gameState.isAlly(entity) !== gameState.isAlly(observer)

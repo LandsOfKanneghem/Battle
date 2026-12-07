@@ -16,7 +16,7 @@ function setup({ position, target, mp = 3, ap = 5, type = 'hill-giant', spells =
     setTimeout: fn => timers.push(fn) };
   ctx.window = ctx;
   vm.createContext(ctx);
-  for (const file of ['gameState.js', 'combat.js', 'spellTargeting.js', 'spellLogic.js', 'movement.js']) {
+  for (const file of ['gameState.js', 'lighting.js', 'combat.js', 'spellTargeting.js', 'spellLogic.js', 'movement.js']) {
     vm.runInContext(fs.readFileSync(path.join(root, file), 'utf8'), ctx);
   }
   const state = ctx.gameState;
@@ -45,7 +45,7 @@ function setup({ position, target, mp = 3, ap = 5, type = 'hill-giant', spells =
   ctx.playProjectileAnimation = (from, to, type, arrive) => arrive();
   ctx.applySpellEffect = (attack, point) => {
     attacks.push({ id: attack.id, from: { ...caster.position }, to: { ...point } });
-    if (attack.stateId === 'invisibility') caster.states.push({ id: 'invisibility', duration: 2 });
+    if (attack.stateId) caster.states.push({ id: attack.stateId, duration: attack.stateId === 'shadow-invisibility' ? Infinity : 2 });
     assert.ok(distance(caster.position, point) <= attack.range);
     assert.ok(attack.noLOS || ctx.checkLOS(caster.position, point));
     assert.ok(!state.isWater(state.terrain.get(state.keyOf(caster.position))));
@@ -198,10 +198,41 @@ const spectralStrike = () => spell('spectral-strike', 4, {
   apCost: 3, maxUsesPerTurn: 2, abilityType: 'spell', damage: 8, isShot: false
 });
 const invisibility = () => spell('turn-invisible', 0, {
-  minRange: 0, apCost: 3, maxCooldown: 4, abilityType: 'spell', stateId: 'invisibility'
+  minRange: 0, apCost: 3, maxCooldown: 4, abilityType: 'spell', stateId: 'shadow-invisibility'
 });
 
-for (const type of ['shadow', 'specter']) {
+function lighting(h, shade) {
+  h.state.lighting = h.ctx.BattleLighting.read();
+  for (const point of shade) h.state.lighting.cells[point.y][point.x] = 60;
+}
+test('Shadow spends its attacks, then ends in shade even if that square has no attack range', () => {
+  const h = setup({ type: 'shadow', position: { x: 5, y: 5 }, target: { x: 1, y: 5 },
+    ap: 6, mp: 2, spells: [spectralStrike()] });
+  lighting(h, [{ x: 5, y: 4 }]); h.turn();
+  assert.equal(h.attacks.length, 2);
+  assert.deepEqual({ ...h.caster.position }, { x: 5, y: 4 });
+});
+for (const mp of [1, 2]) test(`Shadow reserves a return to shade with ${mp} MP instead of being stranded in light`, () => {
+  const h = setup({ type: 'shadow', position: { x: 1, y: 1 }, target: { x: 6, y: 1 },
+    ap: 6, mp, spells: [spectralStrike()] });
+  lighting(h, [{ x: 1, y: 1 }]); h.turn();
+  assert.equal(h.attacks.length, mp === 1 ? 0 : 2);
+  assert.deepEqual({ ...h.caster.position }, { x: 1, y: 1 });
+});
+test('Shadow seeks shade even when there are no visible enemies', () => {
+  const h = setup({ type: 'shadow', position: { x: 5, y: 5 }, target: { x: 1, y: 5 },
+    ap: 0, mp: 1, spells: [spectralStrike()] });
+  lighting(h, [{ x: 5, y: 4 }]); h.victim.states = [{ id: 'invisibility', duration: 2 }]; h.turn();
+  assert.deepEqual({ ...h.caster.position }, { x: 5, y: 4 });
+});
+test('Light never makes Shadow waste AP recasting its already active state', () => {
+  const h = setup({ type: 'shadow', position: { x: 5, y: 5 }, target: { x: 1, y: 5 },
+    ap: 6, mp: 0, spells: [spectralStrike(), invisibility()] });
+  h.caster.states.push({ id: 'shadow-invisibility', duration: Infinity }); h.turn();
+  assert.deepEqual(h.attacks.map(a => a.id), ['spectral-strike', 'spectral-strike']);
+});
+
+for (const type of ['shadow']) {
   test(`${type} prioritizes invisibility, then strikes, and finishes on another cell at range four`, () => {
     const start = { x: 5, y: 5 }, target = { x: 1, y: 5 };
     const h = setup({ type, position: start, target, ap: 9, mp: 4,
@@ -216,7 +247,7 @@ for (const type of ['shadow', 'specter']) {
 }
 
 test('spectral caster retreats after spending its AP instead of approaching melee distance', () => {
-  const h = setup({ type: 'specter', position: { x: 4, y: 5 }, target: { x: 5, y: 5 },
+  const h = setup({ type: 'shadow', position: { x: 4, y: 5 }, target: { x: 5, y: 5 },
     ap: 6, mp: 4, spells: [spectralStrike()] });
   h.turn();
   assert.equal(h.attacks.length, 2);
@@ -243,7 +274,7 @@ test('spectral caster uses a closer firing cell when no other range-four positio
 
 test('spectral caster stays put when surrounded instead of overlapping obstacles', () => {
   const start = { x: 5, y: 5 };
-  const h = setup({ type: 'specter', position: start, target: { x: 1, y: 5 }, ap: 0, mp: 4,
+  const h = setup({ type: 'shadow', position: start, target: { x: 1, y: 5 }, ap: 0, mp: 4,
     crates: [{ x: 4, y: 5 }, { x: 6, y: 5 }, { x: 5, y: 4 }, { x: 5, y: 6 }], spells: [spectralStrike()] });
   h.turn();
   assert.deepEqual(h.caster.position, start);
@@ -262,7 +293,7 @@ test('spectral caster outside range approaches an attack position over several t
 test('spectral caster finds LOS around a wall and keeps ranged positioning after attacking', () => {
   const tiles = Array.from({ length: 12 }, () => Array(12).fill('cave-earth'));
   for (let y = 0; y <= 6; y++) tiles[y][5] = 'void';
-  const h = setup({ type: 'specter', position: { x: 3, y: 3 }, target: { x: 7, y: 3 },
+  const h = setup({ type: 'shadow', position: { x: 3, y: 3 }, target: { x: 7, y: 3 },
     ap: 6, mp: 3, tiles, spells: [spectralStrike()] });
   for (let i = 0; i < 10 && !h.attacks.length; i++) h.turn();
   assert.ok(h.attacks.length > 0);

@@ -29,6 +29,15 @@ function fixture(mapType = 'surface') {
   return map;
 }
 
+test('retired Specter maps normalize to Shadow without registering a Specter template', () => {
+  const ctx = setup(), map = fixture();
+  ctx.CREATURE_TEMPLATES.shadow = { type: 'shadow' };
+  map.mobs.push({ type: 'specter', team: 'enemy', x: 2, y: 3, facing: 'left' });
+  const loaded = ctx.validateBattleMap(map);
+  assert.equal(loaded.mobs[0].type, 'shadow'); assert.equal(loaded.mobs[0].facing, 'left');
+  assert.equal(ctx.CREATURE_TEMPLATES.specter, undefined); assert.equal(map.mobs[0].type, 'specter');
+});
+
 test('v10 validates hero progression before changing combat and leaves legacy attributes unspecified', () => {
   const ctx = setup(), data = { ...fixture(), version: 10 };
   const progression = ctx.HeroProgression.create(2);

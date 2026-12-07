@@ -81,6 +81,7 @@ window.hideSpellTooltip = function() {
 };
 
 window.spellTurnLabel = function(n) {
+  if (n === Infinity) return 'Неограниченно';
   // Для нулевого кулдауна используем принятый в книге вариант «0 хода».
   const word = n === 0 ? 'хода' : n % 10 === 1 && n % 100 !== 11 ? 'ход'
     : n % 10 >= 2 && n % 10 <= 4 && !(n % 100 >= 12 && n % 100 <= 14) ? 'хода' : 'ходов';
@@ -360,17 +361,15 @@ window.showEffectTooltip = function(icon, effect, kind = 'spell') {
   title.textContent = effect.name ?? icon.getAttribute('aria-label') ?? 'Эффект';
   tooltip.appendChild(title);
   const n = kind === 'state' ? effect.duration : (effect.duration ?? effect.turnsLeft);
-  const word = n % 10 === 1 && n % 100 !== 11 ? 'ход' :
-    n % 10 >= 2 && n % 10 <= 4 && !(n % 100 >= 12 && n % 100 <= 14) ? 'хода' : 'ходов';
   // Для защиты выводим силу именно наложенного эффекта, а не шаблона заклинания.
   const spellDescription = effect.amount !== undefined
     ? effect.damageType === 'physical' ? `Блокирует ${effect.amount} ед. физического урона`
       : `Блокирует ${effect.amount} ед. урона стихии ${{ fire: 'огня', water: 'воды', earth: 'земли', air: 'воздуха' }[effect.damageType]}` : effect.description;
   const lines = kind === 'state'
     ? [...(effect.description === undefined ? [] : [effect.description]),
-      ...(effect.permanent ? [] : [`Длительность: ${n} ${word}`]),
+      ...(effect.permanent ? [] : [`Длительность: ${spellTurnLabel(n)}`]),
       ...(effect.innate ? ['Врождённое'] : []), ...(effect.permanent ? ['Перманентное'] : []), ...(effect.unremovable ? [effect.id === 'weakness' ? 'Неснимаемая' : 'Неснимаемое'] : [])]
-    : [...(spellDescription === undefined ? [] : [spellDescription]), `Длительность: ${n} ${word}${effect.isSkyShot ? ' или до первого применения' : ''}`,
+    : [...(spellDescription === undefined ? [] : [spellDescription]), `Длительность: ${spellTurnLabel(n)}${effect.isSkyShot ? ' или до первого применения' : ''}`,
       `Источник: ${effect.casterName ?? 'Неизвестно'}`];
   for (const text of lines) {
     const line = document.createElement('p');

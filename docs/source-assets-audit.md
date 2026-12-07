@@ -23,7 +23,6 @@
 | `spell-icons-base.png`, `spell-icons-edits.png`, `spell-state-updates.png`, `state-icons.png` | 4 | Базовые иконки и действующие фрагменты правок; отдельные ячейки заменяются финальными авторскими иконками |
 | `wolf-animation-source.png`, `wolf-idle-source.png`, `wolf-front-idle-snarl-source.png` | 3 | Текущие анимации и вид волка спереди |
 | `dragon-turtle-animation-source.png`, `hill-giant-animation-source.png` | 2 | Текущие анимации черепахи и великана |
-| `specter-pixel-gradient-source.png` | 1 | Текущие анимации и статичный вид спектра |
 | `ghost-monk-{movement,attack,death,release,orbs,portrait}-source.png` | 6 | Движение, атака, смерть, выпуск сферы и портрет духа монаха |
 | `giant-toad-walk-original-style.png`, `giant-toad-unified-{bite,tongue,jump}-source.png` | 4 | Текущие анимации и стойка жабы |
 | `approved-corpses.png`, `{wolf,dragon-turtle,hill-giant,giant-toad}-death-source.png` | 5 | Текущие анимации смерти и трупы |

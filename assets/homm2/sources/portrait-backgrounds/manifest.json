@@ -161,15 +161,6 @@
       192
     ]
   },
-  "portrait-specter": {
-    "sheet": "batch-3.png",
-    "column": 0,
-    "row": 0,
-    "size": [
-      144,
-      144
-    ]
-  },
   "portrait-warrior": {
     "sheet": "batch-3.png",
     "column": 1,

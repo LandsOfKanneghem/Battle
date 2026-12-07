@@ -129,6 +129,12 @@ const INVISIBILITY = {
   permanent: false, innate: false,
   icon: `<svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" fill="#101020"/><path d="M16 6 H24 V14 H28 V23 H25 V34 H21 V26 H19 V34 H15 V23 H12 V14 H16 Z" fill="#343951" stroke="#9ba7d5" stroke-width="1.5" stroke-dasharray="3 3"/><path d="M18 10 H20 M22 10 H24" stroke="#c8d9ff" stroke-width="2"/></svg>`
 };
+const SHADOW_INVISIBILITY = {
+  ...INVISIBILITY,
+  id: 'shadow-invisibility', name: 'Теневая невидимость', duration: Infinity,
+  description: 'Цель невидима для врагов при яркости клетки ниже 100%. При яркости 100% и выше становится видимой, сохраняя состояние. Умения и заклинания не снимают невидимость. Длительность не ограничена.',
+  iconPath: 'assets/homm2/spells/spell-turn-invisible.png'
+};
 const WEAK_POISON = {
   id: 'weak-poison', name: 'Слабый яд', duration: 3, stackable: false,
   tickDamage: 2, damageType: 'poison', mpBonus: 0, initiativeBonus: 0,
@@ -149,7 +155,7 @@ const MAIMED = {
   overrides: [], neutralizes: [], blocks: [], permanent: false, innate: false,
   icon: '<svg viewBox="0 0 64 64" aria-hidden="true"><image href="assets/homm2/states/state-maimed.png" width="64" height="64"/></svg>'
 };
-const stateTypes = new Map([[FLIGHT.id, FLIGHT], [DISARMED.id, DISARMED], [MAIMED.id, MAIMED], [WEAK_POISON.id, WEAK_POISON], [INVISIBILITY.id, INVISIBILITY], [SHARP_SHELL.id, SHARP_SHELL], [OLD_AGE.id, OLD_AGE], [LEVITATION.id, LEVITATION], [WATER_ENTITY.id, WATER_ENTITY], [SPEED.id, SPEED], [SLOWNESS.id, SLOWNESS], [FREEZE.id, FREEZE], [BURNING.id, BURNING], [WET.id, WET], [HEAVY.id, HEAVY], [LIGHT.id, LIGHT], [CHILL.id, CHILL], [ADRENALINE.id, ADRENALINE], [ADRENALINE_CRASH.id, ADRENALINE_CRASH], [WEAKNESS.id, WEAKNESS], [EXHAUSTION.id, EXHAUSTION], [VIGOR.id, VIGOR], [BLEEDING.id, BLEEDING]]);
+const stateTypes = new Map([[SHADOW_INVISIBILITY.id, SHADOW_INVISIBILITY], [FLIGHT.id, FLIGHT], [DISARMED.id, DISARMED], [MAIMED.id, MAIMED], [WEAK_POISON.id, WEAK_POISON], [INVISIBILITY.id, INVISIBILITY], [SHARP_SHELL.id, SHARP_SHELL], [OLD_AGE.id, OLD_AGE], [LEVITATION.id, LEVITATION], [WATER_ENTITY.id, WATER_ENTITY], [SPEED.id, SPEED], [SLOWNESS.id, SLOWNESS], [FREEZE.id, FREEZE], [BURNING.id, BURNING], [WET.id, WET], [HEAVY.id, HEAVY], [LIGHT.id, LIGHT], [CHILL.id, CHILL], [ADRENALINE.id, ADRENALINE], [ADRENALINE_CRASH.id, ADRENALINE_CRASH], [WEAKNESS.id, WEAKNESS], [EXHAUSTION.id, EXHAUSTION], [VIGOR.id, VIGOR], [BLEEDING.id, BLEEDING]]);
 
 // Дополнительные связи, заданные специальными правилами боя, а не массивами overrides/blocks.
 const STATE_INTERACTION_NOTES = {
@@ -184,6 +190,8 @@ const STATE_INTERACTION_NOTES = {
   'weak-poison': ['Заморозка защищает от тиков урона.', 'Любое лечение снимает Слабый яд, даже при полном здоровье.'],
   'sharp-shell': ['Под Заморозкой не отражает урон: входящий урон полностью блокируется.', 'Заморозка атакующего защищает его от отражённого урона.'],
   invisibility: ['Горение, Кровотечение и Слабый яд продолжают наносить урон, не снимая Невидимость.'],
+  'shadow-invisibility': ['Свет факелов, в том числе магического Факела, делает цель видимой без снятия состояния. В темноте невидимость восстанавливается.',
+    'Горение, Кровотечение и Слабый яд продолжают наносить урон, не снимая состояние.'],
   maimed: ['Штраф ОП складывается со штрафом Медлительности.'],
   slowness: ['Штраф ОП складывается со штрафом Увечья.']
 };

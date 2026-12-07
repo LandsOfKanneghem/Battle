@@ -16,7 +16,7 @@ function setup({ mp = 3, ap = 7, type = 'giant-toad', start = { x: 5, y: 3 }, ma
     playProjectileAnimation: (from, to, type, done) => done() };
   ctx.window = ctx; vm.createContext(ctx);
   const data = [...fs.readFileSync(path.join(root, 'index.html'), 'utf8').matchAll(/src="(data\/[^\"?]+\.js)(?:\?[^\"]*)?"/g)].map(m => m[1]);
-  for (const file of ['gameState.js', ...data, 'combat.js', 'spellTargeting.js', 'spellLogic.js', 'aiPlanner.js', 'ai.js']) {
+  for (const file of ['gameState.js', 'lighting.js', ...data, 'combat.js', 'spellTargeting.js', 'spellLogic.js', 'aiPlanner.js', 'ai.js']) {
     vm.runInContext(fs.readFileSync(path.join(root, file), 'utf8'), ctx, { filename: file });
   }
   require('./fixtures/trained-heroes.cjs')(ctx);
@@ -256,7 +256,7 @@ function armoredOnlyTarget(h, indestructible = false) {
   for (const type of ['physical','poison','fire','water','air','earth','mind','light','dark','pure']) h.fighter[type] = 500;
 }
 
-for (const type of ['rogue','wolf','black-wolf','bear','werewolf','hound','hill-giant','giant-toad','dragon-turtle','shadow','specter','ghost-monk','lake-spirit','nymph']) {
+for (const type of ['rogue','wolf','black-wolf','bear','werewolf','hound','hill-giant','giant-toad','dragon-turtle','shadow','ghost-monk','lake-spirit','nymph']) {
   test(`${type} attacks a fully protected target even when this turn cannot remove HP`, () => {
     const h = setup({ type, start: { x: 5, y: 3 }, warrior: { x: 5, y: 4 }, mp: 0 });
     const attack = h.toad.availableSpells.find(s => h.ctx.getSpellDamage(s,h.toad)>0 && (s.minRange ?? 1)<=1);

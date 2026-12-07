@@ -66,8 +66,8 @@ test('school expertise selects stronger versions without changing spell levels o
   const monk = create('monk', ['body-magic-2']);
   assert.equal(spell(monk, 'weakness-vigor').maxCooldown, 2);
   assert.equal(spell(monk, 'weakness-vigor').range, 4);
-  const specter = create('specter', ['dark-magic-2']);
-  assert(specter.availableSpells.every(s => s.level === undefined));
+  const shadow = create('shadow', ['dark-magic-2']);
+  assert(shadow.availableSpells.every(s => s.level === undefined));
 });
 
 test('expert versions and equipment rebuilds preserve counters without changing novice books or source data', () => {

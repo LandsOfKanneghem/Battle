@@ -29,7 +29,7 @@ function setup() {
   ctx.gameState.canTraverse = (...args) => ctx.gameState.isFree(...args);
   ctx.gameState.isFlying = () => false;
   for (const file of ['data/creatures/wolf.js', 'data/creatures/black-wolf.js', 'data/creatures/dragon-turtle.js',
-    'data/creatures/hill-giant.js', 'data/creatures/giant-toad.js', 'data/creatures/lake-spirit.js', 'data/creatures/shadow.js', 'data/creatures/specter.js', 'data/creatures/ghost-monk.js', 'data/creatures/rogue.js', 'data/creatures/bat.js', 'creatureAnimations.js']) vm.runInContext(fs.readFileSync(path.join(root, file), 'utf8'), ctx);
+    'data/creatures/hill-giant.js', 'data/creatures/giant-toad.js', 'data/creatures/lake-spirit.js', 'data/creatures/shadow.js', 'data/creatures/ghost-monk.js', 'data/creatures/rogue.js', 'data/creatures/bat.js', 'creatureAnimations.js']) vm.runInContext(fs.readFileSync(path.join(root, file), 'utf8'), ctx);
   const create = (type = 'wolf') => {
     const entity = { id: type, type, hp: 30, mp: 5, position: { x: 2, y: 2 }, svg: ctx.createCreatureSvg(type) };
     ctx.gameState.entities.push(entity); return entity;
@@ -399,7 +399,7 @@ test('Shadow disappears in pixel blocks and releases invisibility only after the
   assert.equal(shadow.svg.dataset.dissolveStep, undefined);
   assert.equal(shadow.svg.dataset.animation, 'idle');
   advance(1000); assert.equal(releases, 1);
-  for (const kind of ['specter', 'wolf', 'giant-toad']) {
+  for (const kind of ['wolf', 'giant-toad']) {
     assert.equal(ctx.playCreatureDisappear(create(kind), () => releases++), false);
   }
 });
@@ -432,44 +432,6 @@ test('Shadow death dissolves in 450 ms after removal and survives a turn change'
   advance(1); assert.equal(finished, 1);
   assert.equal(shadow.svg.children.length, 0);
   assert.equal(ctx.CREATURE_TEMPLATES.shadow.appearance.animations.disappearDuration, 900);
-});
-
-test('Specter keeps its original body size while padded frames contain the aura and baked hand flashes', () => {
-  const { ctx, create, advance } = setup(), specter = create('specter');
-  const appearance = ctx.CREATURE_TEMPLATES.specter.appearance, config = appearance.animations;
-  assert.equal(appearance.sourceSize.width, 144); assert.equal(appearance.sourceSize.height, 172);
-  assert.equal(appearance.displaySize.width, 72); assert.equal(appearance.displaySize.height, 86);
-  assert.equal(appearance.sprite, 'assets/map-editor/mobs/specter-blue.png');
-  assert(fs.existsSync(path.join(root, appearance.sprite)));
-  const png = fs.readFileSync(path.join(root, config.spriteSheet));
-  assert.equal(png.readUInt32BE(16), 960); assert.equal(png.readUInt32BE(20), 1680);
-  assert.match(specter.svg.innerHTML, /x="-48" y="-34" width="240" height="240" viewBox="0 0 240 240" overflow="hidden"/);
-  assert.equal(specter.svg.dataset.animationOverflow, 'true');
-  assert(!specter.svg.innerHTML.includes('data-animation-cast-flash'), 'hand flashes are part of the artwork');
-  for (const [direction, from, target] of [
-    ['up', { x: 2, y: 3 }, { x: 2, y: 0 }], ['down', { x: 2, y: 1 }, { x: 2, y: 4 }],
-    ['right', { x: 1, y: 2 }, { x: 4, y: 2 }], ['left', { x: 3, y: 2 }, { x: 0, y: 2 }]
-  ]) {
-    ctx.playCreatureWalk(specter, from, () => {}); advance(320);
-    assert.equal(specter.svg.dataset.facing, direction);
-    assert.equal(specter.svg.dataset.animationFrame, config.directions[direction].idle);
-    let releases = 0;
-    ctx.playCreatureAttack(specter, target, () => releases++, 'cast');
-    advance(200);
-    assert.equal(specter.svg.dataset.animationFrame, config.directions[direction].cast[2]);
-    if (direction === 'left') assert.equal(specter.svg.group.attrs.transform, 'translate(144 0) scale(-1 1)');
-    advance(200); assert.equal(releases, 1);
-    assert.equal(specter.svg.dataset.animationFrame, config.directions[direction].idle);
-  }
-  let releases = 0;
-  ctx.playCreatureAttack(specter, { x: 4, y: 2 }, () => releases++, 'cast'); advance(200);
-  ctx.resetCreatureAnimations(); advance(500);
-  assert.equal(specter.svg.dataset.animation, 'idle'); assert.equal(releases, 0);
-  assert.equal(create('wolf').svg.dataset.animationOverflow, undefined);
-  // An unavailable extended atlas must also restore the original clipped static sprite.
-  specter.svg.image.events.error();
-  assert.equal(specter.svg.dataset.animationOverflow, undefined);
-  assert.equal(specter.svg.innerHTML, '<image href="static.png"/>');
 });
 
 test('map resets and turn changes cannot deliver delayed attacks into another battle or turn', () => {

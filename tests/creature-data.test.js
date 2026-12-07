@@ -358,9 +358,9 @@ test('battle party numbers are exactly 1..N for subsets and duplicate hero types
   assert.equal(Object.hasOwn(spirit, 'partyOrder'), false);
 });
 
-test('specter and shadow use their own stats without inheriting a party rank or spell book', () => {
+test('shadow uses its own stats without inheriting a party rank or spell book', () => {
   const ctx = setup();
-  for (const type of ['specter', 'shadow']) {
+  for (const type of ['shadow']) {
     const template = ctx.CREATURE_TEMPLATES[type];
     const entity = ctx.createCreature(type, { x: 2, y: 1 });
     assert.equal(entity.level, template.level);
@@ -379,18 +379,19 @@ test('specter and shadow use their own stats without inheriting a party rank or 
   }
 });
 
-test('invisibility spells are local, self-range dark spells with fixed two-turn duration', () => {
+test('Shadow invisibility is a local self-range dark spell with unlimited duration', () => {
   const ctx = setup();
   const shadow = ctx.createCreature('shadow', { x: 1, y: 1 });
-  const specter = ctx.createCreature('specter', { x: 2, y: 1 });
+  assert.equal(ctx.CREATURE_TEMPLATES.specter, undefined);
+  const second = ctx.createCreature('shadow', { x: 2, y: 1 });
   const spell = shadow.availableSpells[0];
   for (const [key, value] of Object.entries({ abilityType: 'spell', magicSchool: 'dark',
     target: 'ally', range: 0, minRange: 0, modifiable: false, noLOS: false,
-    apCost: 3, maxCooldown: 4, maxUsesPerTurn: 1, durationBase: 2, durationPerInt: 0,
-    isAOE: false, aoeSize: 1, stateId: 'invisibility' })) assert.equal(spell[key], value, key);
-  assert.notEqual(spell, specter.availableSpells[0]);
+    apCost: 3, maxCooldown: 4, maxUsesPerTurn: 1, durationBase: Infinity, durationPerInt: 0,
+    isAOE: false, aoeSize: 1, stateId: 'shadow-invisibility' })) assert.equal(spell[key], value, key);
+  assert.notEqual(spell, second.availableSpells[0]);
   spell.cooldown = 4;
-  assert.equal(specter.availableSpells[0].cooldown, 0);
+  assert.equal(second.availableSpells[0].cooldown, 0);
   const state = vm.runInContext("stateTypes.get('invisibility')", ctx);
   assert.equal(state.description, 'Цель становится невидимой для своих врагов. Использование умений и заклинаний не снимает невидимость.');
   assert.equal(state.permanent, false);

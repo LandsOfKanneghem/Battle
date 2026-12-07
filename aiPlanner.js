@@ -183,6 +183,14 @@
     for (const target of targets) {
       const initial = { actor: clone(actor), target: clone(target), map,
         others: visible.filter(unit => unit !== actor && unit !== target), probability: 1 };
+      const shadeCache = new Map();
+      const canRetreatToShade = world => {
+        const key = `${map.keyOf(world.actor.position)}:${world.actor.mp}:${world.target.hp > 0}`;
+        if (!shadeCache.has(key)) shadeCache.set(key,
+          mobility(world).some(node => !map.isFullyLit(node.point)));
+        return shadeCache.get(key);
+      };
+      const keepShade = actor.type === 'shadow' && canRetreatToShade(initial);
       let beam = [{ outcomes: [initial], first: null }];
       const minCost = Math.min(...actor.availableSpells.filter(s => s.target !== 'none'
         && window.getSpellDamage(s, actor) > 0 && s.apCost > 0).map(s => s.apCost));
@@ -202,6 +210,9 @@
                 const relocated = relocate(w, position.commands);
                 return relocated ? attack(relocated, spell.id) : [w];
               });
+              // Preserve enough MP to end in shade whenever that was possible
+              // at the start of planning. Other creatures keep the same search.
+              if (keepShade && outcomes.some(w => w.actor.hp > 0 && !canRetreatToShade(w))) continue;
               const next = { outcomes, first: node.first ?? position.commands[0]
                 ?? { kind: 'cast', spellId: spell.id, targetId: target.id }, order: order++ };
               next.score = value(next, initial);

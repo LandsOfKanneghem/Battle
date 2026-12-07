@@ -17,7 +17,7 @@ ART = ROOT / 'assets/homm2'
 SOURCES = ART / 'sources'
 BUILDERS = [
     'build-homm2-assets.py', 'build-wolf-animation.py',
-    'build-creature-animations.py', 'build-specter-animation.py',
+    'build-creature-animations.py',
     'build-shadow-waist-animation.py', 'build-ghost-monk-assets.py',
     'build-giant-toad-animation.py', 'build-creature-deaths.py',
 ]

@@ -57,7 +57,10 @@ window.refreshTorchLighting = function(updateEntities = true) {
   for (const cell of state.cells) {
     cell.querySelector('.obstacle')?.style.setProperty('--entity-lighting', window.BattleLighting.at(state.lighting, Number(cell.dataset.x), Number(cell.dataset.y)));
   }
-  if (updateEntities) window.renderPosition?.(false);
+  if (updateEntities) {
+    window.renderPosition?.(false);
+    window.updatePanel?.();
+  }
 };
 
 // Клик по выступающему за край клетки спрайту адресуется его клетке пола, а не стене.

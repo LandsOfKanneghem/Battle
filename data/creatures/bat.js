@@ -1,6 +1,6 @@
 // Данные существа и его собственных способностей.
 window.CREATURE_TEMPLATES['bat'] = {
-  name: 'Летучая мышь', type: 'bat', ai: 'bat',
+  name: 'Летучая мышь - вампир', type: 'bat', ai: 'bat',
   level: 3, baseHP: 8, hpPerLevel: 4, baseWP: 8, wpPerLevel: 3, baseAP: 6, baseMP: 5, baseES: 0, baseVS: 0, baseRA: 0,
   baseCRI: 0, baseEVA: 0, baseGuaranteedEvasions: 0, baseSFC: 0, baseBLO: 0, baseGuaranteedBlocks: 0, baseINI: 0,
   baseAC: 0, basePhysical: 0, baseFire: 0, baseWater: 0, baseAir: 0,
@@ -8,13 +8,13 @@ window.CREATURE_TEMPLATES['bat'] = {
   attributes: { vit: 2, str: 2, att: 3, int: 0, wis: 0, cha: 0, luc: 0 },
   innateStates: ['flight'],
   appearance: {
-    sprite: 'assets/map-editor/mobs/bat.png',
-    portrait: 'assets/homm2/portraits/portrait-bat.png',
+    sprite: 'assets/map-editor/mobs/bat-vampire.png',
+    portrait: 'assets/homm2/portraits/portrait-bat-vampire.png',
     sourceSize: { width: 144, height: 172 },
     displaySize: { width: 72, height: 86 },
-    padding: { top: 28, right: 4, bottom: 16, left: 3 },
+    padding: { top: 27, right: 4, bottom: 15, left: 3 },
     animations: {
-      spriteSheet: 'assets/homm2/animations/bat.png',
+      spriteSheet: 'assets/homm2/animations/bat-vampire.png',
       frameWidth: 144, frameHeight: 172, columns: 6, rows: 6,
       idleDuration: 360, stepDuration: 360, attackDuration: 420,
       directions: {
@@ -25,9 +25,9 @@ window.CREATURE_TEMPLATES['bat'] = {
       }
     },
     death: {
-      duration: 450, spriteSheet: 'assets/homm2/deaths/bat.png',
-      corpseSprites: { right: 'assets/homm2/corpses/bat-right.png',
-        down: 'assets/homm2/corpses/bat-down.png', up: 'assets/homm2/corpses/bat-up.png' }
+      duration: 450, spriteSheet: 'assets/homm2/deaths/bat-vampire.png',
+      corpseSprites: { right: 'assets/homm2/corpses/bat-vampire-right.png',
+        down: 'assets/homm2/corpses/bat-vampire-down.png', up: 'assets/homm2/corpses/bat-vampire-up.png' }
     }
   },
   spells: [{

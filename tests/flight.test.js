@@ -2,14 +2,14 @@ const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const root=path.join(__dirname,'..');
-function setup(){
+function setup(type='bat'){
  const node=()=>({style:{},setAttribute(){},appendChild(){},remove(){},classList:{add(){},remove(){}}});
  const timers=[];const ctx={document:{getElementById:node,createElement:node,createElementNS:node},setTimeout:fn=>timers.push(fn),updatePanel(){},renderPosition(){}};
  ctx.window=ctx;vm.createContext(ctx);
  const scripts=[...fs.readFileSync(path.join(root,'index.html'),'utf8').matchAll(/src="(data\/[^"?]+\.js)(?:\?[^\"]*)?"/g)].map(m=>m[1]);
  for(const f of ['gameState.js',...scripts,'combat.js','movement.js'])vm.runInContext(fs.readFileSync(path.join(root,f),'utf8'),ctx,{filename:f});
  const state=ctx.gameState;for(let y=0;y<12;y++)for(let x=0;x<12;x++)state.terrain.set(`${x},${y}`,'grass');
- const bat=ctx.createCreature('bat',{x:1,y:1});bat.team='ally';state.entities=[bat];state.activeEntityId=bat.id;
+ const bat=ctx.createCreature(type,{x:1,y:1});bat.team='ally';state.entities=[bat];state.activeEntityId=bat.id;
  return {ctx,state,bat,timers};
 }
 test('Bat copies Wolf stats and Turtle bite, with independent ability counters',()=>{
@@ -21,6 +21,34 @@ test('Bat copies Wolf stats and Turtle bite, with independent ability counters',
  assert.equal(bat.availableSpells.length,1);assert.equal(bite.id,'bite');
  for(const key of Object.keys(original))if(key!=='name')assert.deepEqual(bite[key],original[key],key);
  bite.usesThisTurn++;assert.equal(original.usesThisTurn,0);assert(!bite.requiresWeapon);assert(!bite.level);
+});
+test('Flock is one independent creature with identical stats, Flight, bite and animation timings',()=>{
+ const {ctx,state,bat:flock}=setup('bat-flock');
+ const vampire=ctx.createCreature('bat',{x:8,y:8});
+ assert.equal(vampire.name,'Летучая мышь - вампир');assert.equal(flock.name,'Летучие мыши');
+ assert.equal(flock.type,'bat-flock');assert.equal(state.entities.length,1);
+ for(const [key,value]of Object.entries(ctx.CREATURE_TEMPLATES.bat))if(typeof value==='number')assert.equal(ctx.CREATURE_TEMPLATES['bat-flock'][key],value,key);
+ for(const key of ['attributes','innateStates','spells','spellPages'])assert.deepEqual(ctx.CREATURE_TEMPLATES['bat-flock'][key],ctx.CREATURE_TEMPLATES.bat[key],key);
+ for(const key of ['maxHP','maxWP','maxAP','maxMP','maxHitCount','maxSpellCasts'])assert.equal(flock[key],vampire[key],key);
+ flock.availableSpells[0].usesThisTurn++;assert.equal(vampire.availableSpells[0].usesThisTurn,0);
+ const flight=flock.states.find(s=>s.id==='flight');assert(flight.permanent&&flight.unremovable);
+ ctx.removeState(flock,'flight');assert(ctx.hasActiveState(flock,'flight'));
+ flight.suppressed=true;assert(ctx.hasActiveState(vampire,'flight'));
+ for(const kind of ['bat','bat-flock']){
+  const a=ctx.CREATURE_TEMPLATES[kind].appearance;
+  assert.equal(a.death.duration,450);assert.equal(a.animations.attackDuration,420);
+  assert.equal(a.animations.idleDuration,360);
+  for(const d of Object.values(a.animations.directions)){assert.equal(d.idleFrames.length,6);assert.equal(d.attack.length,6);}
+  for(const file of [a.sprite,a.portrait,a.animations.spriteSheet,a.death.spriteSheet,...Object.values(a.death.corpseSprites)])assert(fs.existsSync(path.join(root,file)),file);
+ }
+});
+test('Flock inherits legal Flight transit and cannot land on a creature, crate or water',()=>{
+ const {ctx,state,bat:flock}=setup('bat-flock');
+ state.entities.push(ctx.createCreature('wolf',{x:3,y:1}));state.obstacles.set('2,1','crate');state.terrain.set('4,1','deep-water');
+ for(let y=0;y<12;y++)for(let x=0;x<12;x++)if(y!==1)state.terrain.set(`${x},${y}`,'void');
+ const path=ctx.buildPath(flock.position,{x:5,y:1},flock);assert.equal(path.length,4);assert.equal(state.pathCost(path,flock),4);
+ for(const p of path.slice(0,3)){assert(state.canTraverse(p,flock));assert(!state.canStop(p,flock));}
+ assert(state.canStop(path[3],flock));assert(!state.canTraverse({x:1,y:0},flock));
 });
 test('Flight is permanent, unremovable, never expires; Heavy suppresses it just like Levitation',()=>{
  const {ctx,bat}=setup();const initial=bat.states.find(s=>s.id==='flight');assert(initial.permanent&&initial.unremovable);

@@ -5,6 +5,7 @@ Source grid: 6 columns x 9 rows (flight, bite, death; right/front/back).
 from pathlib import Path
 from PIL import Image
 from portrait_art import portrait_image
+from state_art import state_image
 import json
 root = Path(__file__).resolve().parents[1]
 w, h = 144, 172
@@ -84,4 +85,4 @@ pose=pose.crop(alpha.getbbox())
 pose.thumbnail((60,60),Image.Resampling.NEAREST)
 icon=Image.new('RGBA',(64,64))
 icon.paste(pose,((64-pose.width)//2,(64-pose.height)//2),pose.getchannel('A'))
-save(icon,'assets/homm2/states/state-flight.png')
+save(state_image('state-flight',icon),'assets/homm2/states/state-flight.png')

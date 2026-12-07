@@ -22,8 +22,7 @@
     if (spell.iconPath || spellArt.has(spell.id)) spell.svg = icon(spell.iconPath ?? `${artRoot}spells/spell-${spell.id}.png`);
   }
   for (const state of stateTypes.values()) {
-    state.icon = state.iconPath ? icon(state.iconPath)
-      : state.id === 'invisibility' ? sprite('spell-turn-invisible') : sprite(`state-${state.id}`);
+    state.icon = icon(`${artRoot}states/state-${state.id}.png?v=20261207-black`);
   }
 
   const createSvg = window.createCreatureSvg;
@@ -48,7 +47,7 @@
   };
 
   document.addEventListener('DOMContentLoaded', () => {
-    window.SUMMON_TIME_ICON = sprite('state-summon-time');
+    window.SUMMON_TIME_ICON = icon(`${artRoot}states/state-summon-time.png?v=20261207-black`);
     for (const stat of document.querySelectorAll('.resistance-stat')) {
       const key = stat.querySelector('span').id.replace('res-', '');
       stat.querySelector('svg').innerHTML = `<image href="${artRoot}resistances/res-${key}.png" width="16" height="16"/>`;

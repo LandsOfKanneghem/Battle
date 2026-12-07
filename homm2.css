@@ -241,6 +241,9 @@ button:focus-visible { outline: 2px solid #ffe8a0; outline-offset: 2px; }
 .effect-grid { width: calc(4 * var(--spell-slot-size) + 12px); grid-template-columns: repeat(4, var(--spell-slot-size)); }
 .effect-icon { width: var(--spell-slot-size); height: var(--spell-slot-size); border-radius: 0; }
 .effect-icon.suppressed { opacity: .4; filter: grayscale(1); }
+#state-effects .effect-icon { background: #000; }
+#state-effects .effect-icon.suppressed { opacity: 1; }
+#state-effects .effect-icon.suppressed svg { opacity: .4; }
 .close-effects { top: 0; }
 .path-cost, .effect-preview { border-radius: 0; background: transparent; }
 .damage-label, .bonus-label, .miss-label, .failure-label, .heal-spark {

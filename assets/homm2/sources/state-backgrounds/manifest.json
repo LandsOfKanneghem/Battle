@@ -1,0 +1,130 @@
+{
+  "state-photophobia": {
+    "sheet": "batch-1.png",
+    "column": 0,
+    "row": 0
+  },
+  "state-shadow-invisibility": {
+    "sheet": "batch-1.png",
+    "column": 1,
+    "row": 0
+  },
+  "state-flight": {
+    "sheet": "batch-1.png",
+    "column": 2,
+    "row": 0
+  },
+  "state-disarmed": {
+    "sheet": "batch-1.png",
+    "column": 3,
+    "row": 0
+  },
+  "state-maimed": {
+    "sheet": "batch-1.png",
+    "column": 0,
+    "row": 1
+  },
+  "state-weak-poison": {
+    "sheet": "batch-1.png",
+    "column": 1,
+    "row": 1
+  },
+  "state-invisibility": {
+    "sheet": "batch-1.png",
+    "column": 2,
+    "row": 1
+  },
+  "state-sharp-shell": {
+    "sheet": "batch-1.png",
+    "column": 3,
+    "row": 1
+  },
+  "state-old-age": {
+    "sheet": "batch-1.png",
+    "column": 0,
+    "row": 2
+  },
+  "state-levitation": {
+    "sheet": "batch-1.png",
+    "column": 1,
+    "row": 2
+  },
+  "state-water-entity": {
+    "sheet": "batch-1.png",
+    "column": 2,
+    "row": 2
+  },
+  "state-speed": {
+    "sheet": "batch-1.png",
+    "column": 3,
+    "row": 2
+  },
+  "state-slowness": {
+    "sheet": "batch-1.png",
+    "column": 0,
+    "row": 3
+  },
+  "state-freeze": {
+    "sheet": "batch-1.png",
+    "column": 1,
+    "row": 3
+  },
+  "state-burning": {
+    "sheet": "batch-1.png",
+    "column": 2,
+    "row": 3
+  },
+  "state-wet": {
+    "sheet": "batch-1.png",
+    "column": 3,
+    "row": 3
+  },
+  "state-heavy": {
+    "sheet": "batch-2.png",
+    "column": 0,
+    "row": 0
+  },
+  "state-light": {
+    "sheet": "batch-2.png",
+    "column": 1,
+    "row": 0
+  },
+  "state-chill": {
+    "sheet": "batch-2.png",
+    "column": 2,
+    "row": 0
+  },
+  "state-adrenaline": {
+    "sheet": "batch-2.png",
+    "column": 3,
+    "row": 0
+  },
+  "state-adrenaline-crash": {
+    "sheet": "batch-2.png",
+    "column": 0,
+    "row": 1
+  },
+  "state-weakness": {
+    "sheet": "batch-2.png",
+    "column": 1,
+    "row": 1
+  },
+  "state-exhaustion": {
+    "sheet": "batch-2.png",
+    "column": 2,
+    "row": 1
+  },
+  "state-vigor": {
+    "sheet": "batch-2.png",
+    "column": 3,
+    "row": 1
+  },
+  "state-bleeding": {
+    "sheet": "batch-2.png",
+    "column": 0,
+    "row": 2
+  },
+  "state-summon-time": {
+    "sheet": "summon-time.png"
+  }
+}

@@ -135,6 +135,14 @@ const SHADOW_INVISIBILITY = {
   description: 'Цель невидима для врагов при яркости клетки ниже 100%. При яркости 100% и выше становится видимой, сохраняя состояние. Умения и заклинания не снимают невидимость. Длительность не ограничена.',
   iconPath: 'assets/homm2/spells/spell-turn-invisible.png'
 };
+const PHOTOPHOBIA = {
+  id: 'photophobia', name: 'Светобоязнь', duration: 0, mpBonus: 0, initiativeBonus: 0,
+  description: 'Существо получает в 1,5 раза больше урона от Света. При яркости клетки ниже 100% получает +50% к процентному уклонению; на свету этот бонус не действует.',
+  casterName: '', suppressed: false, overrides: [], neutralizes: [], blocks: [],
+  permanent: true, unremovable: true, innate: false,
+  iconPath: 'assets/homm2/spells/spell-light-flash.png',
+  icon: '<svg viewBox="0 0 64 64" aria-hidden="true"><image href="assets/homm2/spells/spell-light-flash.png" width="64" height="64"/></svg>'
+};
 const WEAK_POISON = {
   id: 'weak-poison', name: 'Слабый яд', duration: 3, stackable: false,
   tickDamage: 2, damageType: 'poison', mpBonus: 0, initiativeBonus: 0,
@@ -155,7 +163,7 @@ const MAIMED = {
   overrides: [], neutralizes: [], blocks: [], permanent: false, innate: false,
   icon: '<svg viewBox="0 0 64 64" aria-hidden="true"><image href="assets/homm2/states/state-maimed.png" width="64" height="64"/></svg>'
 };
-const stateTypes = new Map([[SHADOW_INVISIBILITY.id, SHADOW_INVISIBILITY], [FLIGHT.id, FLIGHT], [DISARMED.id, DISARMED], [MAIMED.id, MAIMED], [WEAK_POISON.id, WEAK_POISON], [INVISIBILITY.id, INVISIBILITY], [SHARP_SHELL.id, SHARP_SHELL], [OLD_AGE.id, OLD_AGE], [LEVITATION.id, LEVITATION], [WATER_ENTITY.id, WATER_ENTITY], [SPEED.id, SPEED], [SLOWNESS.id, SLOWNESS], [FREEZE.id, FREEZE], [BURNING.id, BURNING], [WET.id, WET], [HEAVY.id, HEAVY], [LIGHT.id, LIGHT], [CHILL.id, CHILL], [ADRENALINE.id, ADRENALINE], [ADRENALINE_CRASH.id, ADRENALINE_CRASH], [WEAKNESS.id, WEAKNESS], [EXHAUSTION.id, EXHAUSTION], [VIGOR.id, VIGOR], [BLEEDING.id, BLEEDING]]);
+const stateTypes = new Map([[PHOTOPHOBIA.id, PHOTOPHOBIA], [SHADOW_INVISIBILITY.id, SHADOW_INVISIBILITY], [FLIGHT.id, FLIGHT], [DISARMED.id, DISARMED], [MAIMED.id, MAIMED], [WEAK_POISON.id, WEAK_POISON], [INVISIBILITY.id, INVISIBILITY], [SHARP_SHELL.id, SHARP_SHELL], [OLD_AGE.id, OLD_AGE], [LEVITATION.id, LEVITATION], [WATER_ENTITY.id, WATER_ENTITY], [SPEED.id, SPEED], [SLOWNESS.id, SLOWNESS], [FREEZE.id, FREEZE], [BURNING.id, BURNING], [WET.id, WET], [HEAVY.id, HEAVY], [LIGHT.id, LIGHT], [CHILL.id, CHILL], [ADRENALINE.id, ADRENALINE], [ADRENALINE_CRASH.id, ADRENALINE_CRASH], [WEAKNESS.id, WEAKNESS], [EXHAUSTION.id, EXHAUSTION], [VIGOR.id, VIGOR], [BLEEDING.id, BLEEDING]]);
 
 // Дополнительные связи, заданные специальными правилами боя, а не массивами overrides/blocks.
 const STATE_INTERACTION_NOTES = {
@@ -192,6 +200,8 @@ const STATE_INTERACTION_NOTES = {
   invisibility: ['Горение, Кровотечение и Слабый яд продолжают наносить урон, не снимая Невидимость.'],
   'shadow-invisibility': ['Свет факелов, в том числе магического Факела, делает цель видимой без снятия состояния. В темноте невидимость восстанавливается.',
     'Горение, Кровотечение и Слабый яд продолжают наносить урон, не снимая состояние.'],
+  photophobia: ['Перманентное неснимаемое состояние. Бонус к процентному уклонению действует только при яркости клетки ниже 100%.',
+    'Уязвимость к Свету действует при любом освещении: урон после сопротивления усиливается в 1,5 раза с округлением вниз, затем поглощается ES.'],
   maimed: ['Штраф ОП складывается со штрафом Медлительности.'],
   slowness: ['Штраф ОП складывается со штрафом Увечья.']
 };

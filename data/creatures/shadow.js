@@ -6,6 +6,7 @@ window.CREATURE_TEMPLATES['shadow'] = {
   baseAC: 0, basePhysical: 0, baseFire: 0, baseWater: 0, baseAir: 0,
   baseEarth: 0, baseMind: 0, basePoison: 0,
   attributes: { vit: 2, str: 2, att: 1, int: 2, wis: 2, cha: 1, luc: 0 },
+  innateStates: ['photophobia'],
   appearance: {
     // Black fill has 0.7 alpha in the PNG; the blue rim and red flash retain their alpha.
     sprite: 'assets/map-editor/mobs/shadow-waist-070.png',

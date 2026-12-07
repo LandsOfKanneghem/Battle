@@ -160,6 +160,13 @@ test('ES suffix is displayed only for a positive actual absorption', () => {
   assert.equal(lines().at(-1),'Волк получил урон: 0 [-2 ES].');
 });
 
+test('Light vulnerability shows its multiplier before ES and integer rounding', () => {
+  const { log, wolf, lines } = setup();
+  log.damage(wolf, 6, 4, false, [{ amount: 6, rawDamage: 9, resistance: 2,
+    receivedMultiplier: 1.5, absorbed: 4, damageType: 'light', kind: 'base' }]);
+  assert(lines().at(-1).includes('⌊(9 - 2) × 1,5⌋ [Светобоязнь] - 4 [ES]'));
+});
+
 test('block logs distinguish blocked physical damage from armor and elemental modifiers',()=>{
   const {log,wizard,wolf,lines}=setup();
   log.block(wizard,wolf);

@@ -298,6 +298,16 @@ window.applySpellOnEntity = function(entity, spellOnMe) {
   window.updatePanel?.();
 };
 
+// The spell and the consumable share one mobile light effect and replacement rule.
+window.applyTorchLight = function(entity, duration, caster = entity, icon = '<svg viewBox="0 0 64 64"><image href="assets/homm2/spells/spell-torch.png" width="64" height="64"/></svg>') {
+  window.applySpellOnEntity(entity, {
+    id: 'torch', sourceId: 'torch', name: 'Факел', icon, isTorchLight: true,
+    duration, casterId: caster.id, casterName: caster.name, stackable: false,
+    description: 'Освещает область на расстоянии двух клеток от владельца.'
+  });
+  window.refreshTorchLighting?.();
+};
+
 // Защиты от стихий и физического урона.
 window.elementalShieldEffects = function(entity, damageType) {
   // Без типа возвращаем все защиты для панели, тика и снятия при смерти.
@@ -412,14 +422,17 @@ window.damageBreakdown = function(spell, entity, attacker = null, detailed = fal
       ? getEffectiveStat(entity, 'ac') : 0;
     const immune=part.damageType==='water'&&hasActiveState(entity,'water-entity');
     const resistance = immune ? damageAfterBlock : getEffectiveStat(entity, part.damageType) + armor;
-    const afterResistance = Math.max(0, damageAfterBlock - resistance);
+    const receivedMultiplier = part.damageType === 'light' && hasActiveState(entity, 'photophobia') ? 1.5 : 1;
+    const resisted = Math.max(0, damageAfterBlock - resistance);
+    const afterResistance = receivedMultiplier === 1 ? resisted : Math.floor(resisted * receivedMultiplier);
     const blocked = isMagicalDamage(part.damageType) ? Math.min(remainingES, afterResistance) : 0;
     remainingES -= blocked;
     absorbed += blocked;
     hpDamage += afterResistance - blocked;
     contributions.push({ amount: afterResistance - blocked, rawDamage: part.damage,
       resistance: Math.min(damageAfterBlock, resistance), absorbed: blocked, blockReduction,
-      damageType: part.damageType, kind: part.kind });
+      damageType: part.damageType, kind: part.kind,
+      ...(receivedMultiplier === 1 ? {} : { receivedMultiplier }) });
   }
   return detailed ? { absorbed, hpDamage, parts: contributions } : { absorbed, hpDamage };
 };
@@ -564,7 +577,8 @@ window.getEffectiveStat = function(entity, statName) {
   if (statName === 'ini') return total + (entity.maxMP ?? 0) + getEffectiveStat(entity, 'cha');
   // Удача дополняет существующие модификаторы CRI и все бонусы уклонения.
   if (statName === 'cri') return total + getEffectiveStat(entity, 'luc') * 2;
-  if (statName === 'eva') return total + getEffectiveStat(entity, 'luc');
+  if (statName === 'eva') return total + getEffectiveStat(entity, 'luc')
+    + (hasActiveState(entity, 'photophobia') && !(window.gameState.isFullyLit?.(entity.position) ?? true) ? 50 : 0);
   if (statName === 'guaranteedEvasions') return total + ((window.HeroSkillRules?.fencingRank(entity) ?? 0) >= 2 ? 1 : 0);
   return total;
 };

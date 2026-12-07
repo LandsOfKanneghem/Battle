@@ -270,12 +270,7 @@ window.applySpellEffect = function(spell, target, caster, deps, sparkTargets = n
     });
   } else if (spell.isTorchLight) {
     if (directTarget && isAlly(directTarget) === isAlly(caster)) {
-      applySpellOnEntity(directTarget, {
-        id: spell.id, sourceId: spell.id, name: spell.name, icon: spell.svg,
-        isTorchLight: true, duration, casterId: caster.id, casterName: caster.name,
-        description: spell.effectDescription, stackable: false
-      });
-      window.refreshTorchLighting?.();
+      window.applyTorchLight(directTarget, duration, caster, spell.svg);
     }
   } else if (spell.isEnchantStones) {
     if (directTarget && isAlly(directTarget) === isAlly(caster)) applySpellOnEntity(directTarget, {

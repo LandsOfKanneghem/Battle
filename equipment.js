@@ -3,7 +3,7 @@
   const slots=document.getElementById('equipment-slots');
   const dialog=document.getElementById('backpack-dialog');
   const order=['gloves','head','boots','rightHand','chest','leftHand','belt','other1','other2'];
-  const allowed={head:'шлем, шляпа',boots:'ботинки, сапоги',gloves:'перчатки',belt:'пояс',chest:'нагрудная броня, кольчуга, мантия',rightHand:'одноручное оружие, двуручное оружие',leftHand:'щит, двуручное оружие',other1:'кольцо, амулет, плащ',other2:'кольцо, амулет, плащ',consumables:'зелье'};
+  const allowed={head:'шлем, шляпа',boots:'ботинки, сапоги',gloves:'перчатки',belt:'пояс',chest:'нагрудная броня, кольчуга, мантия',rightHand:'одноручное оружие, двуручное оружие',leftHand:'щит, двуручное оружие',other1:'кольцо, амулет, плащ',other2:'кольцо, амулет, плащ',consumables:'зелье, противоядие, бинты, гремучая смесь, факел'};
   const outlines={head:'head',boots:'boots',gloves:'gloves',belt:'belt',chest:'chest',rightHand:'sword',leftHand:'shield',other1:'ring',other2:'ring'};
   let shown=null, tooltip=null, contextMenu=null;
   const consumableSlots=document.getElementById('consumable-slots');
@@ -47,6 +47,7 @@
       if(use.heal)line('Лечение',`+${use.heal} ОЗ`);
       if(use.cleansePoison)line('Эффект','Снимает яд');
       if(use.removeBleedingStacks)line('Эффект','Снимает 1 стак Кровотечения');
+      if(use.torchDuration){line('Эффект','Освещает область в радиусе 2 клеток вокруг владельца');line('Длительность',`${use.torchDuration} хода`);}
       if(use.spell){line('Урон','6 огонь');line('Дальность','1–5 [неизменяемая]');line('АОЕ','Квадрат 3×3');line('LOS','Требует');line('Эффект','Горение на 2 хода');}
       line('Применение',`${window.HeroSkillRules.consumableCost(entity,item)} ОД`);
     }

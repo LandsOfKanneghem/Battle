@@ -149,6 +149,7 @@
         const resistance = part.resistance ?? 0;
         if (resistance > 0) value += ` - ${resistance}`;
         else if (resistance < 0) value += ` + ${-resistance}`;
+        if (part.receivedMultiplier > 1) value = `⌊(${value}) × ${String(part.receivedMultiplier).replace('.', ',')}⌋ [Светобоязнь]`;
         if (part.absorbed > 0) value += ` - ${part.absorbed} [ES]`;
         if (resistance !== 0 || part.absorbed > 0 || part.blockReduction > 0) value = `(${value})`;
         segments.push({ text: `${value}${part.kind === 'crit' ? ' [крит]' : part.kind === 'modifier' ? ' [модификаторы]' : ''}`,

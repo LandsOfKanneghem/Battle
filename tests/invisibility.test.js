@@ -69,9 +69,9 @@ test('visibility is relative to teams and respects suppression and expiry', () =
   assert.equal(state.isHiddenFrom(monk, shadow), true);
   assert.equal(state.isHiddenFromPlayer(monk), false);
   assert.equal(state.isHiddenFromPlayer(shadow), true);
-  shadow.states[0].suppressed = true;
+  shadow.states.find(s => s.id === 'invisibility').suppressed = true;
   assert.equal(state.isHiddenFromPlayer(shadow), false);
-  shadow.states[0].suppressed = false;
+  shadow.states.find(s => s.id === 'invisibility').suppressed = false;
   ctx.tickCasterEffects(shadow.id);
   assert.equal(state.isHiddenFromPlayer(shadow), true);
   ctx.tickCasterEffects(shadow.id);
@@ -211,7 +211,7 @@ test('invisible creatures block neither LOS nor the fire cone, while crates, voi
     if (collection === state.obstacles) collection.delete('2,1');
     else collection.set('2,1', 'grass');
   }
-  shadow.states[0].suppressed = true;
+  shadow.states.find(s => s.id === 'invisibility').suppressed = true;
   assert.equal(ctx.checkLOS(wizard.position, beyond), false);
 });
 

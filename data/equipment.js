@@ -3,6 +3,7 @@ window.STARTER_BACKPACK_IDS = ["patched-cap", "apprentice-hood", "padded-coif", 
 window.STARTER_BACKPACK_IDS.push("sun-amulet", "wind-ring", "potion-holder", "toxic-dagger", "ember-sword", "frost-bow", "earth-sling", "healing-potion", "healing-potion", "healing-potion", "healing-potion", "healing-potion");
 window.STARTER_BACKPACK_IDS.push("dawn-crown","star-robe","dragon-scale-armor","windwalker-boots","scarlet-grasp","noon-blade","moon-hunter-bow","lion-shield","ancient-root-ring","moon-seal","antidote","antidote","antidote","antidote","antidote","bandages","bandages","bandages","bandages","bandages","volatile-mixture","volatile-mixture","volatile-mixture","volatile-mixture","volatile-mixture");
 window.STARTER_BACKPACK_IDS.push('wooden-club','thunder-club','iron-greatsword','dawn-greatsword','iron-greataxe','ember-greataxe','iron-spear','frost-spear','throwing-darts','venom-darts');
+window.STARTER_BACKPACK_IDS.push('torch','torch','torch','torch','torch');
 // Экипировка копируется на каждый бой; предмет брони и источник AC — один объект.
 window.EQUIPMENT_SLOTS = Object.freeze({head:'Голова',boots:'Обувь',gloves:'Перчатки',belt:'Пояс',chest:'Нагрудник',rightHand:'Правая рука',leftHand:'Левая рука',other1:'Прочее 1',other2:'Прочее 2'});
 window.createEquipment = function(definition = {}) {
@@ -171,6 +172,7 @@ window.useConsumable = function(entity,slot){
   }
   entity.ap-=window.HeroSkillRules.consumableCost(entity,item);entity.consumables[slot]=null;
   window.battleLog?.cast(entity,{name:item.name,target:'ally'},entity);
+  if(item.consumable.torchDuration)window.applyTorchLight(entity,item.consumable.torchDuration);
   if(item.consumable.heal)window.healEntity(entity,item.consumable.heal,entity);
   if(item.consumable.cleansePoison){
     for(const state of [...entity.states].filter(state=>state.damageType==='poison'||state.id.includes('poison')))window.removeState(entity,state.id);

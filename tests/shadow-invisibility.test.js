@@ -44,11 +44,12 @@ test('shadow invisibility switches at 100%, retains its state, and ordinary invi
 test('the spell and state do not expire, remain removable, and retain regular suppression rules', () => {
   const { ctx, shadow, hide, state } = setup(); hide();
   for (let i = 0; i < 50; i++) ctx.tickCasterEffects(shadow.id);
-  assert.equal(shadow.states.length, 1); assert.equal(shadow.states[0].duration, Infinity);
+  const invisibility = shadow.states.find(s => s.id === 'shadow-invisibility');
+  assert.equal(shadow.states.filter(s => s.id === 'shadow-invisibility').length, 1); assert.equal(invisibility.duration, Infinity);
   assert.equal(shadow.appliedEffects[0].duration, Infinity);
-  assert(!shadow.states[0].unremovable); assert(state.isInvisible(shadow));
-  shadow.states[0].suppressed = true; assert(!state.isInvisible(shadow));
-  shadow.states[0].suppressed = false; ctx.removeState(shadow, 'shadow-invisibility');
+  assert(!invisibility.unremovable); assert(state.isInvisible(shadow));
+  invisibility.suppressed = true; assert(!state.isInvisible(shadow));
+  invisibility.suppressed = false; ctx.removeState(shadow, 'shadow-invisibility');
   assert(!state.isInvisible(shadow)); assert(!ctx.hasActiveState(shadow, 'shadow-invisibility'));
 });
 test('lighting and extinguishing a nearby torch reveals and hides without removing the state', () => {

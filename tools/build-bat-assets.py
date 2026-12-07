@@ -4,6 +4,7 @@ Source grid: 6 columns x 9 rows (flight, bite, death; right/front/back).
 """
 from pathlib import Path
 from PIL import Image
+from portrait_art import portrait_image
 import json
 root = Path(__file__).resolve().parents[1]
 w, h = 144, 172
@@ -56,7 +57,7 @@ def pack(kind,frames):
     save(atlas,f'assets/homm2/animations/{kind}.png')
     save(frames[0][0],f'assets/map-editor/mobs/{kind}.png')
     portrait=Image.open(root/f'assets/homm2/sources/{kind}-portrait.png').convert('RGB').resize((128,128),Image.Resampling.NEAREST)
-    save(portrait,f'assets/homm2/portraits/portrait-{kind}.png')
+    save(portrait_image(f'portrait-{kind}',portrait),f'assets/homm2/portraits/portrait-{kind}.png')
     # Match the existing death renderer's logical 144x172 body inside a padded 288x224 frame.
     death=Image.new('RGBA',(288*8,224*3))
     for row,direction in enumerate(['right','down','up']):

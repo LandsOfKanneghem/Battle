@@ -1,0 +1,209 @@
+{
+  "portrait-archer": {
+    "sheet": "batch-1.png",
+    "column": 0,
+    "row": 0,
+    "size": [
+      144,
+      144
+    ]
+  },
+  "portrait-bandit": {
+    "sheet": "batch-1.png",
+    "column": 1,
+    "row": 0,
+    "size": [
+      128,
+      128
+    ]
+  },
+  "portrait-bat-flock": {
+    "sheet": "batch-1.png",
+    "column": 2,
+    "row": 0,
+    "size": [
+      128,
+      128
+    ]
+  },
+  "portrait-bat-vampire": {
+    "sheet": "batch-1.png",
+    "column": 0,
+    "row": 1,
+    "size": [
+      128,
+      128
+    ]
+  },
+  "portrait-bear": {
+    "sheet": "batch-1.png",
+    "column": 1,
+    "row": 1,
+    "size": [
+      144,
+      144
+    ]
+  },
+  "portrait-black-wolf": {
+    "sheet": "batch-1.png",
+    "column": 2,
+    "row": 1,
+    "size": [
+      144,
+      144
+    ]
+  },
+  "portrait-dragon-turtle": {
+    "sheet": "batch-1.png",
+    "column": 0,
+    "row": 2,
+    "size": [
+      144,
+      144
+    ]
+  },
+  "portrait-druid": {
+    "sheet": "batch-1.png",
+    "column": 1,
+    "row": 2,
+    "size": [
+      144,
+      144
+    ]
+  },
+  "portrait-ghost-monk": {
+    "sheet": "batch-1.png",
+    "column": 2,
+    "row": 2,
+    "size": [
+      128,
+      128
+    ]
+  },
+  "portrait-giant-toad": {
+    "sheet": "batch-2.png",
+    "column": 0,
+    "row": 0,
+    "size": [
+      144,
+      144
+    ]
+  },
+  "portrait-halfling": {
+    "sheet": "batch-2.png",
+    "column": 1,
+    "row": 0,
+    "size": [
+      144,
+      144
+    ]
+  },
+  "portrait-hill-giant": {
+    "sheet": "batch-2.png",
+    "column": 2,
+    "row": 0,
+    "size": [
+      144,
+      144
+    ]
+  },
+  "portrait-hound": {
+    "sheet": "batch-2.png",
+    "column": 0,
+    "row": 1,
+    "size": [
+      144,
+      144
+    ]
+  },
+  "portrait-lake-spirit": {
+    "sheet": "batch-2.png",
+    "column": 1,
+    "row": 1,
+    "size": [
+      144,
+      144
+    ]
+  },
+  "portrait-monk": {
+    "sheet": "batch-2.png",
+    "column": 2,
+    "row": 1,
+    "size": [
+      144,
+      144
+    ]
+  },
+  "portrait-nymph": {
+    "sheet": "batch-2.png",
+    "column": 0,
+    "row": 2,
+    "size": [
+      144,
+      144
+    ]
+  },
+  "portrait-rogue": {
+    "sheet": "batch-2.png",
+    "column": 1,
+    "row": 2,
+    "size": [
+      128,
+      128
+    ]
+  },
+  "portrait-shadow-waist": {
+    "sheet": "batch-2.png",
+    "column": 2,
+    "row": 2,
+    "size": [
+      192,
+      192
+    ]
+  },
+  "portrait-specter": {
+    "sheet": "batch-3.png",
+    "column": 0,
+    "row": 0,
+    "size": [
+      144,
+      144
+    ]
+  },
+  "portrait-warrior": {
+    "sheet": "batch-3.png",
+    "column": 1,
+    "row": 0,
+    "size": [
+      144,
+      144
+    ]
+  },
+  "portrait-werewolf": {
+    "sheet": "batch-3.png",
+    "column": 2,
+    "row": 0,
+    "size": [
+      144,
+      144
+    ]
+  },
+  "portrait-wizard": {
+    "sheet": "batch-3.png",
+    "column": 0,
+    "row": 1,
+    "size": [
+      144,
+      144
+    ]
+  },
+  "portrait-wolf": {
+    "sheet": "batch-3.png",
+    "column": 1,
+    "row": 1,
+    "size": [
+      144,
+      144
+    ]
+  }
+}

@@ -5,6 +5,11 @@
   const icon = path => `<svg viewBox="0 0 40 40" aria-hidden="true"><image href="${path}" width="40" height="40"/></svg>`;
   const sprite = name => icon(`${artRoot}${name.startsWith('spell-') ? 'spells' : 'states'}/${name}.png`);
   const templates = window.CREATURE_TEMPLATES;
+  // Every portrait consumer (panel, turn order, next-turn preview) shares this URL.
+  for (const template of Object.values(templates)) {
+    const appearance = template.appearance;
+    if (appearance?.portrait) appearance.portrait = `${appearance.portrait.split('?')[0]}?v=20261207-navy`;
+  }
   const spellArt = new Set(`fire-shot burning-hands reckless fire-cube armageddon
     liquid-membrane rain ice-arrow deep-freeze lake-spirit
     haste wind-rose sparks sky-shot teleport water-walk slow dead-weight stone-skin

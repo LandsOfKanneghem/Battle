@@ -6,6 +6,7 @@ are performed here. The browser loads the small runtime files, not the atlases.
 """
 from pathlib import Path
 from PIL import Image
+from portrait_art import portrait_image
 
 PROJECT = Path(__file__).resolve().parents[1]
 OUT = PROJECT / 'assets' / 'homm2'
@@ -19,6 +20,8 @@ def cell(image, column, row, columns=3, rows=2):
 
 
 def save(image, name, size=None, resample=FILTER):
+    if name.startswith('portrait-'):
+        image = portrait_image(name, image)
     if size:
         image = image.resize(size, resample)
     if image.mode == 'RGB':

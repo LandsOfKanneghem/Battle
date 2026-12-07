@@ -10,6 +10,7 @@ import argparse
 import json
 import statistics
 from PIL import Image
+from portrait_art import portrait_image
 
 ROOT = Path(__file__).resolve().parents[1]
 ART = ROOT / 'assets/homm2'
@@ -151,7 +152,7 @@ for direction, name in enumerate(['right', 'down', 'up']):
 idle[0].crop((VX, VY, VX + 144, VY + 172)).save(ROOT / 'assets/map-editor/mobs/bandit.png', optimize=True)
 
 portrait = Image.open(ART / 'sources/bandit-portrait-source.png').convert('RGB')
-portrait.resize((128, 128), Image.Resampling.NEAREST).save(ART / 'portraits/portrait-bandit.png', optimize=True)
+portrait_image('portrait-bandit', portrait.resize((128, 128), Image.Resampling.NEAREST)).save(ART / 'portraits/portrait-bandit.png', optimize=True)
 
 # Keep the held axe's physical size. Crop the padded projectile frames around
 # their existing rotation center; per-frame fitting would make the axe pulsate.

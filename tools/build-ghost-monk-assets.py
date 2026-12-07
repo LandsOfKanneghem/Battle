@@ -2,6 +2,7 @@
 from pathlib import Path
 import subprocess
 from PIL import Image
+from portrait_art import portrait_image
 
 ROOT = Path(__file__).resolve().parents[1]
 ART = ROOT / 'assets/homm2'
@@ -88,5 +89,5 @@ dying.save(ART / 'deaths/ghost-monk-opaque.png', optimize=True)
 dying.save(ART / 'deaths/ghost-monk.png', optimize=True)
 portrait = Image.open(ART / 'sources/ghost-monk-portrait-source.png').convert('RGB')
 (ART / 'portraits').mkdir(exist_ok=True)
-portrait.resize((128, 128), Image.Resampling.NEAREST).save(ART / 'portraits/portrait-ghost-monk.png', optimize=True)
+portrait_image('portrait-ghost-monk', portrait.resize((128, 128), Image.Resampling.NEAREST)).save(ART / 'portraits/portrait-ghost-monk.png', optimize=True)
 print('Packed 8-frame movement/attack/death, 3 idles, portrait; body alpha 255/255')

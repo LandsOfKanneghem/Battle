@@ -31,7 +31,15 @@ save(atlas,'assets/homm2/animations/bat.png')
 save(frames[0][0],'assets/map-editor/mobs/bat.png')
 portrait=Image.open(root/'assets/homm2/sources/bat-portrait.png').convert('RGB').resize((128,128),Image.Resampling.NEAREST)
 save(portrait,'assets/homm2/portraits/portrait-bat.png')
-icon=Image.new('RGBA',(64,64));pose=frames[1][0];pose=pose.crop(pose.getbbox());pose.thumbnail((56,56),Image.Resampling.NEAREST);icon.paste(pose,((64-pose.width)//2,(64-pose.height)//2));save(icon,'assets/homm2/states/state-flight.png')
+# Flight uses its own angel-wing icon rather than a miniature bat pose.
+pose=Image.open(root/'assets/homm2/sources/state-flight-wings.png').convert('RGBA')
+alpha=pose.getchannel('A').point(lambda a:255 if a>=128 else 0)
+pose.putalpha(alpha)
+pose=pose.crop(alpha.getbbox())
+pose.thumbnail((60,60),Image.Resampling.NEAREST)
+icon=Image.new('RGBA',(64,64))
+icon.paste(pose,((64-pose.width)//2,(64-pose.height)//2),pose.getchannel('A'))
+save(icon,'assets/homm2/states/state-flight.png')
 # Match the existing death renderer's logical 144x172 body inside a padded 288x224 frame.
 death=Image.new('RGBA',(288*8,224*3))
 for row,direction in enumerate(['right','down','up']):

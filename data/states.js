@@ -105,7 +105,8 @@ const FLIGHT = {
   description: 'Позволяет пересекать воду за 1 ОП и пролетать над существами и объектами. Остановка возможна только на свободной клетке суши. Стены, пустота и границы карты непроходимы.',
   casterName: '', suppressed: false, overrides: [], neutralizes: [], blocks: [],
   permanent: true, unremovable: true,
-  icon: '<svg viewBox="0 0 64 64" aria-hidden="true"><image href="assets/homm2/states/state-flight.png" width="64" height="64"/></svg>'
+  iconPath: 'assets/homm2/states/state-flight.png?v=20261207-angel-wings',
+  icon: '<svg viewBox="0 0 64 64" aria-hidden="true"><image href="assets/homm2/states/state-flight.png?v=20261207-angel-wings" width="64" height="64"/></svg>'
 };
 const OLD_AGE = {
   id: 'old-age', name: 'Старость', duration: 2, mpBonus: 0, initiativeBonus: 0,

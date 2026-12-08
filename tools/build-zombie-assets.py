@@ -1,7 +1,8 @@
-"""Pack the approved stocky Zombie with fixed scale and registered feet.
+"""Pack the approved Zombie with a stable walking torso and planted attacks.
 Connected components recover each pose without cutting across uneven source cells.
 """
 from pathlib import Path
+from statistics import median
 from PIL import Image
 from skeleton_anchors import support_anchor
 ROOT=Path(__file__).resolve().parents[1];ART=ROOT/'assets/homm2'
@@ -31,12 +32,29 @@ for row in range(9):
         box=clean.getbbox();pose=clean.crop(box)
         pose=pose.resize((round(pose.width*SCALE),round(pose.height*SCALE)),Image.Resampling.NEAREST)
         packed=Image.new('RGBA',(W,H));packed.paste(pose,((W-pose.width)//2,GROUND-pose.height))
-        if row<6:
+        if 3<=row<6:
             # Lock the support foot; do not recenter on the reaching arms.
             x,y=support_anchor(packed,'up' if row%3==2 else 'down')
             registered=Image.new('RGBA',(W,H));registered.paste(packed,(144-x,GROUND-y));packed=registered
         poses.append(packed)
     rows.append(poses)
+
+def torso_x(frame):
+    # Track the teal tunic, excluding the moving feet and pale hands/head.
+    # A support foot cannot anchor a walk: its position changes with the step.
+    return median(x for y in range(frame.height) for x in range(frame.width)
+                  if (p:=frame.getpixel((x,y)))[3]>=100 and p[1]>35
+                  and p[1]>p[0]*1.12 and p[2]>p[0]*1.12)
+
+for direction in range(3):
+    target=torso_x(rows[direction+3][0])
+    for i,frame in enumerate(rows[direction]):
+        dx=round(target-torso_x(frame))
+        bounds=frame.getbbox()
+        assert 0<=bounds[0]+dx and bounds[2]+dx<=W
+        registered=Image.new('RGBA',(W,H));registered.paste(frame,(dx,0))
+        rows[direction][i]=registered
+
 for direction,name in enumerate(('right','down','up')):
     standing=rows[direction+3][0]
     atlas.paste(standing,(direction*W,6*H))
@@ -46,7 +64,7 @@ for direction,name in enumerate(('right','down','up')):
         deaths.paste(rows[direction+6][i],(i*W,direction*H))
     rows[direction+6][-1].save(ART/f'corpses/zombie-{name}.png',optimize=True)
     if direction==0:standing.crop((72,26,216,198)).save(ROOT/'assets/map-editor/mobs/zombie.png',optimize=True)
-atlas.save(ART/'animations/zombie.png',optimize=True);deaths.save(ART/'deaths/zombie.png',optimize=True)
+atlas.save(ART/'animations/zombie-steady-walk.png',optimize=True);deaths.save(ART/'deaths/zombie.png',optimize=True)
 portrait=Image.new('RGB',(144,144))
 for y in range(144):portrait.paste((round(6*(1-y/143)),round(28*(1-y/143))+4,round(60*(1-y/143))+16),(0,y,144,y+1))
 face=rows[4][0].crop((91,38,197,141)).resize((144,140),Image.Resampling.NEAREST)

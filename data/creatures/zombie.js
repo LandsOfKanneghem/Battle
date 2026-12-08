@@ -13,7 +13,7 @@
       sourceSize: {width: 144, height: 172}, displaySize: {width: 72, height: 86},
       padding: {top: 0, right: 0, bottom: 0, left: 0},
       animations: {
-        spriteSheet: 'assets/homm2/animations/zombie.png', frameWidth: 288, frameHeight: 224, columns: 8, rows: 7,
+        spriteSheet: 'assets/homm2/animations/zombie-steady-walk.png', frameWidth: 288, frameHeight: 224, columns: 8, rows: 7,
         viewport: {x: 72, y: 26}, stepDuration: 640, attackDuration: 800, attackLunge: false,
         directions: {
           right: {idle: 48, walk: sequence(0), attack: sequence(24)},

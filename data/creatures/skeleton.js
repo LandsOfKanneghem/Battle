@@ -12,7 +12,7 @@ window.CREATURE_TEMPLATES.skeleton = {
     sourceSize: { width: 144, height: 172 }, displaySize: { width: 72, height: 86 },
     padding: { top: 0, right: 0, bottom: 0, left: 0 },
     animations: {
-      spriteSheet: 'assets/homm2/animations/skeleton-front-guard.png',
+      spriteSheet: 'assets/homm2/animations/skeleton-consistent-side.png',
       frameWidth: 288, frameHeight: 224, columns: 8, rows: 7,
       viewport: { x: 72, y: 26 }, stepDuration: 360, attackDuration: 720, attackLunge: false,
       directions: {

@@ -11,7 +11,6 @@ Run with Python and Pillow.
 from pathlib import Path
 from PIL import Image
 from portrait_art import portrait_image
-from skeleton_colours import stable_side_attack
 from skeleton_anchors import anchored_attack
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -73,10 +72,10 @@ for direction, name in enumerate(('right', 'down', 'up')):
         fallen = pose(death, min(column, 5), direction, 'death', direction)
         deaths.alpha_composite(fallen, (column * W, direction * H))
     fallen.save(ART / f'corpses/skeleton-{name}.png', optimize=True)
-side_frames = [atlas.crop((column * W, 3 * H, (column + 1) * W, 4 * H)) for column in range(8)]
 standing = atlas.crop((0, 6 * H, W, 7 * H))
-for column, frame in enumerate(stable_side_attack(side_frames, standing)):
-    atlas.paste(frame, (column * W, 3 * H))
+# The opening guard is the actual idle sprite, not a second drawing of it.
+# Subsequent poses use their approved artwork directly, without tone filters.
+atlas.paste(standing, (0, 3 * H))
 for direction, name in ((1, 'down'), (2, 'up')):
     row = direction + 3
     frames = [atlas.crop((column * W, row * H, (column + 1) * W, (row + 1) * H))
@@ -84,7 +83,7 @@ for direction, name in ((1, 'down'), (2, 'up')):
     standing = atlas.crop((direction * W, 6 * H, (direction + 1) * W, 7 * H))
     for column, frame in enumerate(anchored_attack(frames, standing, name)):
         atlas.paste(frame, (column * W, row * H))
-atlas.save(ART / 'animations/skeleton-front-guard.png', optimize=True)
+atlas.save(ART / 'animations/skeleton-consistent-side.png', optimize=True)
 deaths.save(ART / 'deaths/skeleton.png', optimize=True)
 portrait_image('portrait-skeleton').save(ART / 'portraits/portrait-skeleton.png', optimize=True)
 print('Packed Skeleton ready poses, side/MM7 walk and cut, collapse, bone piles and portrait.')

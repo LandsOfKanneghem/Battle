@@ -1,15 +1,15 @@
-"""Pack approved variant-four Skeleton art without repainting or fitting poses.
+"""Pack approved Skeleton art without repainting or fitting poses.
 
-Walk and sword-cut sources follow the approved HoMM III motion reference.
-Their padded 352px cells already share a body height and ground anchor, so
-one uniform pixel scale preserves proportions across all frames/directions.
-Existing idle and death artwork keep their original size and position.
+Side motion follows HoMM III; front/rear motion follows the approved MM7 set.
+Padded 352px motion cells share a body height and ground anchor. New front/rear
+idles are cropped from their ready poses into the original 256px source cells
+without resizing. Side idle/motion, death and portrait keep their prior art.
 Run with Python and Pillow.
 """
 from pathlib import Path
 from PIL import Image
 from portrait_art import portrait_image
-from skeleton_colours import bone_palette, encode_bone_palette, stable_side_attack
+from skeleton_colours import stable_side_attack
 
 ROOT = Path(__file__).resolve().parents[1]
 ART = ROOT / 'assets/homm2'
@@ -32,19 +32,24 @@ def load(name, columns, rows):
 def pose(image, column, row, action, direction):
     cell = MOTION_CELL if action in ('walk', 'attack') else CELL
     box = (column * cell, row * cell, (column + 1) * cell, (row + 1) * cell)
+    source = image.crop(box)
+    baseline = BASELINES[action][direction]
+    if action == 'idle' and direction in (1, 2):
+        # Restore the approved ready pose's padding before sampling. Resizing
+        # its 256px crop directly shifts the nearest-neighbour sampling phase.
+        padded = Image.new('RGBA', (MOTION_CELL, MOTION_CELL))
+        padded.alpha_composite(source, (48, 61))
+        source, cell, baseline = padded, MOTION_CELL, baseline + 61
     size = round(cell * SCALED / CELL)
-    source = image.crop(box).resize((size, size), Image.Resampling.NEAREST)
-    if action == 'walk' and direction == 2:
-        source = encode_bone_palette(source, palettes[direction])
+    source = source.resize((size, size), Image.Resampling.NEAREST)
     frame = Image.new('RGBA', (W, H))
-    origin = ((W - size) // 2, GROUND - round(BASELINES[action][direction] * size / cell))
+    origin = ((W - size) // 2, GROUND - round(baseline * size / cell))
     frame.alpha_composite(source, origin)
     return frame
 
 
 idle, walk = load('idle', 3, 1), load('walk', 8, 3)
 attack, death = load('attack', 8, 3), load('death', 6, 3)
-palettes = {2: bone_palette(idle.crop((2 * CELL, 0, 3 * CELL, CELL)))}
 atlas = Image.new('RGBA', (W * 8, H * 7))
 deaths = Image.new('RGBA', (W * 8, H * 3))
 for direction, name in enumerate(('right', 'down', 'up')):
@@ -64,7 +69,7 @@ side_frames = [atlas.crop((column * W, 3 * H, (column + 1) * W, 4 * H)) for colu
 standing = atlas.crop((0, 6 * H, W, 7 * H))
 for column, frame in enumerate(stable_side_attack(side_frames, standing)):
     atlas.paste(frame, (column * W, 3 * H))
-atlas.save(ART / 'animations/skeleton-stable-colours.png', optimize=True)
+atlas.save(ART / 'animations/skeleton-mm7-directions.png', optimize=True)
 deaths.save(ART / 'deaths/skeleton.png', optimize=True)
 portrait_image('portrait-skeleton').save(ART / 'portraits/portrait-skeleton.png', optimize=True)
-print('Packed Skeleton idle, HoMM III-inspired walk/cut, collapse, bone piles and portrait.')
+print('Packed Skeleton ready poses, side/MM7 walk and cut, collapse, bone piles and portrait.')

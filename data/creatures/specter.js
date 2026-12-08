@@ -20,11 +20,11 @@
     innateStates: [...base.innateStates],
     appearance: {
       ...base.appearance,
-      sprite: 'assets/map-editor/mobs/specter.png', portrait: 'assets/homm2/portraits/portrait-specter.png',
-      animations: { ...animations, spriteSheet: 'assets/homm2/animations/specter.png', rows: 16,
+      sprite: 'assets/map-editor/mobs/specter-clean.png', portrait: 'assets/homm2/portraits/portrait-specter.png',
+      animations: { ...animations, spriteSheet: 'assets/homm2/animations/specter-clean.png', rows: 16,
         gazeDuration: 960, directions },
       death: { ...base.appearance.death },
-      svg: '<image href="assets/map-editor/mobs/specter.png" width="200" height="172"/>'
+      svg: '<image href="assets/map-editor/mobs/specter-clean.png" width="200" height="172"/>'
     },
     spells: [...base.spells.map(spell => ({ ...spell })), gaze],
     spellPages: [['turn-invisible', 'spectral-strike', 'terrifying-gaze', ...Array(17).fill(null)]]

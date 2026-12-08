@@ -8,7 +8,7 @@
   // Every portrait consumer (panel, turn order, next-turn preview) shares this URL.
   for (const template of Object.values(templates)) {
     const appearance = template.appearance;
-    if (appearance?.portrait) appearance.portrait = `${appearance.portrait.split('?')[0]}?v=20261207-navy`;
+    if (appearance?.portrait) appearance.portrait = `${appearance.portrait.split('?')[0]}?v=${template.type === 'specter' ? '20261208-clean' : '20261207-navy'}`;
   }
   const spellArt = new Set(`fire-shot burning-hands reckless fire-cube armageddon
     liquid-membrane rain ice-arrow deep-freeze lake-spirit

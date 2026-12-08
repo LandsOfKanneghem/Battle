@@ -537,6 +537,7 @@ const spellAnimationHandlers = {
     ctx.deps.playBiteAnimation(ctx.targetCell);
     ctx.setTimeout(ctx.finishCast, 500);
   },
+  'zombie-bite': ctx => spellAnimationHandlers.bite(ctx),
   'bite': ctx => {
     if (window.playCreatureAttack?.(ctx.caster, ctx.target, () => {
       ctx.deps.playBiteAnimation(ctx.targetCell); ctx.finishCast();

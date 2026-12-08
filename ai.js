@@ -282,7 +282,7 @@
     } else if (spell.fearWPThreshold !== undefined) {
       setTimeout(() => { if (current(caster, version)) applyEffect(); }, 480);
       if (!window.playCreatureAttack?.(caster, target.position, finish, 'gaze')) setTimeout(finish, 960);
-    } else if (['bite', 'poison-bite', 'boulder-smash', 'daggers-strike', 'axe-strike', 'skeleton-sword-strike'].includes(spell.id) && window.playCreatureAttack?.(caster, target.position, () => {
+    } else if (['bite', 'zombie-bite', 'poison-bite', 'boulder-smash', 'daggers-strike', 'axe-strike', 'skeleton-sword-strike'].includes(spell.id) && window.playCreatureAttack?.(caster, target.position, () => {
       window.playBiteAnimation(cell); finish();
     })) {
       // The animated creature owns the bite timing; static creatures use the old branch below.

@@ -608,3 +608,19 @@ test('Skeleton has level-one Warrior base stats and its own sword strike without
   strike.cooldown = 2;
   assert.equal(b.availableSpells[0].cooldown, 0);
 });
+
+test('Zombie has Skeleton stats and an independent ordinary bite without status effects', () => {
+  const ctx = setup(), base = ctx.CREATURE_TEMPLATES.skeleton, template = ctx.CREATURE_TEMPLATES.zombie;
+  for (const [key, value] of Object.entries(base)) if (typeof value === 'number') assert.equal(template[key], value, key);
+  assert.deepEqual(JSON.parse(JSON.stringify(template.attributes)), JSON.parse(JSON.stringify(base.attributes)));
+  const zombie = ctx.createCreature('zombie', { x: 1, y: 1 });
+  const other = ctx.createCreature('zombie', { x: 2, y: 1 });
+  const skeleton = ctx.createCreature('skeleton', { x: 3, y: 1 });
+  for (const key of ['level', 'maxHP', 'maxWP', 'maxAP', 'maxMP', 'maxHitCount', 'maxSpellCasts']) assert.equal(zombie[key], skeleton[key], key);
+  assert.equal(zombie.availableSpells.length, 1);
+  const bite = zombie.availableSpells[0];
+  assert.equal(bite.id, 'zombie-bite'); assert.equal(bite.name, 'Укус зомби');
+  for (const key of ['abilityType', 'damageBase', 'damagePerStr', 'damageType', 'baseAccuracy', 'baseCritChance', 'apCost', 'maxUsesPerTurn', 'range']) assert.equal(bite[key], skeleton.availableSpells[0][key], key);
+  assert.equal(bite.abilityType, 'weapon-strike'); assert.equal(bite.stateId, undefined); assert.equal(bite.bleedChance, undefined);
+  assert.notEqual(bite, other.availableSpells[0]); assert.notEqual(bite, skeleton.availableSpells[0]);
+});

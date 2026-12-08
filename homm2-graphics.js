@@ -6,9 +6,10 @@
   const sprite = name => icon(`${artRoot}${name.startsWith('spell-') ? 'spells' : 'states'}/${name}.png`);
   const templates = window.CREATURE_TEMPLATES;
   // Every portrait consumer (panel, turn order, next-turn preview) shares this URL.
+  const portraitVersions = { specter: '20261208-clean', zombie: '20261208-zombie-portrait' };
   for (const template of Object.values(templates)) {
     const appearance = template.appearance;
-    if (appearance?.portrait) appearance.portrait = `${appearance.portrait.split('?')[0]}?v=${template.type === 'specter' ? '20261208-clean' : '20261207-navy'}`;
+    if (appearance?.portrait) appearance.portrait = `${appearance.portrait.split('?')[0]}?v=${portraitVersions[template.type] ?? '20261207-navy'}`;
   }
   const spellArt = new Set(`fire-shot burning-hands reckless fire-cube armageddon
     liquid-membrane rain ice-arrow deep-freeze lake-spirit

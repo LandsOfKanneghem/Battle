@@ -203,5 +203,12 @@
       128,
       128
     ]
+  },
+  "portrait-zombie": {
+    "sheet": "zombie.png",
+    "size": [
+      144,
+      144
+    ]
   }
 }

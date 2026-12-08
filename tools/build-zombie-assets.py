@@ -5,6 +5,7 @@ from pathlib import Path
 from statistics import median
 from PIL import Image
 from skeleton_anchors import support_anchor
+from portrait_art import portrait_image
 ROOT=Path(__file__).resolve().parents[1];ART=ROOT/'assets/homm2'
 source=Image.open(ART/'sources/zombie/approved-atlas.png').convert('RGBA')
 W,H,SCALE,GROUND=288,224,1.2,190
@@ -58,7 +59,6 @@ for direction in range(3):
 # Walking and attack share one registration per facing. The old attack anchor
 # was a single foot, which put the front/rear torso beside the tile centre.
 # Leave side art, the already-centred fall/corpses and portrait unchanged.
-portrait_pose=rows[4][0]
 for direction in (1,2):
     dx=round(W/2-torso_x(rows[direction+3][0]))
     for row in (direction,direction+3):
@@ -78,8 +78,5 @@ for direction,name in enumerate(('right','down','up')):
     rows[direction+6][-1].save(ART/f'corpses/zombie-{name}.png',optimize=True)
     if direction==0:standing.crop((72,26,216,198)).save(ROOT/'assets/map-editor/mobs/zombie.png',optimize=True)
 atlas.save(ART/'animations/zombie-centered.png',optimize=True);deaths.save(ART/'deaths/zombie.png',optimize=True)
-portrait=Image.new('RGB',(144,144))
-for y in range(144):portrait.paste((round(6*(1-y/143)),round(28*(1-y/143))+4,round(60*(1-y/143))+16),(0,y,144,y+1))
-face=portrait_pose.crop((91,38,197,141)).resize((144,140),Image.Resampling.NEAREST)
-portrait.paste(face,(0,4),face.getchannel('A'));portrait.save(ART/'portraits/portrait-zombie.png',optimize=True)
+portrait_image('portrait-zombie').save(ART/'portraits/portrait-zombie.png',optimize=True)
 print('Packed Zombie: 3 directions, 8 walk/attack/death frames, corpses, idle and portrait.')

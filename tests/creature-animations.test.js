@@ -630,10 +630,10 @@ test('Vampire transforms once per route, flies two cells and returns before unlo
   ctx.activeMover=()=>unit;ctx.updatePanel=()=>{};ctx.renderPosition=()=>{};
   Object.assign(ctx.gameState,{isMoving:true,stepQueue:[{x:3,y:2},{x:4,y:2}],canTraverse:()=>true,entryCost:()=>1});
   ctx.takeStep();assert.equal(unit.svg.dataset.animation,'travelStart');assert.equal(unit.mp,5);assert.equal(unit.position.x,2);
-  advance(320);assert.equal(unit.svg.dataset.animation,'walk');assert.equal(unit.position.x,3);assert.equal(unit.mp,4);
+  advance(720);assert.equal(unit.svg.dataset.animation,'walk');assert.equal(unit.position.x,3);assert.equal(unit.mp,4);
   advance(360);assert.equal(unit.svg.dataset.animation,'walk');assert.equal(unit.position.x,4);assert.equal(unit.mp,3);
   advance(360);assert.equal(unit.svg.dataset.animation,'travelEnd');assert(ctx.gameState.isMoving);
-  advance(320);assert.equal(unit.svg.dataset.animation,'idle');assert(!ctx.gameState.isMoving);
+  advance(720);assert.equal(unit.svg.dataset.animation,'idle');assert(!ctx.gameState.isMoving);
   assert.equal(unit.mp,3);assert.equal(unit.position.x,4);
 });
 
@@ -643,9 +643,9 @@ test('Vampire returns to human form on a blocked route without paying for blocke
   ctx.activeMover=()=>unit;ctx.updatePanel=()=>{};ctx.renderPosition=()=>{};ctx.clearHighlight=()=>{};
   ctx.gameState.keyOf=p=>`${p.x},${p.y}`;
   Object.assign(ctx.gameState,{isMoving:true,stepQueue:[{x:3,y:2},{x:4,y:2}],canTraverse:()=>true,entryCost:()=>1});
-  ctx.takeStep();advance(320);ctx.gameState.canTraverse=()=>false;advance(360);
+  ctx.takeStep();advance(720);ctx.gameState.canTraverse=()=>false;advance(360);
   assert.equal(unit.svg.dataset.animation,'travelEnd');assert.equal(unit.position.x,3);assert.equal(unit.mp,4);
-  advance(320);assert(!ctx.gameState.isMoving);assert.equal(unit.svg.dataset.animation,'idle');
+  advance(720);assert(!ctx.gameState.isMoving);assert.equal(unit.svg.dataset.animation,'idle');
 });
 
 test('Vampire transformation callbacks cannot survive death, reset or a changed turn',()=>{
@@ -656,16 +656,16 @@ test('Vampire transformation callbacks cannot survive death, reset or a changed 
     if(reason==='reset')ctx.resetCreatureAnimations();
     if(reason==='turn')ctx.gameState.turnVersion++;
     advance(1000);assert.equal(called,0,reason);assert.equal(unit.svg.dataset.animation,'idle');
-    unit.hp=30;assert(ctx.playCreatureTravelStart(unit,{x:3,y:2},()=>called++),reason);advance(320);assert.equal(called,1);
+    unit.hp=30;assert(ctx.playCreatureTravelStart(unit,{x:3,y:2},()=>called++),reason);advance(720);assert.equal(called,1);
     // Even a completed transform waiting between steps is cleared by reset.
     ctx.resetCreatureAnimations();assert(ctx.playCreatureTravelStart(unit,{x:3,y:2},()=>{}));
   }
 });
 
-test('Suppressed Vampire polymorph disables bat transformation and uses the human pose for ground movement',()=>{
+test('Heavy suppresses flight rules without disabling Vampire bat transformation or its visual flight',()=>{
  const {ctx,create,advance}=setup(),unit=create('vampire');unit.states[0].suppressed=true;
- assert.equal(ctx.playCreatureTravelStart(unit,{x:3,y:2},()=>{}),false);
- unit.position={x:3,y:2};let done=0;assert(ctx.playCreatureWalk(unit,{x:2,y:2},()=>done++));
- assert.equal(unit.svg.dataset.animation,'groundWalk');assert.equal(unit.svg.dataset.animationFrame,72);advance(360);assert.equal(done,1);
- unit.states[0].suppressed=false;assert(ctx.playCreatureTravelStart(unit,{x:4,y:2},()=>done++));advance(320);assert.equal(done,2);
+ let done=0;assert(ctx.playCreatureTravelStart(unit,{x:3,y:2},()=>done++));advance(720);assert.equal(done,1);
+ unit.position={x:3,y:2};assert(ctx.playCreatureWalk(unit,{x:2,y:2},()=>done++));
+ assert.equal(unit.svg.dataset.animation,'walk');assert.equal(unit.svg.dataset.animationFrame,0);advance(360);assert.equal(done,2);
+ assert(ctx.playCreatureTravelEnd(unit,()=>done++));advance(720);assert.equal(done,3);assert.equal(unit.svg.dataset.animation,'idle');
 });

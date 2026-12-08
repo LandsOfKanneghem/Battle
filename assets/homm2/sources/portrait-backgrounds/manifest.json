@@ -210,5 +210,12 @@
       144,
       144
     ]
+  },
+  "portrait-vampire": {
+    "sheet": "vampire.png",
+    "size": [
+      144,
+      144
+    ]
   }
 }

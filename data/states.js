@@ -113,7 +113,8 @@ const POLYMORPH_BAT = {
   description: 'Цель в любой момент может превратиться в летучую мышь.',
   mpBonus: 0, initiativeBonus: 0, casterName: '', suppressed: false,
   overrides: [], neutralizes: [], blocks: [], permanent: true, unremovable: true,
-  icon: '<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" fill="#000"/><image href="assets/map-editor/mobs/bat-vampire.png" x="0" y="-7" width="64" height="77"/></svg>'
+  iconPath: 'assets/homm2/states/state-polymorph-bat.png',
+  icon: '<svg viewBox="0 0 64 64" aria-hidden="true"><image href="assets/homm2/states/state-polymorph-bat.png" width="64" height="64"/></svg>'
 };
 const OLD_AGE = {
   id: 'old-age', name: 'Старость', duration: 2, mpBonus: 0, initiativeBonus: 0,
@@ -204,7 +205,8 @@ const STATE_INTERACTION_NOTES = {
   heavy: ['Подавляет Левитацию, Полёт и Полиморф - Летучая мышь, но не снимает их. После снятия Тяжести они возобновляются, если ещё действуют.',
     'Блокирует притягивание языком и отталкивание, но не телепортацию.'],
   'polymorph-bat': ['Перманентное неснимаемое состояние. Под Тяжестью временно не действует; после её снятия полёт возобновляется.',
-    'Позволяет пролетать над водой, существами и объектами. Остановка — только на свободной суше. Стены и границы карты непроходимы.'],
+    'Позволяет пролетать над водой, существами и объектами. Остановка — только на свободной суше. Стены и границы карты непроходимы.',
+    'Под Тяжестью превращение и облик мыши сохраняются; запрещён только перелёт препятствий и воды.'],
   flight: ['Постоянное неснимаемое состояние. Под Тяжестью временно не действует, как Левитация.'],
   levitation: ['Под Тяжестью не действует, но её длительность продолжает отсчитываться.',
     'Если Лёгкость перекрыла Тяжесть, Левитация снова действует.'],

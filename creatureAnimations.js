@@ -144,10 +144,7 @@
   }
 
   window.playCreatureWalk = function(entity, from, onDone) {
-    const config = configFor(entity);
-    const action = config?.travelRequiresState && !window.hasActiveState?.(entity, config.travelRequiresState)
-      ? 'groundWalk' : 'walk';
-    const state = play(entity, action, from, entity.position, config?.stepDuration, onDone);
+    const state = play(entity, 'walk', from, entity.position, configFor(entity)?.stepDuration, onDone);
     if (!state) return false;
     const cells = window.gameState.cells, width = window.gameState.SIZE;
     const source = cells[from.y * width + from.x].getBoundingClientRect();
@@ -164,7 +161,6 @@
   window.playCreatureTravelStart = function(entity, target, onDone) {
     const state = states.get(entity?.svg);
     if (!state?.config.travelTransformDuration || state.travelForm) return false;
-    if (state.config.travelRequiresState && !window.hasActiveState?.(entity, state.config.travelRequiresState)) return false;
     state.travelForm = true;
     travelForms.add(state);
     const played = play(entity, 'travelStart', entity.position, target,

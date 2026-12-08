@@ -52,7 +52,8 @@ window.gameState = {
   // Утилиты читают актуальные свойства контейнера, а не снимки при загрузке скрипта.
   keyOf: ({ x, y }) => `${x},${y}`,
   isWater: terrain => terrain === 'deep-water' || terrain === 'shallow-water',
-  isFlying: entity => !!entity?.states && !!window.hasActiveState?.(entity, 'flight'),
+  isFlying: entity => !!entity?.states && (!!window.hasActiveState?.(entity, 'flight')
+    || !!window.hasActiveState?.(entity, 'polymorph-bat')),
   entryCost(point, entity = gameState.activeEntity()) {
     const terrain = gameState.terrain.get(gameState.keyOf(point));
     if (gameState.isWater(terrain)) {

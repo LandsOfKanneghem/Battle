@@ -34,7 +34,7 @@ const WET = {
 const HEAVY = {
   id: 'heavy', name: 'Тяжесть', mpBonus: 0, initiativeBonus: 0,
   description: 'Цель нельзя двигать, цель не может использовать любые формы прыжков, левитации и полета. При этом цель может телепортироваться и быть телепортирована, а также перемещаться под землей.', duration: 2, casterName: '', suppressed: false,
-  overrides: ['light', 'levitation', 'flight'], neutralizes: [], blocks: [], permanent: false, innate: false,
+  overrides: ['light', 'levitation', 'flight', 'polymorph-bat'], neutralizes: [], blocks: [], permanent: false, innate: false,
   icon: `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M15 14 V10 Q15 4 20 4 Q25 4 25 10 V14" fill="none" stroke="#c5c9ce" stroke-width="4"/><path d="M11 14 H29 L35 35 H5 Z" fill="#57616e" stroke="#bbc4cf" stroke-width="2"/><path d="M20 18 V29 M15 24 L20 29 L25 24" fill="none" stroke="#e5e9ef" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`
 };
 const LIGHT = {
@@ -108,6 +108,13 @@ const FLIGHT = {
   iconPath: 'assets/homm2/states/state-flight.png?v=20261207-angel-wings',
   icon: '<svg viewBox="0 0 64 64" aria-hidden="true"><image href="assets/homm2/states/state-flight.png?v=20261207-angel-wings" width="64" height="64"/></svg>'
 };
+const POLYMORPH_BAT = {
+  id: 'polymorph-bat', name: 'Полиморф - Летучая мышь', duration: 0,
+  description: 'Цель в любой момент может превратиться в летучую мышь.',
+  mpBonus: 0, initiativeBonus: 0, casterName: '', suppressed: false,
+  overrides: [], neutralizes: [], blocks: [], permanent: true, unremovable: true,
+  icon: '<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" fill="#000"/><image href="assets/map-editor/mobs/bat-vampire.png" x="0" y="-7" width="64" height="77"/></svg>'
+};
 const OLD_AGE = {
   id: 'old-age', name: 'Старость', duration: 2, mpBonus: 0, initiativeBonus: 0,
   description: 'Понижает все базовые характеристики живого существа на 2 ед.',
@@ -169,7 +176,7 @@ const FEAR = {
   casterName: '', suppressed: false, overrides: [], neutralizes: [], blocks: [], permanent: false, innate: false,
   icon: '<svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" fill="#000"/><path d="M10 10Q20 1 30 10L32 25Q29 36 20 37Q11 36 8 25Z" fill="#6d617e"/><ellipse cx="14" cy="16" rx="4" ry="5" fill="#fff"/><ellipse cx="26" cy="16" rx="4" ry="5" fill="#fff"/><ellipse cx="20" cy="28" rx="5" ry="7" fill="#150c22"/></svg>'
 };
-const stateTypes = new Map([[FEAR.id, FEAR], [PHOTOPHOBIA.id, PHOTOPHOBIA], [SHADOW_INVISIBILITY.id, SHADOW_INVISIBILITY], [FLIGHT.id, FLIGHT], [DISARMED.id, DISARMED], [MAIMED.id, MAIMED], [WEAK_POISON.id, WEAK_POISON], [INVISIBILITY.id, INVISIBILITY], [SHARP_SHELL.id, SHARP_SHELL], [OLD_AGE.id, OLD_AGE], [LEVITATION.id, LEVITATION], [WATER_ENTITY.id, WATER_ENTITY], [SPEED.id, SPEED], [SLOWNESS.id, SLOWNESS], [FREEZE.id, FREEZE], [BURNING.id, BURNING], [WET.id, WET], [HEAVY.id, HEAVY], [LIGHT.id, LIGHT], [CHILL.id, CHILL], [ADRENALINE.id, ADRENALINE], [ADRENALINE_CRASH.id, ADRENALINE_CRASH], [WEAKNESS.id, WEAKNESS], [EXHAUSTION.id, EXHAUSTION], [VIGOR.id, VIGOR], [BLEEDING.id, BLEEDING]]);
+const stateTypes = new Map([[POLYMORPH_BAT.id, POLYMORPH_BAT], [FEAR.id, FEAR], [PHOTOPHOBIA.id, PHOTOPHOBIA], [SHADOW_INVISIBILITY.id, SHADOW_INVISIBILITY], [FLIGHT.id, FLIGHT], [DISARMED.id, DISARMED], [MAIMED.id, MAIMED], [WEAK_POISON.id, WEAK_POISON], [INVISIBILITY.id, INVISIBILITY], [SHARP_SHELL.id, SHARP_SHELL], [OLD_AGE.id, OLD_AGE], [LEVITATION.id, LEVITATION], [WATER_ENTITY.id, WATER_ENTITY], [SPEED.id, SPEED], [SLOWNESS.id, SLOWNESS], [FREEZE.id, FREEZE], [BURNING.id, BURNING], [WET.id, WET], [HEAVY.id, HEAVY], [LIGHT.id, LIGHT], [CHILL.id, CHILL], [ADRENALINE.id, ADRENALINE], [ADRENALINE_CRASH.id, ADRENALINE_CRASH], [WEAKNESS.id, WEAKNESS], [EXHAUSTION.id, EXHAUSTION], [VIGOR.id, VIGOR], [BLEEDING.id, BLEEDING]]);
 
 // Дополнительные связи, заданные специальными правилами боя, а не массивами overrides/blocks.
 const STATE_INTERACTION_NOTES = {
@@ -194,8 +201,10 @@ const STATE_INTERACTION_NOTES = {
   burning: ['Заморозка защищает от тиков урона.', 'Опаляющие руки снимают Влагу, Охлаждение и Заморозку перед наложением Горения.'],
   wet: ['Опаляющие руки снимают Влагу после нанесения урона.'],
   chill: ['Опаляющие руки снимают Охлаждение после нанесения урона.'],
-  heavy: ['Подавляет Левитацию и Полёт, но не снимает их. После снятия Тяжести они возобновляются, если ещё действуют.',
+  heavy: ['Подавляет Левитацию, Полёт и Полиморф - Летучая мышь, но не снимает их. После снятия Тяжести они возобновляются, если ещё действуют.',
     'Блокирует притягивание языком и отталкивание, но не телепортацию.'],
+  'polymorph-bat': ['Перманентное неснимаемое состояние. Под Тяжестью временно не действует; после её снятия полёт возобновляется.',
+    'Позволяет пролетать над водой, существами и объектами. Остановка — только на свободной суше. Стены и границы карты непроходимы.'],
   flight: ['Постоянное неснимаемое состояние. Под Тяжестью временно не действует, как Левитация.'],
   levitation: ['Под Тяжестью не действует, но её длительность продолжает отсчитываться.',
     'Если Лёгкость перекрыла Тяжесть, Левитация снова действует.'],

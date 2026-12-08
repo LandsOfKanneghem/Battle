@@ -18,7 +18,7 @@
   const los = (from, to, world) => window.checkLOS(from, to, world.actor.id, occupants(world));
   const land = (point, world) => !world.map.isWater(world.map.terrain.get(world.map.keyOf(point)));
   const landing = (point, world) => land(point, world) && free(point, world);
-  const traversable = (point, world) => free(point, world) || (active(world.actor, 'flight')
+  const traversable = (point, world) => free(point, world) || (world.map.isFlying(world.actor)
     && point.x >= 0 && point.x < world.map.SIZE && point.y >= 0 && point.y < world.map.HEIGHT
     && Number.isFinite(world.map.entryCost(point, world.actor)));
   function canAttack(world, spell) {

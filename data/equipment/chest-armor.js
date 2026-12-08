@@ -1,5 +1,10 @@
 // Определения предметов; экземпляры и прочность создаются отдельно.
 Object.assign(window.EQUIPMENT_ITEMS, {
+  "vampire-breastplate": {
+    "id": "vampire-breastplate", "name": "Нагрудник вампира", "armorType": "light",
+    "itemType": "Нагрудная броня", "allowedSlots": ["chest"],
+    "iconPath": "assets/equipment/light-chest.png", "ac": 2, "maxDurability": 8, "spellFailure": 0,
+  },
   "patched-tunic": {
     "id": "patched-tunic",
     "name": "Латаная туника",

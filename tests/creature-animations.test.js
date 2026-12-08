@@ -25,13 +25,13 @@ function setup() {
     gameState: { battleVersion: 1, turnVersion: 1, SIZE: 12, entities: [],
       battlefield: { classList: { remove() {} } },
       cells: Array.from({ length: 144 }, (_, i) => ({ getBoundingClientRect: () => ({ left: i % 12 * 48, top: Math.floor(i / 12) * 48 }) })) } };
-  ctx.window = ctx; vm.createContext(ctx);
+  ctx.window = ctx; ctx.hasActiveState=(unit,id)=>(unit.states??[]).some(s=>s.id===id&&!s.suppressed); vm.createContext(ctx);
   ctx.gameState.canTraverse = (...args) => ctx.gameState.isFree(...args);
   ctx.gameState.isFlying = () => false;
-  for (const file of ['data/creatures/wolf.js', 'data/creatures/black-wolf.js', 'data/creatures/dragon-turtle.js',
+  for (const file of ['data/equipment.js', 'data/equipment/chest-armor.js', 'data/creatures/wolf.js', 'data/creatures/black-wolf.js', 'data/creatures/dragon-turtle.js',
     'data/creatures/hill-giant.js', 'data/creatures/giant-toad.js', 'data/creatures/lake-spirit.js', 'data/creatures/shadow.js', 'data/creatures/ghost-monk.js', 'data/creatures/rogue.js', 'data/creatures/skeleton.js', 'data/creatures/zombie.js', 'data/creatures/vampire.js', 'data/creatures/bat.js', 'creatureAnimations.js']) vm.runInContext(fs.readFileSync(path.join(root, file), 'utf8'), ctx);
   const create = (type = 'wolf') => {
-    const entity = { id: type, type, hp: 30, mp: 5, position: { x: 2, y: 2 }, svg: ctx.createCreatureSvg(type) };
+    const entity = { id: type, type, hp: 30, mp: 5, states: type==='vampire'?[{id:'polymorph-bat',permanent:true}]:[], position: { x: 2, y: 2 }, svg: ctx.createCreatureSvg(type) };
     ctx.gameState.entities.push(entity); return entity;
   };
   function advance(ms) {
@@ -660,4 +660,12 @@ test('Vampire transformation callbacks cannot survive death, reset or a changed 
     // Even a completed transform waiting between steps is cleared by reset.
     ctx.resetCreatureAnimations();assert(ctx.playCreatureTravelStart(unit,{x:3,y:2},()=>{}));
   }
+});
+
+test('Suppressed Vampire polymorph disables bat transformation and uses the human pose for ground movement',()=>{
+ const {ctx,create,advance}=setup(),unit=create('vampire');unit.states[0].suppressed=true;
+ assert.equal(ctx.playCreatureTravelStart(unit,{x:3,y:2},()=>{}),false);
+ unit.position={x:3,y:2};let done=0;assert(ctx.playCreatureWalk(unit,{x:2,y:2},()=>done++));
+ assert.equal(unit.svg.dataset.animation,'groundWalk');assert.equal(unit.svg.dataset.animationFrame,72);advance(360);assert.equal(done,1);
+ unit.states[0].suppressed=false;assert(ctx.playCreatureTravelStart(unit,{x:4,y:2},()=>done++));advance(320);assert.equal(done,2);
 });

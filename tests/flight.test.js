@@ -90,3 +90,32 @@ test('A concealed occupant cannot become the final landing or strand Flight abov
  state.isMoving=true;state.stepQueue=[{x:2,y:1},{x:3,y:1},{x:4,y:1}];const mp=bat.mp;ctx.takeStep();
  assert.equal(bat.position.x,1);assert.equal(bat.mp,mp);assert(!state.isMoving);
 });
+
+test('Vampire polymorph is permanent, unremovable, suppressed by Heavy and restored afterwards',()=>{
+ const {ctx,state,bat:vampire}=setup('vampire');const id='polymorph-bat';const effect=vampire.states.find(s=>s.id===id);
+ assert(effect);assert.equal(effect.name,'Полиморф - Летучая мышь');assert(effect.permanent&&effect.unremovable);assert(state.isFlying(vampire));
+ ctx.removeState(vampire,id);for(let i=0;i<30;i++)ctx.tickCasterEffects(vampire.id);assert(state.isFlying(vampire));
+ ctx.applyState(vampire,{id:'heavy',duration:2,casterId:'enemy'});assert(!state.isFlying(vampire));assert(effect.suppressed);assert(vampire.states.includes(effect));
+ ctx.removeState(vampire,'heavy');assert(state.isFlying(vampire));assert(!effect.suppressed);
+ ctx.applyState(vampire,{id:'heavy',duration:2,casterId:'enemy'});ctx.applyState(vampire,{id:'light',duration:2,casterId:'ally'});assert(state.isFlying(vampire));
+});
+test('Vampire polymorph crosses occupied cells and water, needs a free dry landing and enough MP, never crosses walls',()=>{
+ const {ctx,state,bat:vampire,timers}=setup('vampire');state.obstacles.set('2,1','crate');state.entities.push(ctx.createCreature('wolf',{x:3,y:1}));state.terrain.set('4,1','deep-water');
+ for(let y=0;y<12;y++)for(let x=0;x<12;x++)if(y!==1)state.terrain.set(`${x},${y}`,'void');
+ const dest={x:5,y:1};const path=ctx.buildPath(vampire.position,dest,vampire);assert.equal(path.length,4);assert(state.canStop(dest,vampire));
+ for(const point of path.slice(0,3)){assert(state.canTraverse(point,vampire));assert(!state.canStop(point,vampire));assert.equal(ctx.buildPath(vampire.position,point,vampire),null);}
+ assert(!state.canTraverse({x:1,y:0},vampire));assert(!state.canTraverse({x:-1,y:1},vampire));
+ state.isMoving=true;state.stepQueue=path.map(p=>({...p}));vampire.mp=3;ctx.takeStep();assert.equal(vampire.position.x,1);assert.equal(vampire.mp,3);
+ state.isMoving=true;state.stepQueue=path.map(p=>({...p}));vampire.mp=4;ctx.takeStep();while(timers.length)timers.shift()();assert.equal(vampire.position.x,5);assert.equal(vampire.mp,0);
+ vampire.position={x:1,y:1};ctx.applyState(vampire,{id:'heavy',duration:2});assert.equal(ctx.buildPath(vampire.position,dest,vampire),null);
+});
+test('Vampire breastplate equips one independent2AC source with8 durability, worn and broken by actual hits',()=>{
+ const {ctx,state,bat:vampire}=setup('vampire');const other=ctx.createCreature('vampire',{x:8,y:8});
+ const chest=vampire.Equipment.chest;assert(chest);assert.equal(chest.id,'vampire-breastplate');assert.equal(chest.ac,2);assert.equal(chest.durability,8);
+ assert.equal(ctx.getEffectiveStat(vampire,'sfc'),0,'breastplate must not add an unrequested casting penalty');
+ assert.equal(vampire.armorSources[0],chest);assert.equal(ctx.getEffectiveStat(vampire,'ac'),2);assert.notEqual(chest,other.Equipment.chest);
+ const hit={damage:4,damageType:'physical',abilityType:'weapon-strike',noCrit:true};const hp=vampire.hp;
+ for(let i=0;i<8;i++){assert.equal(ctx.spellDamage(hit,vampire),2);ctx.applyDamage(hit,vampire);assert.equal(chest.durability,7-i);}
+ assert.equal(vampire.hp,hp-16);assert.equal(ctx.getEffectiveStat(vampire,'ac'),0);ctx.applyDamage(hit,vampire);assert.equal(vampire.hp,hp-20);
+ assert.equal(other.Equipment.chest.durability,8);assert.equal(ctx.EQUIPMENT_ITEMS['vampire-breastplate'].durability,undefined);
+});

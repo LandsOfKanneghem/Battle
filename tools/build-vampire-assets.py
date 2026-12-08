@@ -22,11 +22,25 @@ def transform(human,animal,amount):
             out.putpixel((x,y),pick.getpixel((x,y)))
     return out
 
-def ash(standing,step):
+def ash_pile():
+    # A low mound of fine grey grains at the original ground anchor.
+    out=Image.new('RGBA',(W,H))
+    for x in range(96,193):
+        distance=abs(x-144)/46
+        height=round(16*max(0,1-distance**1.5))
+        top=GROUND+4-height+(hash_pixel(x,7)%3-1)
+        for y in range(top,GROUND+5):
+            rank=hash_pixel(x,y)/65535
+            if distance>1 or (y==top and rank<.25):continue
+            shade=round(62+65*(GROUND+5-y)/max(height,1)+rank*34)
+            out.putpixel((x,y),(shade,shade,shade,255))
+    return out
+
+def ash(standing,step,pile):
     grey=ImageOps.grayscale(standing).convert('RGBA');grey.putalpha(standing.getchannel('A'))
     if step==0:return grey
     out=Image.new('RGBA',(W,H))
-    if step==7:return out
+    if step==7:return pile.copy()
     box=standing.getbbox();progress=[0,.10,.27,.47,.68,.86,.98,1][step]
     for y in range(box[1],box[3]):
         for x in range(box[0],box[2]):
@@ -39,9 +53,18 @@ def ash(standing,step):
             xx=x+round((rank-.5)*(10+18*elapsed));yy=y+round(10+elapsed*180)
             if yy<GROUND+5 and 0<=xx<W:
                 out.putpixel((xx,yy),(p[0],p[1],p[2],round(p[3]*(1-elapsed))))
-    return out
+    # Settled grains accumulate under the falling dust without a final pop.
+    deposit=Image.new('RGBA',(W,H))
+    for y in range(H):
+        for x in range(W):
+            p=pile.getpixel((x,y))
+            if p[3] and hash_pixel(x+719,y)/65535<progress**2:
+                deposit.putpixel((x,y),p)
+    deposit.alpha_composite(out)
+    return deposit
 
 idles=[]
+pile=ash_pile()
 for direction in range(3):
     row=source.crop((0,round(direction*source.height/6),source.width,round((direction+1)*source.height/6)))
     pix=row.load();remaining={(x,y) for y in range(row.height) for x in range(row.width) if pix[x,y][3]>=64};groups=[]
@@ -73,9 +96,10 @@ for direction in range(3):
         frame=Image.new('RGBA',(W,H));frame.paste(bat.crop((x,y,x+144,y+172)),(72,26));flight.append(frame);put(frame,direction*8+i)
     for i in range(8):
         put(transform(standing,flight[0],i/7),48+direction*8+i)
-        deaths.paste(ash(standing,i),(i*W,direction*H))
+        deaths.paste(ash(standing,i,pile),(i*W,direction*H))
     if direction==0:standing.crop((72,26,216,198)).save(ROOT/'assets/map-editor/mobs/vampire.png',optimize=True)
-atlas.save(ART/'animations/vampire.png',optimize=True);deaths.save(ART/'deaths/vampire.png',optimize=True)
+atlas.save(ART/'animations/vampire.png',optimize=True);deaths.save(ART/'deaths/vampire-ash.png',optimize=True)
+pile.save(ART/'corpses/vampire-ash.png',optimize=True)
 portrait=Image.new('RGB',(144,144))
 for y in range(144):portrait.paste((5,round(25*(1-y/143))+4,round(58*(1-y/143))+15),(0,y,144,y+1))
 head=idles[1].crop((96,34,192,132)).resize((144,147),Image.Resampling.NEAREST);portrait.paste(head,(0,0),head.getchannel('A'));portrait.save(ART/'portraits/portrait-vampire.png',optimize=True)

@@ -57,6 +57,11 @@ atlas = Image.new('RGBA', (W * 8, H * 7))
 deaths = Image.new('RGBA', (W * 8, H * 3))
 for direction, name in enumerate(('right', 'down', 'up')):
     standing = pose(idle, direction, 0, 'idle', direction)
+    if direction == 1:
+        # Raising the front guard must not move the planted foot or change
+        # the registration of the already approved sword-attack frames.
+        reference = pose(walk, 0, direction, 'walk', direction)
+        standing = anchored_attack([standing], reference, name)[0]
     atlas.alpha_composite(standing, (direction * W, 6 * H))
     if direction == 0:
         standing.crop((72, 26, 216, 198)).save(ROOT / 'assets/map-editor/mobs/skeleton.png', optimize=True)
@@ -79,7 +84,7 @@ for direction, name in ((1, 'down'), (2, 'up')):
     standing = atlas.crop((direction * W, 6 * H, (direction + 1) * W, 7 * H))
     for column, frame in enumerate(anchored_attack(frames, standing, name)):
         atlas.paste(frame, (column * W, row * H))
-atlas.save(ART / 'animations/skeleton-anchored-attack.png', optimize=True)
+atlas.save(ART / 'animations/skeleton-front-guard.png', optimize=True)
 deaths.save(ART / 'deaths/skeleton.png', optimize=True)
 portrait_image('portrait-skeleton').save(ART / 'portraits/portrait-skeleton.png', optimize=True)
 print('Packed Skeleton ready poses, side/MM7 walk and cut, collapse, bone piles and portrait.')

@@ -56,6 +56,14 @@ window.takeStep = function() {
   const mover = window.activeMover();
   if (!window.gameState.isMoving || !mover || window.gameState.stepQueue.length === 0) return;
   const next = window.gameState.stepQueue[0];
+  function finishMovement() {
+    const done = () => {
+      window.gameState.isMoving = false;
+      window.gameState.battlefield.classList.remove('moving');
+      window.updatePanel();
+    };
+    if (!window.playCreatureTravelEnd?.(mover, done)) done();
+  }
   // Маршрут строился по известным препятствиям; перед шагом проверяем настоящую занятость.
   if (!window.gameState.canTraverse(next, mover) || (window.gameState.isFlying(mover)
       && !window.gameState.canFinishCrossing(window.gameState.stepQueue, mover))) {
@@ -63,21 +71,21 @@ window.takeStep = function() {
       && window.gameState.keyOf(entity.position) === window.gameState.keyOf(next)
       && window.gameState.isHiddenFrom(entity, mover));
     window.gameState.stepQueue = [];
-    window.gameState.isMoving = false;
-    window.gameState.battlefield.classList.remove('moving');
     window.clearHighlight();
     if (blocker) {
       window.battleLog?.blocked();
       const cell = window.gameState.cells[mover.position.y * window.gameState.SIZE + mover.position.x];
       window.playBarrierAnimation?.(cell);
     }
-    window.updatePanel();
+    finishMovement();
     return;
   }
   if (window.gameState.entryCost(next, mover) > mover.mp) {
     window.gameState.stepQueue = [];
-    window.gameState.isMoving = false;
-    window.gameState.battlefield.classList.remove('moving');
+    finishMovement();
+    return;
+  }
+  if (window.playCreatureTravelStart?.(mover, next, () => window.takeStep())) {
     window.updatePanel();
     return;
   }
@@ -90,8 +98,7 @@ window.takeStep = function() {
       if (animated) window.takeStep();
       else window.scheduleBattleStep();
     } else {
-      window.gameState.isMoving = false;
-      window.gameState.battlefield.classList.remove('moving');
+      finishMovement();
     }
     window.updatePanel();
   }

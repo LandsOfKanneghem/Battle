@@ -537,6 +537,14 @@ const spellAnimationHandlers = {
     ctx.deps.playBiteAnimation(ctx.targetCell);
     ctx.setTimeout(ctx.finishCast, 500);
   },
+  'vampire-bite': ctx => {
+    let finished = false;
+    const finish = () => { if (!finished) { finished = true; ctx.finishCast(); } };
+    ctx.setTimeout(() => { ctx.deps.playBiteAnimation(ctx.targetCell); ctx.applyEffect(); }, 400);
+    window.playCreatureAttack?.(ctx.caster, ctx.target, finish);
+    // Also release the cast lock if reflection kills the caster at impact.
+    ctx.setTimeout(finish, 800);
+  },
   'zombie-bite': ctx => spellAnimationHandlers.bite(ctx),
   'bite': ctx => {
     if (window.playCreatureAttack?.(ctx.caster, ctx.target, () => {

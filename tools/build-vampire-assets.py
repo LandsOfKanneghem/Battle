@@ -1,0 +1,82 @@
+"""Pack Vampire attacks, existing bat flight, transformations and fine ash death."""
+from pathlib import Path
+from statistics import median
+from PIL import Image,ImageOps
+ROOT=Path(__file__).resolve().parents[1];ART=ROOT/'assets/homm2'
+W,H,GROUND=288,224,190
+source=Image.open(ART/'sources/vampire/attack-reference.png').convert('RGBA')
+bat=Image.open(ART/'animations/bat-vampire.png').convert('RGBA')
+atlas=Image.new('RGBA',(W*8,H*10));deaths=Image.new('RGBA',(W*8,H*3))
+
+def put(im,index):atlas.paste(im,(index%8*W,index//8*H))
+def hash_pixel(x,y):
+    n=((x+1)*0x45d9f3b)^((y+1)*0x27d4eb2d)
+    n=((n^(n>>16))*0x45d9f3b)&0xffffffff
+    return (n^(n>>16))&65535
+
+def transform(human,animal,amount):
+    out=Image.new('RGBA',(W,H))
+    for y in range(H):
+        for x in range(W):
+            pick=animal if hash_pixel(x,y)/65535<amount else human
+            out.putpixel((x,y),pick.getpixel((x,y)))
+    return out
+
+def ash(standing,step):
+    grey=ImageOps.grayscale(standing).convert('RGBA');grey.putalpha(standing.getchannel('A'))
+    if step==0:return grey
+    out=Image.new('RGBA',(W,H))
+    if step==7:return out
+    box=standing.getbbox();progress=[0,.10,.27,.47,.68,.86,.98,1][step]
+    for y in range(box[1],box[3]):
+        for x in range(box[0],box[2]):
+            p=grey.getpixel((x,y))
+            if not p[3]:continue
+            rank=hash_pixel(x,y)/65535
+            release=.55*(1-(y-box[1])/(box[3]-box[1]))+.45*rank
+            if release>progress:out.putpixel((x,y),p);continue
+            elapsed=progress-release
+            xx=x+round((rank-.5)*(10+18*elapsed));yy=y+round(10+elapsed*180)
+            if yy<GROUND+5 and 0<=xx<W:
+                out.putpixel((xx,yy),(p[0],p[1],p[2],round(p[3]*(1-elapsed))))
+    return out
+
+idles=[]
+for direction in range(3):
+    row=source.crop((0,round(direction*source.height/6),source.width,round((direction+1)*source.height/6)))
+    pix=row.load();remaining={(x,y) for y in range(row.height) for x in range(row.width) if pix[x,y][3]>=64};groups=[]
+    while remaining:
+        todo=[remaining.pop()];group=[]
+        while todo:
+            x,y=todo.pop();group.append((x,y))
+            for dx in [-1,0,1]:
+                for dy in [-1,0,1]:
+                    point=(x+dx,y+dy)
+                    if point in remaining:remaining.remove(point);todo.append(point)
+        if len(group)>500:groups.append(group)
+    groups.sort(key=lambda g:min(x for x,y in g));assert len(groups)==8,(direction,len(groups))
+    frames=[]
+    for group in groups:
+        clean=Image.new('RGBA',row.size)
+        for point in group:clean.putpixel(point,pix[point])
+        pose=clean.crop(clean.getbbox());pose=pose.resize((round(pose.width*.9),round(pose.height*.9)),Image.Resampling.NEAREST)
+        feet=[x for y in range(pose.height-12,pose.height) for x in range(pose.width) if pose.getpixel((x,y))[3]>=100]
+        anchor=(min(feet)+max(feet))/2
+        frame=Image.new('RGBA',(W,H));frame.paste(pose,(round(W/2-anchor),GROUND-pose.height));frames.append(frame)
+    # Return to the exact ready pose, rather than a second slightly different drawing.
+    frames[-1]=frames[0].copy();standing=frames[0];idles.append(standing)
+    put(standing,72+direction)
+    for i,frame in enumerate(frames):put(frame,24+direction*8+i)
+    flight=[]
+    for i in range(6):
+        idx=direction*6+i;x=idx%6*144;y=idx//6*172
+        frame=Image.new('RGBA',(W,H));frame.paste(bat.crop((x,y,x+144,y+172)),(72,26));flight.append(frame);put(frame,direction*8+i)
+    for i in range(8):
+        put(transform(standing,flight[0],i/7),48+direction*8+i)
+        deaths.paste(ash(standing,i),(i*W,direction*H))
+    if direction==0:standing.crop((72,26,216,198)).save(ROOT/'assets/map-editor/mobs/vampire.png',optimize=True)
+atlas.save(ART/'animations/vampire.png',optimize=True);deaths.save(ART/'deaths/vampire.png',optimize=True)
+portrait=Image.new('RGB',(144,144))
+for y in range(144):portrait.paste((5,round(25*(1-y/143))+4,round(58*(1-y/143))+15),(0,y,144,y+1))
+head=idles[1].crop((96,34,192,132)).resize((144,147),Image.Resampling.NEAREST);portrait.paste(head,(0,0),head.getchannel('A'));portrait.save(ART/'portraits/portrait-vampire.png',optimize=True)
+print('Packed Vampire: two-handed bite, original bat flight, pixel transformation and grey ash death.')

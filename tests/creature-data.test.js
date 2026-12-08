@@ -624,3 +624,14 @@ test('Zombie has Skeleton stats and an independent ordinary bite without status 
   assert.equal(bite.abilityType, 'weapon-strike'); assert.equal(bite.stateId, undefined); assert.equal(bite.bleedChance, undefined);
   assert.notEqual(bite, other.availableSpells[0]); assert.notEqual(bite, skeleton.availableSpells[0]);
 });
+
+test('Vampire has Zombie stats and ordinary bite, with bat travel and no corpse',()=>{
+  const ctx=setup(),a=ctx.createCreature('vampire',{x:1,y:1}),b=ctx.createCreature('zombie',{x:2,y:1});
+  for(const key of ['level','maxHP','maxWP','maxAP','maxMP','maxHitCount','maxSpellCasts'])assert.equal(a[key],b[key],key);
+  assert.deepEqual(JSON.parse(JSON.stringify(a.attributes)),JSON.parse(JSON.stringify(b.attributes)));
+  const hit=a.availableSpells[0],base=b.availableSpells[0];
+  for(const key of ['abilityType','damageBase','damagePerStr','damageType','baseAccuracy','baseCritChance','range','apCost','maxUsesPerTurn'])assert.equal(hit[key],base[key],key);
+  assert.equal(hit.id,'vampire-bite');assert.equal(hit.stateId,undefined);assert.notEqual(hit,base);
+  assert.equal(ctx.CREATURE_TEMPLATES.vampire.appearance.death.corpseSprites,undefined);
+  assert.equal(ctx.CREATURE_TEMPLATES.vampire.appearance.death.mode,'animation');
+});

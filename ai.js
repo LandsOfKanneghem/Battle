@@ -219,13 +219,18 @@
 
   function aiMove(entity, path, version, onDone, stopForAttack = true) {
     let index = 0;
+    function finishMove(callback) {
+      const done = () => { if (current(entity, version)) callback(); };
+      if (!window.playCreatureTravelEnd?.(entity, done)) done();
+    }
     function step() {
       if (!current(entity, version)) return;
-      if (window.isFrozen(entity) || window.isFeared?.(entity)) { finishAITurn(entity, version); return; }
+      if (window.isFrozen(entity) || window.isFeared?.(entity)) { finishMove(() => finishAITurn(entity, version)); return; }
       const next = path[index];
       const cost = state().entryCost(next, entity);
       if (!state().canTraverse(next, entity) || cost > entity.mp || (state().isFlying(entity)
-          && !state().canFinishCrossing(path.slice(index), entity))) { finishAITurn(entity, version); return; }
+          && !state().canFinishCrossing(path.slice(index), entity))) { finishMove(() => finishAITurn(entity, version)); return; }
+      if (window.playCreatureTravelStart?.(entity, next, step)) return;
       const previous = { ...entity.position };
       entity.position = { ...next };
       entity.mp -= cost;
@@ -236,7 +241,7 @@
         if (!current(entity, version)) return;
         // Дальнобойное существо останавливается, как только появляется доступная атака.
         const onLand = state().canStop(next, entity);
-        if (index >= path.length || (stopForAttack && onLand && availablePairs(entity).length)) onDone();
+        if (index >= path.length || (stopForAttack && onLand && availablePairs(entity).length)) finishMove(onDone);
         else if (animated) step();
         else setTimeout(step, state().STEP_MS);
       }
@@ -282,6 +287,11 @@
     } else if (spell.fearWPThreshold !== undefined) {
       setTimeout(() => { if (current(caster, version)) applyEffect(); }, 480);
       if (!window.playCreatureAttack?.(caster, target.position, finish, 'gaze')) setTimeout(finish, 960);
+    } else if (spell.id === 'vampire-bite') {
+      setTimeout(() => {
+        if (current(caster, version)) { window.playBiteAnimation(cell); applyEffect(); }
+      }, 400);
+      if (!window.playCreatureAttack?.(caster, target.position, finish)) setTimeout(finish, 800);
     } else if (['bite', 'zombie-bite', 'poison-bite', 'boulder-smash', 'daggers-strike', 'axe-strike', 'skeleton-sword-strike'].includes(spell.id) && window.playCreatureAttack?.(caster, target.position, () => {
       window.playBiteAnimation(cell); finish();
     })) {

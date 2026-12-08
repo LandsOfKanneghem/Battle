@@ -29,7 +29,7 @@ function setup() {
   ctx.gameState.canTraverse = (...args) => ctx.gameState.isFree(...args);
   ctx.gameState.isFlying = () => false;
   for (const file of ['data/creatures/wolf.js', 'data/creatures/black-wolf.js', 'data/creatures/dragon-turtle.js',
-    'data/creatures/hill-giant.js', 'data/creatures/giant-toad.js', 'data/creatures/lake-spirit.js', 'data/creatures/shadow.js', 'data/creatures/ghost-monk.js', 'data/creatures/rogue.js', 'data/creatures/skeleton.js', 'data/creatures/bat.js', 'creatureAnimations.js']) vm.runInContext(fs.readFileSync(path.join(root, file), 'utf8'), ctx);
+    'data/creatures/hill-giant.js', 'data/creatures/giant-toad.js', 'data/creatures/lake-spirit.js', 'data/creatures/shadow.js', 'data/creatures/ghost-monk.js', 'data/creatures/rogue.js', 'data/creatures/skeleton.js', 'data/creatures/zombie.js', 'data/creatures/vampire.js', 'data/creatures/bat.js', 'creatureAnimations.js']) vm.runInContext(fs.readFileSync(path.join(root, file), 'utf8'), ctx);
   const create = (type = 'wolf') => {
     const entity = { id: type, type, hp: 30, mp: 5, position: { x: 2, y: 2 }, svg: ctx.createCreatureSvg(type) };
     ctx.gameState.entities.push(entity); return entity;
@@ -622,4 +622,42 @@ test('Bat alone animates its idle with the flying frames, pauses it for attacks 
   ctx.setCreatureFacing(bat,'down');assert.equal(bat.svg.image.children.length,2);
   ctx.resetCreatureAnimations();assert.equal(bat.svg.image.children.length,0);
   const image=fs.readFileSync(path.join(root,c.spriteSheet));assert.equal(image.readUInt32BE(16),c.frameWidth*c.columns);assert.equal(image.readUInt32BE(20),c.frameHeight*c.rows);
+});
+
+test('Vampire transforms once per route, flies two cells and returns before unlocking controls', () => {
+  const {ctx,create,advance}=setup(),unit=create('vampire');
+  vm.runInContext(fs.readFileSync(path.join(root,'movement.js'),'utf8'),ctx);
+  ctx.activeMover=()=>unit;ctx.updatePanel=()=>{};ctx.renderPosition=()=>{};
+  Object.assign(ctx.gameState,{isMoving:true,stepQueue:[{x:3,y:2},{x:4,y:2}],canTraverse:()=>true,entryCost:()=>1});
+  ctx.takeStep();assert.equal(unit.svg.dataset.animation,'travelStart');assert.equal(unit.mp,5);assert.equal(unit.position.x,2);
+  advance(320);assert.equal(unit.svg.dataset.animation,'walk');assert.equal(unit.position.x,3);assert.equal(unit.mp,4);
+  advance(360);assert.equal(unit.svg.dataset.animation,'walk');assert.equal(unit.position.x,4);assert.equal(unit.mp,3);
+  advance(360);assert.equal(unit.svg.dataset.animation,'travelEnd');assert(ctx.gameState.isMoving);
+  advance(320);assert.equal(unit.svg.dataset.animation,'idle');assert(!ctx.gameState.isMoving);
+  assert.equal(unit.mp,3);assert.equal(unit.position.x,4);
+});
+
+test('Vampire returns to human form on a blocked route without paying for blocked cells',()=>{
+  const {ctx,create,advance}=setup(),unit=create('vampire');
+  vm.runInContext(fs.readFileSync(path.join(root,'movement.js'),'utf8'),ctx);
+  ctx.activeMover=()=>unit;ctx.updatePanel=()=>{};ctx.renderPosition=()=>{};ctx.clearHighlight=()=>{};
+  ctx.gameState.keyOf=p=>`${p.x},${p.y}`;
+  Object.assign(ctx.gameState,{isMoving:true,stepQueue:[{x:3,y:2},{x:4,y:2}],canTraverse:()=>true,entryCost:()=>1});
+  ctx.takeStep();advance(320);ctx.gameState.canTraverse=()=>false;advance(360);
+  assert.equal(unit.svg.dataset.animation,'travelEnd');assert.equal(unit.position.x,3);assert.equal(unit.mp,4);
+  advance(320);assert(!ctx.gameState.isMoving);assert.equal(unit.svg.dataset.animation,'idle');
+});
+
+test('Vampire transformation callbacks cannot survive death, reset or a changed turn',()=>{
+  for(const reason of ['death','reset','turn']){
+    const {ctx,create,advance}=setup(),unit=create('vampire');let called=0;
+    assert(ctx.playCreatureTravelStart(unit,{x:3,y:2},()=>called++));
+    if(reason==='death'){unit.hp=0;ctx.stopCreatureAnimation(unit);}
+    if(reason==='reset')ctx.resetCreatureAnimations();
+    if(reason==='turn')ctx.gameState.turnVersion++;
+    advance(1000);assert.equal(called,0,reason);assert.equal(unit.svg.dataset.animation,'idle');
+    unit.hp=30;assert(ctx.playCreatureTravelStart(unit,{x:3,y:2},()=>called++),reason);advance(320);assert.equal(called,1);
+    // Even a completed transform waiting between steps is cleared by reset.
+    ctx.resetCreatureAnimations();assert(ctx.playCreatureTravelStart(unit,{x:3,y:2},()=>{}));
+  }
 });

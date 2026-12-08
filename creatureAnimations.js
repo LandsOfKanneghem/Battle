@@ -4,6 +4,8 @@
   const states = new WeakMap();
   const active = new Set();
   const animatedIdles = new Set();
+  const travelForms = new Set();
+  const clearTravel = state => { state.travelForm = false; travelForms.delete(state); };
   let maskSerial = 0;
   const configFor = entity => window.CREATURE_TEMPLATES?.[entity?.type]?.appearance?.animations;
 
@@ -88,7 +90,7 @@
     state.image.addEventListener('error', () => {
       // An unavailable optional atlas falls back to the original static artwork.
       const onDone = state.onDone;
-      stop(state, false); states.delete(svg); svg.innerHTML = original;
+      clearTravel(state); stop(state, false); states.delete(svg); svg.innerHTML = original;
       delete svg.dataset.animation; delete svg.dataset.facing; delete svg.dataset.animationFrame;
       delete svg.dataset.animationOverflow;
       onDone?.();
@@ -127,7 +129,7 @@
     function later(callback, delay) {
       const timer = setTimeout(() => {
         state.timers.delete(timer);
-        if (!current()) { stop(state); return; }
+        if (!current()) { clearTravel(state); stop(state); return; }
         callback();
       }, delay);
       state.timers.add(timer);
@@ -152,6 +154,27 @@
       { transform: 'translateX(-50%)' }
     ], { duration: state.config.stepDuration, easing: 'linear' });
     return true;
+  };
+
+  // Optional route-wide transformation. Walking cells reuse the existing
+  // animation/translation code, so resources and collision remain in movement.
+  window.playCreatureTravelStart = function(entity, target, onDone) {
+    const state = states.get(entity?.svg);
+    if (!state?.config.travelTransformDuration || state.travelForm) return false;
+    state.travelForm = true;
+    travelForms.add(state);
+    const played = play(entity, 'travelStart', entity.position, target,
+      state.config.travelTransformDuration, onDone);
+    if (!played) clearTravel(state);
+    return !!played;
+  };
+
+  window.playCreatureTravelEnd = function(entity, onDone) {
+    const state = states.get(entity?.svg);
+    if (!state?.travelForm) return false;
+    clearTravel(state);
+    return !!play(entity, 'travelEnd', entity.position, entity.position,
+      state.config.travelTransformDuration, onDone);
   };
 
   window.playCreatureAttack = function(entity, target, onDone, action = 'attack', options = {}) {
@@ -259,7 +282,7 @@
     entity.facing = direction;
     const state = states.get(entity.svg);
     if (state) {
-      stop(state, false); state.direction = direction;
+      clearTravel(state); stop(state, false); state.direction = direction;
       showFrame(state, state.config.directions[direction].idle);
       startIdle(state);
     } else {
@@ -279,7 +302,9 @@
 
   window.stopCreatureAnimation = entity => {
     const state = states.get(entity?.svg);
-    if (state) stop(state, false);
+    if (state) { clearTravel(state); stop(state, false); }
   };
-  window.resetCreatureAnimations = () => [...new Set([...active, ...animatedIdles])].forEach(state => stop(state, false));
+  window.resetCreatureAnimations = () => [...new Set([...active, ...animatedIdles, ...travelForms])].forEach(state => {
+    clearTravel(state); stop(state, false);
+  });
 })();

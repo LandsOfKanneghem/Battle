@@ -56,7 +56,7 @@ for direction, name in enumerate(('right', 'down', 'up')):
         fallen = pose(death, min(column, 5), direction, 'death', direction)
         deaths.alpha_composite(fallen, (column * W, direction * H))
     fallen.save(ART / f'corpses/skeleton-{name}.png', optimize=True)
-atlas.save(ART / 'animations/skeleton-homm3-motion.png', optimize=True)
+atlas.save(ART / 'animations/skeleton-grounded-attack.png', optimize=True)
 deaths.save(ART / 'deaths/skeleton.png', optimize=True)
 portrait_image('portrait-skeleton').save(ART / 'portraits/portrait-skeleton.png', optimize=True)
 print('Packed Skeleton idle, HoMM III-inspired walk/cut, collapse, bone piles and portrait.')

@@ -18,9 +18,9 @@
         stepDuration: 360, attackDuration: 800, attackLunge: false, travelTransformDuration: 320,
         directions: {right: pose(0), left: pose(0, true), down: pose(1), up: pose(2)}},
       death: {mode: 'animation', duration: 480, startWithFrame: true,
-        spriteSheet: 'assets/homm2/deaths/vampire-ash-large.png',
-        corpseSprites: {right: 'assets/homm2/corpses/vampire-ash-large.png',
-          down: 'assets/homm2/corpses/vampire-ash-large.png', up: 'assets/homm2/corpses/vampire-ash-large.png'}},
+        spriteSheet: 'assets/homm2/deaths/vampire-ash-tall.png',
+        corpseSprites: {right: 'assets/homm2/corpses/vampire-ash-tall.png',
+          down: 'assets/homm2/corpses/vampire-ash-tall.png', up: 'assets/homm2/corpses/vampire-ash-tall.png'}},
       svg: '<image href="assets/map-editor/mobs/vampire.png" width="144" height="172"/>'
     },
     spells: [bite], spellPages: [['vampire-bite', ...Array(19).fill(null)]]

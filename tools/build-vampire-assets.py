@@ -34,16 +34,16 @@ def ash_pile():
             if distance>1 or (y==top and rank<.25):continue
             shade=round(62+65*(GROUND+5-y)/max(height,1)+rank*34)
             out.putpixel((x,y),(shade,shade,shade,255))
-    # Double the settled mound around the same ground anchor. Preserve the
+    # Double only the height, keeping the original width and ground anchor.
     # pixel-art edge and alpha; darken RGB only, not the transparency.
     box=out.getbbox()
-    pile=out.crop(box).resize(((box[2]-box[0])*2,(box[3]-box[1])*2),Image.Resampling.NEAREST)
+    pile=out.crop(box).resize((box[2]-box[0],(box[3]-box[1])*2),Image.Resampling.NEAREST)
     alpha=pile.getchannel('A')
     pile=pile.convert('RGB').point(lambda value:round(value*.8)).convert('RGBA')
     pile.putalpha(alpha)
-    large=Image.new('RGBA',(W,H))
-    large.paste(pile,((W-pile.width)//2,GROUND+5-pile.height))
-    return large
+    settled=Image.new('RGBA',(W,H))
+    settled.paste(pile,((W-pile.width)//2,GROUND+5-pile.height))
+    return settled
 
 def ash(standing,step,pile):
     grey=ImageOps.grayscale(standing).convert('RGBA');grey.putalpha(standing.getchannel('A'))
@@ -107,8 +107,8 @@ for direction in range(3):
         put(transform(standing,flight[0],i/7),48+direction*8+i)
         deaths.paste(ash(standing,i,pile),(i*W,direction*H))
     if direction==0:standing.crop((72,26,216,198)).save(ROOT/'assets/map-editor/mobs/vampire.png',optimize=True)
-atlas.save(ART/'animations/vampire.png',optimize=True);deaths.save(ART/'deaths/vampire-ash-large.png',optimize=True)
-pile.save(ART/'corpses/vampire-ash-large.png',optimize=True)
+atlas.save(ART/'animations/vampire.png',optimize=True);deaths.save(ART/'deaths/vampire-ash-tall.png',optimize=True)
+pile.save(ART/'corpses/vampire-ash-tall.png',optimize=True)
 portrait=Image.new('RGB',(144,144))
 for y in range(144):portrait.paste((5,round(25*(1-y/143))+4,round(58*(1-y/143))+15),(0,y,144,y+1))
 head=idles[1].crop((96,34,192,132)).resize((144,147),Image.Resampling.NEAREST);portrait.paste(head,(0,0),head.getchannel('A'));portrait.save(ART/'portraits/portrait-vampire.png',optimize=True)

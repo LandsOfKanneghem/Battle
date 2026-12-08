@@ -47,7 +47,7 @@ window.buildPath = function(start, target, entity = window.gameState.activeEntit
 // Двигаться могут управляемые союзники.
 window.activeMover = function() {
   if (window.gameState.isSkippingTurn) return undefined;
-  return window.gameState.entities.find(entity => entity.id === window.gameState.activeEntityId && entity.hp > 0 && !window.isFrozen(entity)
+  return window.gameState.entities.find(entity => entity.id === window.gameState.activeEntityId && entity.hp > 0 && !window.isFrozen(entity) && !window.isFeared?.(entity)
     && window.gameState.isAlly(entity));
 };
 
@@ -147,9 +147,9 @@ window.beginTurn = function() {
       }
     }
   }
-  // Проверяем ДО тика: последний ход самоналоженной Заморозки тоже пропускается.
-  window.gameState.isSkippingTurn = window.isFrozen(entity);
-  // Длительности меняются только по casterId, один раз даже для caster = target.
+  // Проверяем ДО тика: последний ход Заморозки и Страха тоже пропускается.
+  window.gameState.isSkippingTurn = window.isFrozen(entity) || !!window.isFeared?.(entity);
+  // Обычно тикают эффекты источника; Страх истекает в личный ход цели.
   window.tickCasterEffects(entity.id);
   if (window.gameState.entities.some(target => target.hp <= 0)) {
     window.removeDefeatedEntities();
@@ -191,12 +191,12 @@ window.beginTurn = function() {
   window.battleLog?.finishTurnStart();
   window.clearHighlight();
   window.updatePanel(); // HP не является ресурсом хода.
-  if (entity.ai && !window.isFrozen(entity)) {
+  if (entity.ai && !window.gameState.isSkippingTurn) {
     window.runAI(entity);
     return;
   }
   if (window.gameState.isSkippingTurn) {
-    // Замороженный участник виден 100 мс, но действовать не может.
+    // Участник с пропуском хода виден 100 мс, но действовать не может.
 
     setTimeout(() => {
       // Смерть или новая передача уже завершили этот ход: старый таймер не действует.

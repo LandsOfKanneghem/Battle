@@ -29,7 +29,7 @@
   }
 
   function canAttackFrom(entity, spell, target, from) {
-    if (spell.target === 'none') return false;
+    if (spell.target === 'none' || spell.fearWPThreshold !== undefined && window.hasActiveState(target, 'fear')) return false;
     if (spell.isCharge) {
       const route = window.getChargeRoute({ ...entity, position: from }, target.position,
         state().entities.filter(unit => !state().isHiddenFrom(unit, entity)));
@@ -58,7 +58,7 @@
 
   function runCombatAI(entity, version, turn) {
     if (!current(entity, version)) return;
-    if (window.isFrozen(entity)) { finishAITurn(entity, version); return; }
+    if (window.isFrozen(entity) || window.isFeared?.(entity)) { finishAITurn(entity, version); return; }
     const invisibility = usableSpells(entity).find(spell => spell.id === 'turn-invisible'
       && !window.hasActiveState(entity, spell.stateId));
     if (invisibility) {
@@ -77,7 +77,7 @@
       aiCast(entity, spell, target, version, () => runCombatAI(entity, version, turn));
       return;
     }
-    if (entity.type === 'shadow') {
+    if (['shadow', 'specter'].includes(entity.type)) {
       positionSpectralCaster(entity, version, turn);
       return;
     }
@@ -221,7 +221,7 @@
     let index = 0;
     function step() {
       if (!current(entity, version)) return;
-      if (window.isFrozen(entity)) { finishAITurn(entity, version); return; }
+      if (window.isFrozen(entity) || window.isFeared?.(entity)) { finishAITurn(entity, version); return; }
       const next = path[index];
       const cost = state().entryCost(next, entity);
       if (!state().canTraverse(next, entity) || cost > entity.mp || (state().isFlying(entity)
@@ -279,6 +279,9 @@
       window.battleLog?.failure(caster, spell);
       window.playFailureAnimation(cell);
       setTimeout(() => { if (current(caster, version)) onDone(); }, 0);
+    } else if (spell.fearWPThreshold !== undefined) {
+      setTimeout(() => { if (current(caster, version)) applyEffect(); }, 480);
+      if (!window.playCreatureAttack?.(caster, target.position, finish, 'gaze')) setTimeout(finish, 960);
     } else if (['bite', 'poison-bite', 'boulder-smash', 'daggers-strike', 'axe-strike', 'skeleton-sword-strike'].includes(spell.id) && window.playCreatureAttack?.(caster, target.position, () => {
       window.playBiteAnimation(cell); finish();
     })) {

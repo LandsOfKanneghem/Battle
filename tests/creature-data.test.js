@@ -382,7 +382,7 @@ test('shadow uses its own stats without inheriting a party rank or spell book', 
 test('Shadow invisibility is a local self-range dark spell with unlimited duration', () => {
   const ctx = setup();
   const shadow = ctx.createCreature('shadow', { x: 1, y: 1 });
-  assert.equal(ctx.CREATURE_TEMPLATES.specter, undefined);
+  assert.equal(ctx.CREATURE_TEMPLATES.specter.name, 'Спектр');
   const second = ctx.createCreature('shadow', { x: 2, y: 1 });
   const spell = shadow.availableSpells[0];
   for (const [key, value] of Object.entries({ abilityType: 'spell', magicSchool: 'dark',

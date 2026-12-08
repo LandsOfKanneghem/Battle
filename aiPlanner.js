@@ -28,6 +28,7 @@
     if (spell.isCharge && (!charge || charge.blocked)) return false;
     return world.actor.hp > 0 && world.target.hp > 0 && usable(world.actor, spell)
       && spell.target !== 'none' && spell.target !== 'ally' && window.getSpellDamage(spell, world.actor) > 0
+      && !(spell.fearWPThreshold !== undefined && active(world.target, 'fear'))
       && d >= (spell.minRange ?? 1) && d <= range && landing(world.actor.position, world)
       && (spell.noLOS || los(world.actor.position, world.target.position, world));
   }
@@ -109,6 +110,7 @@
     const damage = window.damageBreakdown(spell, target, attacker, false, blocked);
     window.consumeES(target, damage.absorbed);
     target.hp = Math.max(0, target.hp - damage.hpDamage);
+    if (damage.wpDamage) target.wp = Math.max(0, target.wp - damage.wpDamage);
     if (spell.abilityType === 'weapon-strike' && !window.isFrozen(target)) window.wearArmor(target);
     return damage.absorbed + damage.hpDamage;
   }
@@ -146,6 +148,9 @@
         const damageMultiplier = debuffed ? 0.8 : 1, movementCells = charge?.path.length ?? 0;
         const amount = Math.floor(window.getSpellDamage(spell, actor, movementCells) * damageMultiplier);
         const damage = hurt({ ...spell, damage: amount, damageMultiplier, movementCells }, target, actor, blocked);
+        if (spell.fearWPThreshold !== undefined && target.wp < spell.fearWPThreshold && target.hp > 0) {
+          target.states.push({ id: 'fear', duration: window.getSpellDuration(spell, actor) });
+        }
         if (spell.isShieldBash && target.hp > 0) target.position = window.getShieldBashDestination(actor, target, occupants(hit));
         if (damage > 0 && spell.abilityType === 'weapon-strike' && !spell.isShot && active(target, 'sharp-shell')) {
           hurt({ damage: 3, damageType: 'physical' }, actor);
@@ -172,6 +177,14 @@
     }, 0);
   }
   function compare(a, b) {
+    if (a.specterPriority !== undefined) {
+      const priority = a.specterPriority - b.specterPriority;
+      if (priority) return priority;
+      if (a.specterPriority === 0 && a.killProbability !== b.killProbability) return b.killProbability - a.killProbability;
+      if (a.specterPriority === 1 && a.fearProbability !== b.fearProbability) return b.fearProbability - a.fearProbability;
+      if ((a.specterPriority === 1 || a.specterPriority === 2) && a.targetWP !== b.targetWP) return a.targetWP - b.targetWP;
+      if (a.specterPriority === 3 && a.targetHP !== b.targetHP) return a.targetHP - b.targetHP;
+    }
     return (a.shadowPriority ?? 0) - (b.shadowPriority ?? 0)
       || b.score - a.score || b.defensesSpent - a.defensesSpent || b.resources - a.resources || a.order - b.order;
   }
@@ -217,8 +230,16 @@
                 const relocated = relocate(w, position.commands);
                 return relocated ? attack(relocated, spell.id) : [w];
               });
-              const next = { outcomes, first: node.first ?? position.commands[0]
+              const next = { outcomes, firstAttackId: node.firstAttackId ?? spell.id, first: node.first ?? position.commands[0]
                 ?? { kind: 'cast', spellId: spell.id, targetId: target.id }, order: order++ };
+              if (actor.type === 'specter') {
+                next.killProbability = outcomes.reduce((sum, w) => sum + w.probability * Number(w.target.hp <= 0), 0);
+                next.fearProbability = outcomes.reduce((sum, w) => sum + w.probability * Number(active(w.target, 'fear') && !active(initial.target, 'fear')), 0);
+                const firstAttack = moved.actor.availableSpells.find(s => s.id === next.firstAttackId);
+                next.specterPriority = next.killProbability > 0 ? 0 : next.fearProbability > 0 ? 1
+                  : firstAttack.fearWPThreshold !== undefined ? 2 : 3;
+                next.targetWP = initial.target.wp; next.targetHP = initial.target.hp;
+              }
               if (isShadow) {
                 next.attackedInLight = node.attackedInLight || map.isFullyLit(moved.actor.position);
                 // Every category contains attacks: shade changes their ranking,
@@ -246,7 +267,7 @@
         const seen = new Set();
         beam = candidates.filter(n => {
           const key = JSON.stringify(n.outcomes.map(w => [w.probability, w.actor.position, w.actor.ap, w.actor.mp,
-            w.actor.hp, w.actor.states, w.target.position, w.target.hp, w.target.baseES, w.target.esBonuses,
+            w.actor.hp, w.actor.states, w.target.position, w.target.hp, w.target.wp, w.target.baseES, w.target.esBonuses,
             w.target.states, w.target.armorSources, w.target.guaranteedEvasionsUsed, w.target.guaranteedBlocksUsed,
             w.actor.availableSpells.map(s => [s.usesThisTurn, s.cooldown]) ]).concat([n.attackedInLight]));
           if (seen.has(key)) return false;

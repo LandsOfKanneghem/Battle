@@ -198,14 +198,14 @@ window.tickTemporaryBonuses = function(entity, casterId) {
 };
 
 window.tickCasterEffects = function(casterId) {
-  // Единственное место отсчёта: эффекты источника на ВСЕХ целях, включая его самого.
+  // Общая точка отсчёта: эффекты источника на всех целях и эффекты личного хода.
   for (const target of window.gameState.entities) {
     // Сначала тикают старые состояния. Новый откат не теряет ход в этом же проходе.
     const expiredAdrenaline = target.states.filter(state => state.id === 'adrenaline'
       && state.casterId === casterId && !state.permanent && !state.innate && state.duration <= 1);
-    // Все состояния, включая Слабость, тикают только у своего источника.
+    // Обычно состояния тикают у источника; tickOnTargetTurn — у получателя хода.
     // Подавленные состояния тоже тикают; врождённые и постоянные не истекают.
-    target.states = target.states.map(state => state.casterId === casterId && !state.permanent && !state.innate
+    target.states = target.states.map(state => (state.tickOnTargetTurn ? target.id === casterId : state.casterId === casterId) && !state.permanent && !state.innate
       ? { ...state, duration: state.duration - 1 } : state)
       .filter(state => state.permanent || state.innate || state.duration > 0);
     if (expiredAdrenaline.length) {
@@ -357,6 +357,7 @@ window.getSpellDamage = function(spell, caster, movementCells = 0, blockedStreng
   const stat = originalStat - (isNonSpell ? Math.min(Math.max(0, originalStat), blockedStrength) : 0);
   const per = isNonSpell ? (window.getWeaponProficiency(spell, caster).strength ? spell.damagePerStr ?? 0 : 0) : (spell.damagePerInt ?? 0);
   return Math.floor(spell.damageBase + per * stat * (spell.isCharge ? 1 + movementCells : 1)
+    + (spell.damagePerCha ?? 0) * window.getEffectiveStat(caster, 'cha')
     + window.getFencingDamageCoefficient(spell, caster) * window.getEffectiveStat(caster, 'att'));
 };
 
@@ -411,7 +412,7 @@ window.damageBreakdown = function(spell, entity, attacker = null, detailed = fal
   const strengthReduction = block && strengthAttack && spell.damageBase !== undefined
     ? Math.max(0, Math.floor(window.getSpellDamage(spell, attacker, spell.movementCells ?? 0) * mult)
       - Math.floor(window.getSpellDamage(spell, attacker, spell.movementCells ?? 0, defenseStrength) * mult)) : 0;
-  let remainingES = getCurrentES(entity), absorbed = 0, hpDamage = 0;
+  let remainingES = getCurrentES(entity), absorbed = 0, hpDamage = 0, wpDamage = 0;
   for (const part of parts) {
     const strengthBlock = part.kind === 'base' ? Math.min(Math.max(0, part.damage), strengthReduction) : 0;
     const flatBlock = part.damageType === 'physical' ? Math.min(Math.max(0, part.damage - strengthBlock), physicalBlock) : 0;
@@ -428,18 +429,23 @@ window.damageBreakdown = function(spell, entity, attacker = null, detailed = fal
     const blocked = isMagicalDamage(part.damageType) ? Math.min(remainingES, afterResistance) : 0;
     remainingES -= blocked;
     absorbed += blocked;
-    hpDamage += afterResistance - blocked;
+    if (part.damageType === 'will') wpDamage += afterResistance - blocked;
+    else hpDamage += afterResistance - blocked;
     contributions.push({ amount: afterResistance - blocked, rawDamage: part.damage,
       resistance: Math.min(damageAfterBlock, resistance), absorbed: blocked, blockReduction,
       damageType: part.damageType, kind: part.kind,
       ...(receivedMultiplier === 1 ? {} : { receivedMultiplier }) });
   }
-  return detailed ? { absorbed, hpDamage, parts: contributions } : { absorbed, hpDamage };
+  const result = { absorbed, hpDamage };
+  if (parts.some(part => part.damageType === 'will')) result.wpDamage = wpDamage;
+  if (detailed) result.parts = contributions;
+  return result;
 };
 
 window.spellDamage = function(spell, entity, attacker = null) {
-  // Превью не расходует ES и не бросает уклонение; показывает HP-урон при попадании.
-  return damageBreakdown(spell, entity, attacker).hpDamage;
+  // Превью не расходует ES и не бросает уклонение; will показывает потерю WP.
+  const result = damageBreakdown(spell, entity, attacker);
+  return result.hpDamage + (result.wpDamage ?? 0);
 };
 
 window.applyDamage = function(spell, entity, attacker = null) {
@@ -451,7 +457,7 @@ window.applyDamage = function(spell, entity, attacker = null) {
     && spell.abilityType === 'weapon-strike' && !spell.isShot
     && hasActiveState(entity, 'sharp-shell');
   const blocked = window.rollBlock(spell, attacker, entity);
-  const { absorbed, hpDamage, parts } = damageBreakdown(spell, entity, attacker, true, blocked);
+  const { absorbed, hpDamage, wpDamage = 0, parts } = damageBreakdown(spell, entity, attacker, true, blocked);
   if (blocked) {
     window.battleLog?.block?.(attacker, entity);
     window.playBonusAnimation?.(window.gameState.cells[entity.position.y * window.gameState.SIZE + entity.position.x], 'Блок!');
@@ -460,13 +466,15 @@ window.applyDamage = function(spell, entity, attacker = null) {
   const critical = critChance > 0 && Math.random() * 100 < critChance;
   consumeES(entity, absorbed);
   entity.hp = Math.max(0, entity.hp - hpDamage);
+  if (wpDamage) entity.wp = Math.max(0, entity.wp - wpDamage);
   if (wasAlive && entity.hp === 0 && entity.position) entity.deathPosition = { ...entity.position };
   // Этот удар использует защиту до износа. Ломается только источник, его запись остаётся.
   if (wearsArmor) window.wearArmor(entity);
-  window.battleLog?.damage(entity, hpDamage, absorbed, critical, parts ?? [{ amount: hpDamage, damageType: spell.damageType, kind: 'base' }]);
+  window.battleLog?.damage(entity, hpDamage + wpDamage, absorbed, critical, parts ?? [{ amount: hpDamage, damageType: spell.damageType, kind: 'base' }]);
   // Показываем и поглощение ES, и нулевой урон после сопротивления; иммунитеты выше.
   const cell = window.gameState.cells[entity.position.y * window.gameState.SIZE + entity.position.x];
-  window.playDamageAnimation?.(cell, absorbed + hpDamage);
+  if (wpDamage) window.playBonusAnimation?.(cell, `-${wpDamage} WP`);
+  if (hpDamage || absorbed || !wpDamage) window.playDamageAnimation?.(cell, absorbed + hpDamage);
   if (critical) window.playCritAnimation?.(cell);
   if (reflectsMelee && parts.some(part => part.rawDamage > 0)) {
     // Контакт с панцирем уже произошёл: броня/сопротивление могут обнулить урон,
@@ -545,6 +553,8 @@ window.isFrozen = function(entity) {
   return !!entity && entity.states.some(state => state.id === 'freeze' && !state.suppressed
     && (state.duration > 0 || state.permanent || state.innate));
 };
+
+window.isFeared = entity => !!entity && window.hasActiveState(entity, 'fear');
 
 window.getEffectiveStat = function(entity, statName) {
   if (!entity) return 0;

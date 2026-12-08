@@ -10,7 +10,7 @@ window.isCasterSpell = function(caster,spell){
 
 window.canPrepareSpell = function(spell) {
   const caster = window.gameState.activeEntity();
-  return !!spell && !!caster && caster.hp > 0 && window.isCasterSpell(caster,spell) && !window.gameState.isMoving && !window.gameState.isCasting && !window.gameState.isSkippingTurn && !window.isFrozen(caster) && !window.isJumpBlocked(spell, caster)
+  return !!spell && !!caster && caster.hp > 0 && window.isCasterSpell(caster,spell) && !window.gameState.isMoving && !window.gameState.isCasting && !window.gameState.isSkippingTurn && !window.isFrozen(caster) && !window.isFeared?.(caster) && !window.isJumpBlocked(spell, caster)
     && (!spell.requiresWeapon || !!caster.Equipment?.rightHand?.attack)
     && !window.isWeaponActionBlocked(spell, caster)
     && window.HeroSkillRules.canUseSpell(caster, spell)
@@ -216,7 +216,7 @@ window.showEffectPreview = function(area, spell, center = area[0]) {
         badge.textContent = `Урон: ${damage} [Крит: ${damage}]
 Попадание: ${hitChance}%
 Крит: ${critChance}%`;
-      } else badge.textContent = `-${damage}`;
+      } else badge.textContent = `-${damage}${spell.damageType === 'will' ? ' WP' : ''}`;
     }
     window.gameState.cells[entity.position.y * window.gameState.SIZE + entity.position.x].appendChild(badge);
     window.gameState.effectBadges.push(badge);

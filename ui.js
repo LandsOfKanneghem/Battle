@@ -130,7 +130,7 @@ window.showSpellTooltip = function(icon, spell) {
   if (spell.requiresFencing) addLine('Требуется', 'Фехтование [Эксперт], одноручное оружие ближнего боя и свободная вторая рука',
     window.HeroSkillRules.fencingRank(caster) >= 2 ? undefined : '#ff4d4d');
   if ((spell.fromEquipment || spell.requiresWeapon) && window.HeroSkillRules.isDisarmed(caster)) addLine('Состояние', 'Обезоружен', '#ff4d4d');
-  const elements = { fire: 'огонь', water: 'вода', earth: 'земля', air: 'воздух', light: 'свет', dark: 'тьма', physical: 'физический' };
+  const elements = { fire: 'огонь', water: 'вода', earth: 'земля', air: 'воздух', light: 'свет', dark: 'тьма', will: 'воля', physical: 'физический' };
   if (spell.damageBase !== undefined) {
     const damage = window.getSpellDamage(spell, caster);
     const isNonSpell = spell.abilityType === 'ability' || spell.abilityType === 'weapon-strike';
@@ -142,13 +142,14 @@ window.showSpellTooltip = function(icon, spell) {
       const showFormula = window.shiftHeld && spell.damageBase !== undefined;
       const fencingFormula = window.getFencingDamageCoefficient(spell, caster) ? ' + 0.5*ATT' : '';
       const damageText = showFormula ? (isNonSpell ? `${spell.damageBase} + ${spell.damagePerStr ?? 0}*STR${fencingFormula}`
-        : `${spell.damageBase} + ${spell.damagePerInt ?? 0}*INT`)
+        : spell.damagePerCha !== undefined ? `${spell.damageBase} + ${spell.damagePerCha}*CHA` : `${spell.damageBase} + ${spell.damagePerInt ?? 0}*INT`)
         : `${finalDamage} ${elements[spell.damageType] ?? spell.damageType}`;
       const isDamageModifiable = spell.damageBase !== undefined;
       const damageColor = showFormula ? '' : !isDamageModifiable ? '' : hasDebuff || isNonSpell && !window.getWeaponProficiency(spell,caster).strength ? '#ff4d4d' : '#4ade80';
       addLine('Урон', damageText, damageColor);
     }
   }
+  if (spell.fearWPThreshold !== undefined) addLine('Эффект', `Страх на ${spell.durationBase} ход, если после урона WP < ${spell.fearWPThreshold}`);
   if (spell.baseAccuracy !== undefined && (spell.abilityType === 'weapon-strike' || spell.isShot)) {
     const accuracy = window.shiftHeld ? spell.baseAccuracy : Math.max(0, window.getRawHitChance(spell, caster, null));
     const color = window.shiftHeld || accuracy === spell.baseAccuracy ? ''
@@ -551,7 +552,7 @@ window.updatePanel = function() {
     } else writeAttribute(id, text, statColor(value, key));
     document.getElementById(id).parentElement.setAttribute('aria-label', attributes ? `${label}: ${text}` : `${label}: —`);
   }
-  window.gameState.endTurnButton.disabled = !displayed || window.gameState.isMoving || window.gameState.isCasting || window.gameState.isSkippingTurn || window.isFrozen(window.gameState.activeEntity()) || !window.activeMover();
+  window.gameState.endTurnButton.disabled = !displayed || window.gameState.isMoving || window.gameState.isCasting || window.gameState.isSkippingTurn || window.isFrozen(window.gameState.activeEntity()) || window.isFeared?.(window.gameState.activeEntity()) || !window.activeMover();
   // Характеристики учитывают наведение, заклинания — только активного участника.
   for (const spell of window.gameState.activeEntity()?.availableSpells ?? []) {
     const slot = window.gameState.spellSlots.get(spell);

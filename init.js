@@ -50,7 +50,7 @@
     };
     const normalizedMobs = mobs.map(savedMob => {
       const mob = savedMob?.type === 'alligator-snapping-turtle'
-        ? { ...savedMob, type: 'dragon-turtle' } : savedMob?.type === 'specter'
+        ? { ...savedMob, type: 'dragon-turtle' } : savedMob?.type === 'specter' && !window.CREATURE_TEMPLATES.specter
           ? { ...savedMob, type: 'shadow' } : savedMob;
       if (!mob || !Object.hasOwn(window.CREATURE_TEMPLATES, mob.type)) {
         throw new Error('Недостаточно данных для загрузки карты');

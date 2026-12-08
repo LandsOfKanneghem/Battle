@@ -28,7 +28,7 @@
     'fire-shield', 'water-shield', 'earth-shield', 'air-shield', 'stone-skin'
   ]);
   const damageColors = { fire: '#dc6500', water: '#173d99', air: '#367c8c', earth: '#80502d',
-    poison: '#19812b', physical: '#666666', light: '#a17c00', dark: '#8436ad' };
+    poison: '#19812b', physical: '#666666', light: '#a17c00', dark: '#8436ad', will: '#913a70' };
   const plainText = value => typeof value === 'string' ? value : value.text;
   const appendLine = (text, kind = 'event') => {
     const list = document.getElementById('battle-log-entries');
@@ -152,7 +152,7 @@
         if (part.receivedMultiplier > 1) value = `⌊(${value}) × ${String(part.receivedMultiplier).replace('.', ',')}⌋ [Светобоязнь]`;
         if (part.absorbed > 0) value += ` - ${part.absorbed} [ES]`;
         if (resistance !== 0 || part.absorbed > 0 || part.blockReduction > 0) value = `(${value})`;
-        segments.push({ text: `${value}${part.kind === 'crit' ? ' [крит]' : part.kind === 'modifier' ? ' [модификаторы]' : ''}`,
+        segments.push({ text: `${value}${part.damageType === 'will' ? ' [воля]' : ''}${part.kind === 'crit' ? ' [крит]' : part.kind === 'modifier' ? ' [модификаторы]' : ''}`,
           damageType: part.damageType ?? 'other', numbers: true });
       });
       segments.push({ numbers: true, text: `${terms.length > 1 ? ` = ${amount}` : ''}${absorbed > 0 ? ` [-${absorbed} ES]` : ''}.` });

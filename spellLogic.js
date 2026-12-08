@@ -192,6 +192,15 @@ window.applySpellEffect = function(spell, target, caster, deps, sparkTargets = n
     return;
   }
   window.applyTorchSpell?.(effectArea, spell, caster);
+  if (spell.fearWPThreshold !== undefined) {
+    if (directTarget && isAlly(directTarget) !== isAlly(caster)) {
+      applyDamage(adjustedSpell, directTarget, caster);
+      if (directTarget.hp > 0 && directTarget.wp < spell.fearWPThreshold) applyState(directTarget, {
+        id: 'fear', duration, casterId: caster.id, casterName: caster.name
+      });
+    }
+    return;
+  }
   if (spell.isSummon) {
     const creature = window.createCreature(spell.summonType ?? 'lake-spirit', target);
     // Призыв управляется владельцем и наследует его сторону.
@@ -435,6 +444,10 @@ const spellAnimationHandlers = {
     ctx.setTimeout(ctx.finishCast, 400);
   },
   'torch': ctx => ctx.setTimeout(ctx.finishCast, 0),
+  'terrifying-gaze': ctx => {
+    ctx.setTimeout(ctx.applyEffect, 480);
+    if (!window.playCreatureAttack?.(ctx.caster, ctx.target, ctx.finishCast, 'gaze')) ctx.setTimeout(ctx.finishCast, 960);
+  },
   'spectral-strike': ctx => {
     if (window.playCreatureProjectileCast?.(ctx.caster, ctx.target, ctx.finishCast)) return;
     const release = () => {

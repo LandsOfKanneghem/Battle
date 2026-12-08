@@ -157,7 +157,7 @@ window.changeConsumable = function(entity,index,slot){
   window.gameState.selectedBackpackIndex=null;window.updatePanel?.();return true;
 };
 window.canUseConsumable = (entity,slot) => window.canManageEquipment(entity)
-  && entity.id===window.gameState.activeEntityId && entity.ap>=window.HeroSkillRules.consumableCost(entity,entity.consumables?.[slot]) && !window.isFrozen(entity)
+  && entity.id===window.gameState.activeEntityId && entity.ap>=window.HeroSkillRules.consumableCost(entity,entity.consumables?.[slot]) && !window.isFrozen(entity) && !window.isFeared?.(entity)
   && (!window.HeroSkillRules.isScroll(entity.consumables?.[slot]) || window.HeroSkillRules.canUseScroll(entity,entity.consumables[slot].consumable?.spell))
   && slot>=0 && slot<window.getConsumableSlotCount(entity) && !!entity.consumables?.[slot]?.consumable;
 window.useConsumable = function(entity,slot){

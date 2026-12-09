@@ -27,7 +27,7 @@ def poses(name):
         assert len(ids)==8 and all(sizes[i]>500 for i in ids)
         ids.sort(key=lambda i:np.where(labels==i)[1].min()); frames=[]
         # A pose can contain several disconnected opaque regions (a trouser
-        # leg, boot or hand separated by the black preview matte). Main blobs
+        # leg, boot or hand separated by the light-pink preview matte). Main blobs
         # locate the eight poses; they are NOT the complete character masks.
         boxes=[]
         for i in ids:
@@ -81,8 +81,8 @@ for direction,name in enumerate(('right','down','up')):
         atlas.paste(walking[i],(i*W,direction*H));atlas.paste(hitting[i],(i*W,(direction+3)*H))
         deaths.paste(falling[i],(i*W,direction*H))
     atlas.paste(standing,(direction*W,6*H))
-    falling[-1].save(ART/f'corpses/zombie-{name}-colors-pinkkey.png',optimize=True)
-    if direction==0:standing.crop((72,26,216,198)).save(ROOT/'assets/map-editor/mobs/zombie-colors-pinkkey.png',optimize=True)
-atlas.save(ART/'animations/zombie-colors-pinkkey.png',optimize=True);deaths.save(ART/'deaths/zombie-colors-pinkkey.png',optimize=True)
+    falling[-1].save(ART/f'corpses/zombie-{name}-mouth.png',optimize=True)
+    if direction==0:standing.crop((72,26,216,198)).save(ROOT/'assets/map-editor/mobs/zombie-mouth.png',optimize=True)
+atlas.save(ART/'animations/zombie-mouth.png',optimize=True);deaths.save(ART/'deaths/zombie-mouth.png',optimize=True)
 portrait_image('portrait-zombie').save(ART/'portraits/portrait-zombie.png',optimize=True)
 print('Packed Zombie new palette: original logical size, 8 frames/action, stable anchors, transparent background.')

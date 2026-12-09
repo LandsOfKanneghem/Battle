@@ -60,7 +60,7 @@ test('every current creature weapon attack receives AC mitigation, including ran
       names.add(attack.id);
     }
   }
-  assert.deepEqual([...names].sort(), ['axe-strike', 'axe-throw', 'bite', 'boulder-smash', 'boulder-throw', 'bow-shot', 'charge', 'daggers-strike', 'maiming-strike', 'poison-bite', 'skeleton-sword-strike', 'sling-shot', 'sword-strike', 'tongue-pull', 'vampire-bite', 'zombie-bite']);
+  assert.deepEqual([...names].sort(), ['axe-strike', 'axe-throw', 'bite', 'boulder-smash', 'boulder-throw', 'bow-shot', 'charge', 'daggers-strike', 'ghostly-grasp', 'maiming-strike', 'poison-bite', 'skeleton-sword-strike', 'sling-shot', 'sword-strike', 'tongue-pull', 'vampire-bite', 'zombie-bite']);
 });
 
 test('armor sources are independent per creature and reset to full durability at creation', () => {

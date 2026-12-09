@@ -287,6 +287,9 @@
     } else if (spell.fearWPThreshold !== undefined) {
       setTimeout(() => { if (current(caster, version)) applyEffect(); }, 480);
       if (!window.playCreatureAttack?.(caster, target.position, finish, 'gaze')) setTimeout(finish, 960);
+    } else if (spell.id === 'ghostly-grasp') {
+      setTimeout(() => { if (current(caster, version)) applyEffect(); }, 400);
+      if (!window.playCreatureAttack?.(caster, target.position, finish)) setTimeout(finish, 800);
     } else if (spell.id === 'vampire-bite') {
       setTimeout(() => {
         if (current(caster, version)) { window.playBiteAnimation(cell); applyEffect(); }

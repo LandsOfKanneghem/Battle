@@ -625,6 +625,38 @@ test('Zombie has Skeleton stats and an independent ordinary bite without status 
   assert.notEqual(bite, other.availableSpells[0]); assert.notEqual(bite, skeleton.availableSpells[0]);
 });
 
+test('Vision copies Zombie stats, owns a physical melee grasp and disappears without a corpse', () => {
+  const ctx = setup();
+  const vision = ctx.createCreature('vision', {x: 1, y: 1});
+  const other = ctx.createCreature('vision', {x: 2, y: 1});
+  const zombie = ctx.createCreature('zombie', {x: 3, y: 1});
+  const template = ctx.CREATURE_TEMPLATES.vision, base = ctx.CREATURE_TEMPLATES.zombie;
+  for (const [key, value] of Object.entries(base)) {
+    if (typeof value === 'number') assert.equal(template[key], value, key);
+  }
+  assert.deepEqual(JSON.parse(JSON.stringify(vision.attributes)), JSON.parse(JSON.stringify(zombie.attributes)));
+  for (const key of ['level', 'maxHP', 'maxWP', 'maxAP', 'maxMP', 'maxHitCount', 'maxSpellCasts']) {
+    assert.equal(vision[key], zombie[key], key);
+  }
+  assert.equal(vision.name, 'Видение');
+  assert.equal(vision.availableSpells.length, 1);
+  const grasp = vision.availableSpells[0], bite = zombie.availableSpells[0];
+  assert.equal(grasp.id, 'ghostly-grasp'); assert.equal(grasp.name, 'Призрачная хватка');
+  for (const key of ['abilityType', 'damageBase', 'damagePerStr', 'damageType', 'baseAccuracy',
+    'baseCritChance', 'range', 'minRange', 'apCost', 'maxUsesPerTurn']) assert.equal(grasp[key], bite[key], key);
+  assert.equal(grasp.abilityType, 'weapon-strike'); assert.equal(grasp.stateId, undefined);
+  assert.equal(grasp.bleedChance, undefined); assert.equal(vision.states.length, 0);
+  assert.notEqual(grasp, bite); assert.notEqual(grasp, other.availableSpells[0]);
+  grasp.usesThisTurn = 1;
+  assert.equal(other.availableSpells[0].usesThisTurn, 0);
+  assert.equal(template.appearance.death.mode, 'animation');
+  assert.equal(template.appearance.death.corpseSprites, undefined);
+  assert.equal(template.appearance.death.duration, 480);
+  for (const pose of Object.values(template.appearance.animations.directions)) {
+    assert.equal(pose.walk.length, 8); assert.equal(pose.attack.length, 8);
+  }
+});
+
 test('Vampire has Zombie stats and ordinary bite, with bat travel and settled ash',()=>{
   const ctx=setup(),a=ctx.createCreature('vampire',{x:1,y:1}),b=ctx.createCreature('zombie',{x:2,y:1});
   for(const key of ['level','maxHP','maxWP','maxAP','maxMP','maxHitCount','maxSpellCasts'])assert.equal(a[key],b[key],key);

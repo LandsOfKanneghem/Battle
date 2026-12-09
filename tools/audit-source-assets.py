@@ -20,7 +20,7 @@ BUILDERS = [
     'build-creature-animations.py',
     'build-shadow-waist-animation.py', 'build-ghost-monk-assets.py',
     'build-giant-toad-animation.py', 'build-creature-deaths.py',
-    'build-skeleton-assets.py', 'build-specter-assets.py', 'build-zombie-assets.py', 'build-vampire-assets.py',
+    'build-skeleton-assets.py', 'build-specter-assets.py', 'build-zombie-assets.py', 'build-vampire-assets.py', 'build-vision-assets.py',
 ]
 
 

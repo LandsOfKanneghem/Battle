@@ -217,5 +217,12 @@
       144,
       144
     ]
+  },
+  "portrait-vision": {
+    "sheet": "vision.png",
+    "size": [
+      144,
+      144
+    ]
   }
 }

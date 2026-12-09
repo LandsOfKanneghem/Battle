@@ -537,6 +537,14 @@ const spellAnimationHandlers = {
     ctx.deps.playBiteAnimation(ctx.targetCell);
     ctx.setTimeout(ctx.finishCast, 500);
   },
+  'ghostly-grasp': ctx => {
+    let finished = false;
+    const finish = () => { if (!finished) { finished = true; ctx.finishCast(); } };
+    ctx.setTimeout(ctx.applyEffect, 400);
+    window.playCreatureAttack?.(ctx.caster, ctx.target, finish);
+    // Reflection/death may cancel the visual before its callback runs.
+    ctx.setTimeout(finish, 800);
+  },
   'vampire-bite': ctx => {
     let finished = false;
     const finish = () => { if (!finished) { finished = true; ctx.finishCast(); } };

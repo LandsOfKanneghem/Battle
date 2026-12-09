@@ -1,82 +1,72 @@
-"""Pack the approved Zombie with a stable walking torso and planted attacks.
-Connected components recover each pose without cutting across uneven source cells.
+"""Pack approved blue/ochre Zombie art with stable torso/support-foot anchors.
+Black is preview matte. Keep previous 144/146/146-pixel standing heights.
 """
 from pathlib import Path
 from statistics import median
+import numpy as np
+from scipy import ndimage
 from PIL import Image
 from skeleton_anchors import support_anchor
 from portrait_art import portrait_image
-ROOT=Path(__file__).resolve().parents[1];ART=ROOT/'assets/homm2'
-source=Image.open(ART/'sources/zombie/approved-atlas.png').convert('RGBA')
-W,H,SCALE,GROUND=288,224,1.2,190
-atlas=Image.new('RGBA',(W*8,H*7));deaths=Image.new('RGBA',(W*8,H*3))
-rows=[]
-for row in range(9):
-    image=source.crop((0,round(row*source.height/9),source.width,round((row+1)*source.height/9)))
-    pixels=image.load();remaining={(x,y) for y in range(image.height) for x in range(image.width) if pixels[x,y][3]>=64}
-    groups=[]
-    while remaining:
-        work=[remaining.pop()];group=[]
-        while work:
-            x,y=work.pop();group.append((x,y))
-            for dx in [-1,0,1]:
-                for dy in [-1,0,1]:
-                    point=(x+dx,y+dy)
-                    if point in remaining:remaining.remove(point);work.append(point)
-        if len(group)>250:groups.append(group)
-    assert len(groups)==8,(row,len(groups))
-    groups.sort(key=lambda group:min(x for x,y in group))
-    poses=[]
-    for group in groups:
-        clean=Image.new('RGBA',image.size)
-        for point in group:clean.putpixel(point,pixels[point])
-        box=clean.getbbox();pose=clean.crop(box)
-        pose=pose.resize((round(pose.width*SCALE),round(pose.height*SCALE)),Image.Resampling.NEAREST)
-        packed=Image.new('RGBA',(W,H));packed.paste(pose,((W-pose.width)//2,GROUND-pose.height))
-        if 3<=row<6:
-            # Lock the support foot; do not recenter on the reaching arms.
-            x,y=support_anchor(packed,'up' if row%3==2 else 'down')
-            registered=Image.new('RGBA',(W,H));registered.paste(packed,(144-x,GROUND-y));packed=registered
-        poses.append(packed)
-    rows.append(poses)
+ROOT=Path(__file__).resolve().parents[1]; ART=ROOT/'assets/homm2'
+W,H,GROUND=288,224,190
+
+def poses(name):
+    source=Image.open(ART/f'sources/zombie/{name}.png').convert('RGB'); result=[]
+    for row in range(3):
+        rgb=np.array(source.crop((0,round(row*source.height/3),source.width,round((row+1)*source.height/3))))
+        black=rgb.max(axis=2)<=18
+        edge=black.copy();edge[1:-1,1:-1]=False
+        background=ndimage.binary_propagation(edge,mask=black)
+        labels,count=ndimage.label(~background,np.ones((3,3)));sizes=np.bincount(labels.ravel())
+        ids=sorted(range(1,count+1),key=lambda i:sizes[i],reverse=True)[:8]
+        assert len(ids)==8 and all(sizes[i]>500 for i in ids)
+        ids.sort(key=lambda i:np.where(labels==i)[1].min()); frames=[]
+        for i in ids:
+            alpha=labels==i
+            pixels=np.dstack((rgb,np.where(alpha,255,0).astype('uint8')));pixels[~alpha,:3]=0
+            image=Image.fromarray(pixels);frames.append(image.crop(image.getbbox()))
+        result.append(frames)
+    return result
+
+def pack(pose,scale):
+    pose=pose.resize((round(pose.width*scale),round(pose.height*scale)),Image.Resampling.NEAREST)
+    frame=Image.new('RGBA',(W,H));frame.paste(pose,((W-pose.width)//2,GROUND-pose.height));return frame
 
 def torso_x(frame):
-    # Track the teal tunic, excluding the moving feet and pale hands/head.
-    # A support foot cannot anchor a walk: its position changes with the step.
-    return median(x for y in range(frame.height) for x in range(frame.width)
-                  if (p:=frame.getpixel((x,y)))[3]>=100 and p[1]>35
-                  and p[1]>p[0]*1.12 and p[2]>p[0]*1.12)
+    # Fabric only: exclude pale flesh, ochre trousers and brown boots.
+    return median(x for y in range(H) for x in range(W)
+        if (p:=frame.getpixel((x,y)))[3]>=100 and p[1]>35 and p[1]>p[0]*1.12 and p[2]>p[0]*1.12)
 
-for direction in range(3):
-    target=torso_x(rows[direction+3][0])
-    for i,frame in enumerate(rows[direction]):
-        dx=round(target-torso_x(frame))
-        bounds=frame.getbbox()
-        assert 0<=bounds[0]+dx and bounds[2]+dx<=W
-        registered=Image.new('RGBA',(W,H));registered.paste(frame,(dx,0))
-        rows[direction][i]=registered
+def translate(frame,dx,dy=0):
+    box=frame.getbbox()
+    assert 0<=box[0]+dx and box[2]+dx<=W and 0<=box[1]+dy and box[3]+dy<=H
+    output=Image.new('RGBA',(W,H));output.paste(frame,(dx,dy));return output
 
-# Walking and attack share one registration per facing. The old attack anchor
-# was a single foot, which put the front/rear torso beside the tile centre.
-# Leave side art, the already-centred fall/corpses and portrait unchanged.
-for direction in (1,2):
-    dx=round(W/2-torso_x(rows[direction+3][0]))
-    for row in (direction,direction+3):
-        for i,frame in enumerate(rows[row]):
-            bounds=frame.getbbox()
-            assert 0<=bounds[0]+dx and bounds[2]+dx<=W
-            centered=Image.new('RGBA',(W,H));centered.paste(frame,(dx,0))
-            rows[row][i]=centered
-
+walk,attack,death=(poses(name) for name in ('movement','attack','death'))
+atlas=Image.new('RGBA',(8*W,7*H));deaths=Image.new('RGBA',(8*W,3*H))
 for direction,name in enumerate(('right','down','up')):
-    standing=rows[direction+3][0]
-    atlas.paste(standing,(direction*W,6*H))
+    scale=(144,146,146)[direction]/attack[direction][0].height
+    walking=[pack(p,scale) for p in walk[direction]]
+    hitting=[pack(p,scale) for p in attack[direction]]
+    # Pin a real support foot during all attack directions, including side.
+    foot_direction='up' if direction==2 else 'down'
+    target_x,target_y=support_anchor(hitting[0],foot_direction)
+    for i,frame in enumerate(hitting):
+        x,y=support_anchor(frame,foot_direction)
+        hitting[i]=translate(frame,target_x-x,target_y-y)
+    target=torso_x(hitting[0])
+    walking=[translate(f,round(target-torso_x(f))) for f in walking]
+    dx=round(W/2-target) if direction else 0
+    walking=[translate(f,dx) for f in walking];hitting=[translate(f,dx) for f in hitting]
+    standing=hitting[0];hitting[-1]=standing.copy()
+    falling=[pack(p,scale) for p in death[direction]];falling[0]=standing.copy()
     for i in range(8):
-        atlas.paste(rows[direction][i],(i*W,direction*H))
-        atlas.paste(rows[direction+3][i],(i*W,(direction+3)*H))
-        deaths.paste(rows[direction+6][i],(i*W,direction*H))
-    rows[direction+6][-1].save(ART/f'corpses/zombie-{name}.png',optimize=True)
-    if direction==0:standing.crop((72,26,216,198)).save(ROOT/'assets/map-editor/mobs/zombie.png',optimize=True)
-atlas.save(ART/'animations/zombie-centered.png',optimize=True);deaths.save(ART/'deaths/zombie.png',optimize=True)
+        atlas.paste(walking[i],(i*W,direction*H));atlas.paste(hitting[i],(i*W,(direction+3)*H))
+        deaths.paste(falling[i],(i*W,direction*H))
+    atlas.paste(standing,(direction*W,6*H))
+    falling[-1].save(ART/f'corpses/zombie-{name}-colors.png',optimize=True)
+    if direction==0:standing.crop((72,26,216,198)).save(ROOT/'assets/map-editor/mobs/zombie-colors.png',optimize=True)
+atlas.save(ART/'animations/zombie-colors.png',optimize=True);deaths.save(ART/'deaths/zombie-colors.png',optimize=True)
 portrait_image('portrait-zombie').save(ART/'portraits/portrait-zombie.png',optimize=True)
-print('Packed Zombie: 3 directions, 8 walk/attack/death frames, corpses, idle and portrait.')
+print('Packed Zombie new palette: original logical size, 8 frames/action, stable anchors, transparent background.')

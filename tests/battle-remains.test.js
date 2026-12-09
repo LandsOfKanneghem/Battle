@@ -76,7 +76,7 @@ for (const kind of ['wolf', 'black-wolf', 'dragon-turtle', 'hill-giant', 'giant-
     assert.equal(h.state.isFree({ x: 3, y: 3 }), true);
     assert.equal(h.state.obstacles.size, 0);
     assert.equal(corpse.element.innerHTML.includes('black-wolf-palette'), false);
-    if (kind === 'black-wolf') assert.match(corpse.element.innerHTML, /corpses\/black-wolf-new-right\.png/);
+    if (kind === 'black-wolf') assert.match(corpse.element.innerHTML, /corpses\/black-wolf-closed-eyes-right\.png/);
     h.ctx.removeDefeatedEntities(); h.advance(1000); assert.equal(h.state.corpses.length, 1);
   });
 }

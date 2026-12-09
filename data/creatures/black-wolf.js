@@ -16,7 +16,10 @@ window.CREATURE_TEMPLATES['black-wolf'] = {
       spriteSheet: 'assets/homm2/animations/black-wolf-new.png',
       frameWidth: 288, frameHeight: 224, columns: 8, rows: 7,
       viewport: { x: 72, y: 26 },
-      stepDuration: 280, attackDuration: 400, attackLunge: false,
+      // Milliseconds per tile AND per complete seven-frame running cycle.
+      // Increase to 420 or 560 to try a slower gait and travel speed.
+      stepDuration: 280,
+      attackDuration: 400, attackLunge: false,
       directions: {
         right: { idle: 48, walk: [0, 1, 2, 3, 4, 5, 6], attack: [24, 25, 26, 27, 28, 29, 30, 31] },
         left: { idle: 48, walk: [0, 1, 2, 3, 4, 5, 6], attack: [24, 25, 26, 27, 28, 29, 30, 31], mirror: true },
@@ -25,8 +28,8 @@ window.CREATURE_TEMPLATES['black-wolf'] = {
       }
     },
     death: {
-      duration: 450, startWithFrame: true, spriteSheet: 'assets/homm2/deaths/black-wolf-new.png',
-      corpseSprites: { right: 'assets/homm2/corpses/black-wolf-new-right.png',
+      duration: 450, startWithFrame: true, spriteSheet: 'assets/homm2/deaths/black-wolf-closed-eyes.png',
+      corpseSprites: { right: 'assets/homm2/corpses/black-wolf-closed-eyes-right.png',
         down: 'assets/homm2/corpses/black-wolf-new-down.png', up: 'assets/homm2/corpses/black-wolf-new-up.png' }
     },
     svg: '<image href="assets/map-editor/mobs/black-wolf-new.png" width="144" height="172"/>'

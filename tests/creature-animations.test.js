@@ -303,7 +303,7 @@ test('Black Wolf plays seven running phases and eight biting phases without pale
     for (const frame of pose.walk) {
       assert.equal(black.svg.dataset.animationFrame, frame);
       assert.equal(black.svg.image.attrs.filter, 'none');
-      advance(40);
+      advance(config.stepDuration / pose.walk.length);
     }
     assert.equal(completed, 1);
     assert.equal(black.svg.dataset.animationFrame, pose.idle);
@@ -312,7 +312,7 @@ test('Black Wolf plays seven running phases and eight biting phases without pale
     assert(ctx.playCreatureAttack(black, { x: 4 - from.x, y: 4 - from.y }, () => completed++));
     for (const frame of pose.attack) {
       assert.equal(black.svg.dataset.animationFrame, frame);
-      advance(50);
+      advance(config.attackDuration / pose.attack.length);
     }
     assert.equal(completed, 2);
     assert.equal(motions.length, before, 'the authored leap must not get a second renderer lunge');

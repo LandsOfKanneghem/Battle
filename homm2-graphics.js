@@ -6,7 +6,7 @@
   const sprite = name => icon(`${artRoot}${name.startsWith('spell-') ? 'spells' : 'states'}/${name}.png`);
   const templates = window.CREATURE_TEMPLATES;
   // Every portrait consumer (panel, turn order, next-turn preview) shares this URL.
-  const portraitVersions = { specter: '20261208-clean', zombie: '20261209-zombie-colors', vampire: '20261209-vampire-face', skeleton: '20261209-skeleton-white' };
+  const portraitVersions = { specter: '20261208-clean', zombie: '20261209-zombie-colors', vampire: '20261209-vampire-purple-bite', skeleton: '20261209-skeleton-white' };
   for (const template of Object.values(templates)) {
     const appearance = template.appearance;
     if (appearance?.portrait) appearance.portrait = `${appearance.portrait.split('?')[0]}?v=${portraitVersions[template.type] ?? '20261207-navy'}`;

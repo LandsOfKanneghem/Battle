@@ -1,5 +1,5 @@
 """Pack approved blue/ochre Zombie art with stable torso/support-foot anchors.
-Black is preview matte. Keep previous 144/146/146-pixel standing heights.
+Only light pink is preview matte. Keep previous 144/146/146-pixel heights.
 """
 from pathlib import Path
 from statistics import median
@@ -8,6 +8,7 @@ from scipy import ndimage
 from PIL import Image
 from skeleton_anchors import support_anchor
 from portrait_art import portrait_image
+from zombie_matte import pink_background
 ROOT=Path(__file__).resolve().parents[1]; ART=ROOT/'assets/homm2'
 W,H,GROUND=288,224,190
 
@@ -15,16 +16,13 @@ def poses(name):
     source=Image.open(ART/f'sources/zombie/{name}.png').convert('RGB'); result=[]
     for row in range(3):
         rgb=np.array(source.crop((0,round(row*source.height/3),source.width,round((row+1)*source.height/3))))
-        black=rgb.max(axis=2)<=18
-        edge=black.copy();edge[1:-1,1:-1]=False
-        background=ndimage.binary_propagation(edge,mask=black)
+        background=pink_background(rgb)
+        assert background[0].mean()>.95, 'Expected light-pink source background'
         labels,count=ndimage.label(~background,np.ones((3,3)));sizes=np.bincount(labels.ravel())
-        # Retain ALL substantial pieces, plus tiny details next to those pieces.
-        # Ignore isolated source-matte speckles, never an entire detached limb.
-        substantial=(sizes>=16);substantial[0]=False
-        nearby=ndimage.binary_dilation(substantial[labels],iterations=3)
-        accepted=substantial.copy();accepted[np.unique(labels[nearby])]=True;accepted[0]=False
-        foreground=accepted[labels]
+        # No brightness/black flood fill and no component-size filtering:
+        # every non-pink pixel is actual opaque artwork, including dark mouths,
+        # cuffs, waistband shadows and disconnected boots or fingers.
+        foreground=~background
         ids=sorted(range(1,count+1),key=lambda i:sizes[i],reverse=True)[:8]
         assert len(ids)==8 and all(sizes[i]>500 for i in ids)
         ids.sort(key=lambda i:np.where(labels==i)[1].min()); frames=[]
@@ -83,8 +81,8 @@ for direction,name in enumerate(('right','down','up')):
         atlas.paste(walking[i],(i*W,direction*H));atlas.paste(hitting[i],(i*W,(direction+3)*H))
         deaths.paste(falling[i],(i*W,direction*H))
     atlas.paste(standing,(direction*W,6*H))
-    falling[-1].save(ART/f'corpses/zombie-{name}-colors-solid.png',optimize=True)
-    if direction==0:standing.crop((72,26,216,198)).save(ROOT/'assets/map-editor/mobs/zombie-colors-solid.png',optimize=True)
-atlas.save(ART/'animations/zombie-colors-solid.png',optimize=True);deaths.save(ART/'deaths/zombie-colors-solid.png',optimize=True)
+    falling[-1].save(ART/f'corpses/zombie-{name}-colors-pinkkey.png',optimize=True)
+    if direction==0:standing.crop((72,26,216,198)).save(ROOT/'assets/map-editor/mobs/zombie-colors-pinkkey.png',optimize=True)
+atlas.save(ART/'animations/zombie-colors-pinkkey.png',optimize=True);deaths.save(ART/'deaths/zombie-colors-pinkkey.png',optimize=True)
 portrait_image('portrait-zombie').save(ART/'portraits/portrait-zombie.png',optimize=True)
 print('Packed Zombie new palette: original logical size, 8 frames/action, stable anchors, transparent background.')

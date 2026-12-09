@@ -1,7 +1,7 @@
 """Pack approved Black Wolf running, bite and death without recoloring.
 
-Each direction uses one scale for attack/death. The new eight-phase trot has
-ground contact in every phase, without suspension or rearing poses.
+Each action/direction uses one scale. Registered RGBA running sources keep
+the approved stride: one origin per cycle, with no per-frame paw locking.
 """
 from pathlib import Path
 import numpy as np
@@ -31,14 +31,14 @@ atlas=Image.new('RGBA',(W*8,H*7))
 death_atlas=Image.new('RGBA',(W*8,H*3))
 closed_eyes=clear_matte(Image.open(SOURCES/'closed-eyes.png'))
 if closed_eyes.size!=(256,64):raise ValueError('Expected four 64px eye patches')
-trot=Image.open(SOURCES/'grounded-run.png').convert('RGB')
-if trot.size!=(2048,768):raise ValueError('Expected three rows of eight 256px trot cells')
 for direction,name in enumerate(NAMES):
     source=Image.open(SOURCES/f'{name}.png').convert('RGB')
     if source.width%8 or source.height%3:raise ValueError('Expected an 8x3 source grid')
     cw,ch=source.width//8,source.height//3
     raw=[[clear_matte(source.crop((c*cw,r*ch,(c+1)*cw,(r+1)*ch)),direction) for c in range(8)] for r in range(3)]
-    raw[0]=[clear_matte(trot.crop((c*256,direction*256,(c+1)*256,(direction+1)*256)),direction) for c in range(8)]
+    # Already extracted and registered: preserve alpha, including dark fur.
+    run=Image.open(SOURCES/f'run-{name}.png').convert('RGBA')
+    raw[0]=[run.crop(((c%4)*512,(c//4)*512,(c%4+1)*512,(c//4+1)*512)) for c in range(8)]
     if direction==0:
         # Close the eyes in the four settling/prone poses. Only RGB inside
         # the small eye regions changes; silhouette, alpha and fur elsewhere
@@ -61,17 +61,20 @@ for direction,name in enumerate(NAMES):
             # Match the existing body height without fitting each phase.
             heights=[p.getbbox()[3]-p.getbbox()[1] for p in row]
             run_scale=BODY_HEIGHTS[direction]/float(np.median(heights))
-            run_size=(round(256*run_scale),round(256*run_scale))
+            run_size=(round(512*run_scale),round(512*run_scale))
+            centres=[(p.getbbox()[0]+p.getbbox()[2])/2 for p in row]
+            centre=float(np.median(centres)) if direction==0 else 256
+            bottom=float(np.median([p.getbbox()[3] for p in row]))
+            run_origin=(round(W/2-centre*run_size[0]/512),
+                        GROUND-round(bottom*run_size[1]/512))
         for pose in row:
             pose=pose.resize(run_size if action==0 else size,Image.Resampling.NEAREST)
             frame=Image.new('RGBA',(W,H))
             if action==0:
-                # At least one supporting paw stays on the floor. Integer
-                # placement removes source baseline jitter; no body scaling.
-                frame.alpha_composite(pose,((W-run_size[0])//2,GROUND-pose.getbbox()[3]))
+                frame.alpha_composite(pose,run_origin)
             else:
                 frame.alpha_composite(pose,((W-size[0])//2,GROUND-round(baseline*scale)))
-            if direction>0:frame=translate(frame,round(W/2-centre_body(frame)))
+            if direction>0 and action!=0:frame=translate(frame,round(W/2-centre_body(frame)))
             bounds=frame.getbbox()
             if not (0<bounds[0]<bounds[2]<W and 0<bounds[1]<bounds[3]<H):
                 raise ValueError(f'Clipped Black Wolf pose: {name} {bounds}')
@@ -90,6 +93,6 @@ for direction,name in enumerate(NAMES):
         # Centre the complete 140px-wide resting wolf within the 144px palette
         # thumbnail; the animation itself keeps the approved 72/26 viewport.
         ready.crop((75,26,219,198)).save(ROOT/'assets/map-editor/mobs/black-wolf-clean.png',optimize=True)
-atlas.save(ART/'animations/black-wolf-run.png',optimize=True)
+atlas.save(ART/'animations/black-wolf-run-v2.png',optimize=True)
 death_atlas.save(ART/'deaths/black-wolf-clean.png',optimize=True)
-print('Packed Black Wolf: eight grounded running phases, clean matte, original bite and closed-eye death.')
+print('Packed Black Wolf: approved eight-frame run in three views, original bite and closed-eye death.')

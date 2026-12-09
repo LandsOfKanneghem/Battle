@@ -13,7 +13,7 @@ window.CREATURE_TEMPLATES['black-wolf'] = {
     displaySize: { width: 90, height: 108 },
     padding: { top: 88, right: 2, bottom: 8, left: 2 },
     animations: {
-      spriteSheet: 'assets/homm2/animations/black-wolf-run.png',
+      spriteSheet: 'assets/homm2/animations/black-wolf-run-v2.png',
       frameWidth: 288, frameHeight: 224, columns: 8, rows: 7,
       viewport: { x: 72, y: 26 },
       // Milliseconds per tile AND per complete eight-frame running cycle.

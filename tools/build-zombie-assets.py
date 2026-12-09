@@ -19,13 +19,31 @@ def poses(name):
         edge=black.copy();edge[1:-1,1:-1]=False
         background=ndimage.binary_propagation(edge,mask=black)
         labels,count=ndimage.label(~background,np.ones((3,3)));sizes=np.bincount(labels.ravel())
+        # Retain ALL substantial pieces, plus tiny details next to those pieces.
+        # Ignore isolated source-matte speckles, never an entire detached limb.
+        substantial=(sizes>=16);substantial[0]=False
+        nearby=ndimage.binary_dilation(substantial[labels],iterations=3)
+        accepted=substantial.copy();accepted[np.unique(labels[nearby])]=True;accepted[0]=False
+        foreground=accepted[labels]
         ids=sorted(range(1,count+1),key=lambda i:sizes[i],reverse=True)[:8]
         assert len(ids)==8 and all(sizes[i]>500 for i in ids)
         ids.sort(key=lambda i:np.where(labels==i)[1].min()); frames=[]
+        # A pose can contain several disconnected opaque regions (a trouser
+        # leg, boot or hand separated by the black preview matte). Main blobs
+        # locate the eight poses; they are NOT the complete character masks.
+        boxes=[]
         for i in ids:
-            alpha=labels==i
+            y,x=np.where(labels==i)
+            boxes.append((int(x.min()),int(x.max())+1))
+        edges=[0]+[round((a[1]+b[0])/2) for a,b in zip(boxes,boxes[1:])]+[rgb.shape[1]]
+        for start,end in zip(edges,edges[1:]):
+            alpha=foreground.copy()
+            alpha[:,:start]=False;alpha[:,end:]=False
             pixels=np.dstack((rgb,np.where(alpha,255,0).astype('uint8')));pixels[~alpha,:3]=0
             image=Image.fromarray(pixels);frames.append(image.crop(image.getbbox()))
+        # Never silently discard a separated limb again. This equality covers
+        # every direction/frame of walk, attack, death and the corpse poses.
+        assert sum(np.count_nonzero(np.array(f)[:,:,3]) for f in frames)==np.count_nonzero(foreground)
         result.append(frames)
     return result
 
@@ -65,8 +83,8 @@ for direction,name in enumerate(('right','down','up')):
         atlas.paste(walking[i],(i*W,direction*H));atlas.paste(hitting[i],(i*W,(direction+3)*H))
         deaths.paste(falling[i],(i*W,direction*H))
     atlas.paste(standing,(direction*W,6*H))
-    falling[-1].save(ART/f'corpses/zombie-{name}-colors.png',optimize=True)
-    if direction==0:standing.crop((72,26,216,198)).save(ROOT/'assets/map-editor/mobs/zombie-colors.png',optimize=True)
-atlas.save(ART/'animations/zombie-colors.png',optimize=True);deaths.save(ART/'deaths/zombie-colors.png',optimize=True)
+    falling[-1].save(ART/f'corpses/zombie-{name}-colors-solid.png',optimize=True)
+    if direction==0:standing.crop((72,26,216,198)).save(ROOT/'assets/map-editor/mobs/zombie-colors-solid.png',optimize=True)
+atlas.save(ART/'animations/zombie-colors-solid.png',optimize=True);deaths.save(ART/'deaths/zombie-colors-solid.png',optimize=True)
 portrait_image('portrait-zombie').save(ART/'portraits/portrait-zombie.png',optimize=True)
 print('Packed Zombie new palette: original logical size, 8 frames/action, stable anchors, transparent background.')

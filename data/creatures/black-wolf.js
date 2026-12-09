@@ -7,32 +7,32 @@ window.CREATURE_TEMPLATES['black-wolf'] = {
   baseEarth: 0, baseMind: 0, basePoison: 0,
   attributes: { vit: 3, str: 2, att: 5, int: 0, wis: 0, cha: 0, luc: 0 },
   appearance: {
-    sprite: 'assets/map-editor/mobs/black-wolf-new.png',
+    sprite: 'assets/map-editor/mobs/black-wolf-clean.png',
     portrait: 'assets/homm2/portraits/portrait-black-wolf.png',
     sourceSize: { width: 144, height: 172 },
     displaySize: { width: 90, height: 108 },
     padding: { top: 88, right: 2, bottom: 8, left: 2 },
     animations: {
-      spriteSheet: 'assets/homm2/animations/black-wolf-new.png',
+      spriteSheet: 'assets/homm2/animations/black-wolf-run.png',
       frameWidth: 288, frameHeight: 224, columns: 8, rows: 7,
       viewport: { x: 72, y: 26 },
-      // Milliseconds per tile AND per complete seven-frame running cycle.
+      // Milliseconds per tile AND per complete eight-frame running cycle.
       // Increase to 420 or 560 to try a slower gait and travel speed.
       stepDuration: 280,
       attackDuration: 400, attackLunge: false,
       directions: {
-        right: { idle: 48, walk: [0, 1, 2, 3, 4, 5, 6], attack: [24, 25, 26, 27, 28, 29, 30, 31] },
-        left: { idle: 48, walk: [0, 1, 2, 3, 4, 5, 6], attack: [24, 25, 26, 27, 28, 29, 30, 31], mirror: true },
-        down: { idle: 49, walk: [8, 9, 10, 11, 12, 13, 14], attack: [32, 33, 34, 35, 36, 37, 38, 39] },
-        up: { idle: 50, walk: [16, 17, 18, 19, 20, 21, 22], attack: [40, 41, 42, 43, 44, 45, 46, 47] }
+        right: { idle: 48, walk: [0, 1, 2, 3, 4, 5, 6, 7], attack: [24, 25, 26, 27, 28, 29, 30, 31] },
+        left: { idle: 48, walk: [0, 1, 2, 3, 4, 5, 6, 7], attack: [24, 25, 26, 27, 28, 29, 30, 31], mirror: true },
+        down: { idle: 49, walk: [8, 9, 10, 11, 12, 13, 14, 15], attack: [32, 33, 34, 35, 36, 37, 38, 39] },
+        up: { idle: 50, walk: [16, 17, 18, 19, 20, 21, 22, 23], attack: [40, 41, 42, 43, 44, 45, 46, 47] }
       }
     },
     death: {
-      duration: 450, startWithFrame: true, spriteSheet: 'assets/homm2/deaths/black-wolf-closed-eyes.png',
-      corpseSprites: { right: 'assets/homm2/corpses/black-wolf-closed-eyes-right.png',
-        down: 'assets/homm2/corpses/black-wolf-new-down.png', up: 'assets/homm2/corpses/black-wolf-new-up.png' }
+      duration: 450, startWithFrame: true, spriteSheet: 'assets/homm2/deaths/black-wolf-clean.png',
+      corpseSprites: { right: 'assets/homm2/corpses/black-wolf-clean-right.png',
+        down: 'assets/homm2/corpses/black-wolf-clean-down.png', up: 'assets/homm2/corpses/black-wolf-clean-up.png' }
     },
-    svg: '<image href="assets/map-editor/mobs/black-wolf-new.png" width="144" height="172"/>'
+    svg: '<image href="assets/map-editor/mobs/black-wolf-clean.png" width="144" height="172"/>'
   },
   // Собственные способности: одинаковые id у других существ не связывают их параметры.
   spells: [{

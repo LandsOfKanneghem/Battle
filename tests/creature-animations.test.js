@@ -278,7 +278,7 @@ test('animated creatures keep the same logical viewport and four directions at e
   assert.equal(paths.size, 2);
 });
 
-test('Black Wolf plays seven running phases and eight biting phases without palette filters or a second lunge', () => {
+test('Black Wolf plays eight running and biting phases without palette filters or a second lunge', () => {
   const { ctx, create, advance, motions } = setup(), black = create('black-wolf');
   const appearance = ctx.CREATURE_TEMPLATES['black-wolf'].appearance;
   const config = appearance.animations;
@@ -295,7 +295,7 @@ test('Black Wolf plays seven running phases and eight biting phases without pale
   for (const [direction, from] of [['up', { x: 2, y: 3 }], ['down', { x: 2, y: 1 }],
     ['right', { x: 1, y: 2 }], ['left', { x: 3, y: 2 }]]) {
     const pose = config.directions[direction];
-    assert.equal(pose.walk.length, 7);
+    assert.equal(pose.walk.length, 8);
     assert.equal(pose.attack.length, 8);
     assert.equal(pose.idleSprite, undefined);
     let completed = 0;

@@ -251,7 +251,7 @@ test('toad jump translates during flight, commits once on landing and cancels on
 test('animated creatures keep the same logical viewport and four directions at either source resolution', () => {
   const { ctx, create, advance } = setup();
   const paths = new Set();
-  for (const type of ['black-wolf', 'dragon-turtle', 'hill-giant']) {
+  for (const type of ['dragon-turtle', 'hill-giant']) {
     const config = ctx.CREATURE_TEMPLATES[type].appearance.animations, unit = create(type);
     paths.add(config.spriteSheet);
     const png = fs.readFileSync(path.join(root, config.spriteSheet));
@@ -275,28 +275,51 @@ test('animated creatures keep the same logical viewport and four directions at e
       assert.equal(unit.hp, 30); assert.equal(unit.mp, 5);
     }
   }
-  assert.equal(paths.size, 3);
+  assert.equal(paths.size, 2);
 });
 
-test('black wolves use baked PNGs and retain their original unfiltered side idle', () => {
-  const { ctx, create, advance } = setup(), black = create('black-wolf');
-  const ordinary = ctx.CREATURE_TEMPLATES.wolf.appearance.animations;
-  const config = ctx.CREATURE_TEMPLATES['black-wolf'].appearance.animations;
-  assert.equal(config.spriteSheet, 'assets/homm2/animations/black-wolf.png');
-  assert.equal(config.directions.down.idleSprite, 'assets/homm2/animations/black-wolf-front-idle-2x.png');
+test('Black Wolf plays seven running phases and eight biting phases without palette filters or a second lunge', () => {
+  const { ctx, create, advance, motions } = setup(), black = create('black-wolf');
+  const appearance = ctx.CREATURE_TEMPLATES['black-wolf'].appearance;
+  const config = appearance.animations;
+  const png = fs.readFileSync(path.join(root, config.spriteSheet));
+  assert.equal(png.readUInt32BE(16), 8 * 288);
+  assert.equal(png.readUInt32BE(20), 7 * 224);
+  assert.equal(appearance.sourceSize.width, 144);
+  assert.equal(appearance.sourceSize.height, 172);
+  assert.equal(appearance.displaySize.width, 90);
+  assert.equal(appearance.displaySize.height, 108);
   assert.equal(config.imageFilter, undefined);
-  for (const direction of ['right', 'left', 'up', 'down']) {
-    for (const action of ['walk', 'attack']) assert.deepEqual(config.directions[direction][action], ordinary.directions[direction][action]);
+  assert.equal(config.attackLunge, false);
+  assert.equal(black.svg.dataset.animationOverflow, 'true');
+  for (const [direction, from] of [['up', { x: 2, y: 3 }], ['down', { x: 2, y: 1 }],
+    ['right', { x: 1, y: 2 }], ['left', { x: 3, y: 2 }]]) {
+    const pose = config.directions[direction];
+    assert.equal(pose.walk.length, 7);
+    assert.equal(pose.attack.length, 8);
+    assert.equal(pose.idleSprite, undefined);
+    let completed = 0;
+    assert(ctx.playCreatureWalk(black, from, () => completed++));
+    for (const frame of pose.walk) {
+      assert.equal(black.svg.dataset.animationFrame, frame);
+      assert.equal(black.svg.image.attrs.filter, 'none');
+      advance(40);
+    }
+    assert.equal(completed, 1);
+    assert.equal(black.svg.dataset.animationFrame, pose.idle);
+    if (direction === 'left') assert.equal(black.svg.group.attrs.transform, 'translate(144 0) scale(-1 1)');
+    const before = motions.length;
+    assert(ctx.playCreatureAttack(black, { x: 4 - from.x, y: 4 - from.y }, () => completed++));
+    for (const frame of pose.attack) {
+      assert.equal(black.svg.dataset.animationFrame, frame);
+      advance(50);
+    }
+    assert.equal(completed, 2);
+    assert.equal(motions.length, before, 'the authored leap must not get a second renderer lunge');
+    assert.equal(black.svg.dataset.animationFrame, pose.idle);
+    assert.equal(black.hp, 30); assert.equal(black.mp, 5);
   }
-  assert.equal(black.svg.idleImage.attrs.href, 'assets/map-editor/mobs/black-wolf.png');
-  assert.equal(black.svg.idleImage.attrs.filter, 'none');
-  ctx.playCreatureWalk(black, { x: 2, y: 1 }, () => {});
-  assert.equal(black.svg.image.attrs.filter, 'none');
-  advance(280);
-  assert.equal(black.svg.idleImage.attrs.filter, 'none');
-  ctx.playCreatureWalk(black, { x: 1, y: 2 }, () => {}); advance(280);
-  assert.equal(black.svg.idleImage.attrs.href, 'assets/map-editor/mobs/black-wolf.png');
-  assert.equal(black.svg.idleImage.attrs.filter, 'none');
+  assert.equal(ctx.CREATURE_TEMPLATES.wolf.appearance.animations.directions.right.walk.length, 4);
   assert.equal(create('wolf').svg.image.attrs.filter, 'none');
 });
 

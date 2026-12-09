@@ -4,7 +4,7 @@ from statistics import median
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
-# Black wolves are built from ordinary wolf frames by build-black-wolf-assets.py.
+# Black wolves use dedicated approved sheets packed by build-black-wolf-assets.py.
 for name, threshold in [('dragon-turtle', 128), ('hill-giant', 128)]:
     source = Image.open(ROOT / f'assets/homm2/sources/{name}-animation-source.png').convert('RGBA')
     source.putalpha(source.getchannel('A').point(lambda alpha: 255 if alpha >= threshold else 0))

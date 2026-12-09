@@ -7,39 +7,29 @@ window.CREATURE_TEMPLATES['black-wolf'] = {
   baseEarth: 0, baseMind: 0, basePoison: 0,
   attributes: { vit: 3, str: 2, att: 5, int: 0, wis: 0, cha: 0, luc: 0 },
   appearance: {
-    sprite: 'assets/map-editor/mobs/black-wolf.png',
+    sprite: 'assets/map-editor/mobs/black-wolf-new.png',
     portrait: 'assets/homm2/portraits/portrait-black-wolf.png',
+    sourceSize: { width: 144, height: 172 },
     displaySize: { width: 90, height: 108 },
-    padding: { top: 20, right: 0, bottom: 3, left: 0 },
+    padding: { top: 88, right: 2, bottom: 8, left: 2 },
     animations: {
-      spriteSheet: 'assets/homm2/animations/black-wolf.png',
-      frameWidth: 72, frameHeight: 86, columns: 4, rows: 7,
-      stepDuration: 280, attackDuration: 400,
+      spriteSheet: 'assets/homm2/animations/black-wolf-new.png',
+      frameWidth: 288, frameHeight: 224, columns: 8, rows: 7,
+      viewport: { x: 72, y: 26 },
+      stepDuration: 280, attackDuration: 400, attackLunge: false,
       directions: {
-        right: { idle: 24, idleSprite: 'assets/map-editor/mobs/black-wolf.png', idleFilter: 'none',
-          walk: [0, 1, 2, 3], attack: [4, 5, 6, 7] },
-        left: { idle: 24, idleSprite: 'assets/map-editor/mobs/black-wolf.png', idleFilter: 'none',
-          walk: [0, 1, 2, 3], attack: [4, 5, 6, 7], mirror: true },
-        down: { idle: 25, idleSprite: 'assets/homm2/animations/black-wolf-front-idle-2x.png',
-          walk: [8, 9, 10, 11], attack: [12, 13, 14, 15] },
-        up: { idle: 26, walk: [16, 17, 18, 19], attack: [20, 21, 22, 23] }
+        right: { idle: 48, walk: [0, 1, 2, 3, 4, 5, 6], attack: [24, 25, 26, 27, 28, 29, 30, 31] },
+        left: { idle: 48, walk: [0, 1, 2, 3, 4, 5, 6], attack: [24, 25, 26, 27, 28, 29, 30, 31], mirror: true },
+        down: { idle: 49, walk: [8, 9, 10, 11, 12, 13, 14], attack: [32, 33, 34, 35, 36, 37, 38, 39] },
+        up: { idle: 50, walk: [16, 17, 18, 19, 20, 21, 22], attack: [40, 41, 42, 43, 44, 45, 46, 47] }
       }
     },
     death: {
-      duration: 450, spriteSheet: 'assets/homm2/deaths/black-wolf.png',
-      corpseSprites: { right: 'assets/homm2/corpses/black-wolf-right.png',
-        down: 'assets/homm2/corpses/black-wolf-down.png', up: 'assets/homm2/corpses/black-wolf-up.png' }
+      duration: 450, startWithFrame: true, spriteSheet: 'assets/homm2/deaths/black-wolf-new.png',
+      corpseSprites: { right: 'assets/homm2/corpses/black-wolf-new-right.png',
+        down: 'assets/homm2/corpses/black-wolf-new-down.png', up: 'assets/homm2/corpses/black-wolf-new-up.png' }
     },
-    svg: `
-        <path d="M11 21 L3 12 L2 23 L10 28 Z" fill="#73818e" stroke="#344453"/>
-        <path d="M10 22 Q17 16 28 21 L30 29 H10 Z" fill="#8e9ca8" stroke="#344453"/>
-        <path d="M11 27 L10 36 H14 L16 27 M18 28 L18 36 H22 L23 27
-                 M25 26 L26 36 H30 L29 26 M30 25 L32 35 H36 L34 24" fill="#73818e" stroke="#344453"/>
-        <path d="M25 22 L25 7 L30 12 L35 6 L36 17 L39 21 L35 26 L28 25 Z" fill="#a8b5bf" stroke="#344453"/>
-        <path d="M27 11 L27 15 L30 14 M33 13 L35 10 L35 15" fill="#dfb0ac"/>
-        <path d="M27 22 L32 27 L35 24" fill="#d9e0e5"/>
-        <circle cx="33" cy="18" r="1.2" fill="#eaca70"/>
-        <path d="M37 20 L39 21 L37 23 Z" fill="#23323e"/>`
+    svg: '<image href="assets/map-editor/mobs/black-wolf-new.png" width="144" height="172"/>'
   },
   // Собственные способности: одинаковые id у других существ не связывают их параметры.
   spells: [{

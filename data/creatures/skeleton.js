@@ -8,11 +8,11 @@ window.CREATURE_TEMPLATES.skeleton = {
   baseEarth: 0, baseMind: 0, basePoison: 0,
   attributes: { vit: 2, str: 2, att: 2, int: 0, wis: 1, cha: 0, luc: 1 },
   appearance: {
-    sprite: 'assets/map-editor/mobs/skeleton.png', portrait: 'assets/homm2/portraits/portrait-skeleton.png',
+    sprite: 'assets/map-editor/mobs/skeleton-white.png', portrait: 'assets/homm2/portraits/portrait-skeleton.png',
     sourceSize: { width: 144, height: 172 }, displaySize: { width: 72, height: 86 },
     padding: { top: 0, right: 0, bottom: 0, left: 0 },
     animations: {
-      spriteSheet: 'assets/homm2/animations/skeleton-consistent-side.png',
+      spriteSheet: 'assets/homm2/animations/skeleton-white.png',
       frameWidth: 288, frameHeight: 224, columns: 8, rows: 7,
       viewport: { x: 72, y: 26 }, stepDuration: 360, attackDuration: 720, attackLunge: false,
       directions: {
@@ -23,11 +23,11 @@ window.CREATURE_TEMPLATES.skeleton = {
       }
     },
     death: {
-      duration: 450, startWithFrame: true, spriteSheet: 'assets/homm2/deaths/skeleton.png',
-      corpseSprites: { right: 'assets/homm2/corpses/skeleton-right.png',
-        down: 'assets/homm2/corpses/skeleton-down.png', up: 'assets/homm2/corpses/skeleton-up.png' }
+      duration: 450, startWithFrame: true, spriteSheet: 'assets/homm2/deaths/skeleton-white.png',
+      corpseSprites: { right: 'assets/homm2/corpses/skeleton-white-right.png',
+        down: 'assets/homm2/corpses/skeleton-white-down.png', up: 'assets/homm2/corpses/skeleton-white-up.png' }
     },
-    svg: '<image href="assets/map-editor/mobs/skeleton.png" width="144" height="172"/>'
+    svg: '<image href="assets/map-editor/mobs/skeleton-white.png" width="144" height="172"/>'
   },
   spells: [{
     id: 'skeleton-sword-strike', name: 'Удар мечом', abilityType: 'weapon-strike', magicSchool: null, isShot: false,

@@ -1,9 +1,9 @@
-"""Pack approved Skeleton art without repainting or fitting poses.
+"""Pack approved white/cyan Skeleton art without repainting or fitting poses.
 
 Side motion follows HoMM III; front/rear motion follows the approved MM7 set.
 Padded 352px motion cells share a body height and ground anchor. New front/rear
-idles are cropped from their ready poses into the original 256px source cells
-without resizing. Side idle/motion, death and portrait keep their prior art.
+idles use the original 256px source cells. All source sheets use a light pink
+matte; remove only that colour, keeping black outlines and rib shadows opaque.
 Front/rear sword poses are registered by the support foot using integer
 translations after scaling, preserving the approved artwork's pixel colours.
 Run with Python and Pillow.
@@ -12,6 +12,7 @@ from pathlib import Path
 from PIL import Image
 from portrait_art import portrait_image
 from skeleton_anchors import anchored_attack
+from zombie_matte import remove_pink_matte
 
 ROOT = Path(__file__).resolve().parents[1]
 ART = ROOT / 'assets/homm2'
@@ -28,7 +29,7 @@ def load(name, columns, rows):
     cell = MOTION_CELL if name in ('walk', 'attack') else CELL
     if image.size != (columns * cell, rows * cell):
         raise ValueError(f'Unexpected {name} sheet size: {image.size}')
-    return image
+    return remove_pink_matte(image)
 
 
 def pose(image, column, row, action, direction):
@@ -56,6 +57,9 @@ atlas = Image.new('RGBA', (W * 8, H * 7))
 deaths = Image.new('RGBA', (W * 8, H * 3))
 for direction, name in enumerate(('right', 'down', 'up')):
     standing = pose(idle, direction, 0, 'idle', direction)
+    if direction == 2:
+        # Rear ready pose and first rear step share the same drawing.
+        standing = pose(walk, 0, direction, 'walk', direction)
     if direction == 1:
         # Raising the front guard must not move the planted foot or change
         # the registration of the already approved sword-attack frames.
@@ -63,7 +67,7 @@ for direction, name in enumerate(('right', 'down', 'up')):
         standing = anchored_attack([standing], reference, name)[0]
     atlas.alpha_composite(standing, (direction * W, 6 * H))
     if direction == 0:
-        standing.crop((72, 26, 216, 198)).save(ROOT / 'assets/map-editor/mobs/skeleton.png', optimize=True)
+        standing.crop((72, 26, 216, 198)).save(ROOT / 'assets/map-editor/mobs/skeleton-white.png', optimize=True)
     for column in range(8):
         atlas.alpha_composite(pose(walk, column, direction, 'walk', direction), (column * W, direction * H))
     for column in range(8):
@@ -71,19 +75,19 @@ for direction, name in enumerate(('right', 'down', 'up')):
         # Six authored collapse poses, followed by a short hold of the bone pile.
         fallen = pose(death, min(column, 5), direction, 'death', direction)
         deaths.alpha_composite(fallen, (column * W, direction * H))
-    fallen.save(ART / f'corpses/skeleton-{name}.png', optimize=True)
+    fallen.save(ART / f'corpses/skeleton-white-{name}.png', optimize=True)
 standing = atlas.crop((0, 6 * H, W, 7 * H))
 # The opening guard is the actual idle sprite, not a second drawing of it.
 # Subsequent poses use their approved artwork directly, without tone filters.
 atlas.paste(standing, (0, 3 * H))
-for direction, name in ((1, 'down'), (2, 'up')):
+for direction, name in ((0, 'down'), (1, 'down'), (2, 'up')):
     row = direction + 3
     frames = [atlas.crop((column * W, row * H, (column + 1) * W, (row + 1) * H))
               for column in range(8)]
     standing = atlas.crop((direction * W, 6 * H, (direction + 1) * W, 7 * H))
     for column, frame in enumerate(anchored_attack(frames, standing, name)):
         atlas.paste(frame, (column * W, row * H))
-atlas.save(ART / 'animations/skeleton-consistent-side.png', optimize=True)
-deaths.save(ART / 'deaths/skeleton.png', optimize=True)
+atlas.save(ART / 'animations/skeleton-white.png', optimize=True)
+deaths.save(ART / 'deaths/skeleton-white.png', optimize=True)
 portrait_image('portrait-skeleton').save(ART / 'portraits/portrait-skeleton.png', optimize=True)
 print('Packed Skeleton ready poses, side/MM7 walk and cut, collapse, bone piles and portrait.')

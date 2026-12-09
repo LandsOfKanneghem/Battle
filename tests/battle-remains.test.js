@@ -103,13 +103,13 @@ test('Skeleton starts crumbling immediately in every facing and keeps the pile o
     h.ctx.removeDefeatedEntities();
     const visual = h.state.cells[3*12+4].children[0];
     assert.equal(visual.dataset.deathFrame, '0');
-    assert.match(visual.innerHTML, /deaths\/skeleton.png/);
+    assert.match(visual.innerHTML, /deaths\/skeleton-white\.png/);
     assert.equal(visual.dataset.animationOverflow, 'true');
     dead.position = {x:9,y:9}; h.advance(450);
     const corpse = h.state.corpses[0];
     assert.equal(corpse.position.x, 4); assert.equal(corpse.position.y, 3);
     assert.equal(corpse.element, visual);
-    assert.match(corpse.element.innerHTML, new RegExp(`corpses/skeleton-${facing === 'left' ? 'right' : facing}.png`));
+    assert.match(corpse.element.innerHTML, new RegExp(`corpses/skeleton-white-${facing === 'left' ? 'right' : facing}\\.png`));
   }
 });
 

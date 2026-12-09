@@ -1,5 +1,6 @@
 """Remove only the light-pink source matte; black artwork stays opaque."""
 import numpy as np
+from PIL import Image
 
 
 def pink_background(rgb):
@@ -12,3 +13,10 @@ def pink_background(rgb):
     # Brown boots have blue < green; lilac skin has blue >= red. Dark neutral
     # artwork never matches this light-pink key.
     return ((r >= 80) & (r - g >= 5) & (r - b >= 3) & (b - g >= 2))
+
+
+def remove_pink_matte(image):
+    """Clear the shared pink preview matte without keying any dark artwork."""
+    pixels = np.array(image.convert('RGBA'))
+    pixels[pink_background(pixels[:, :, :3])] = 0
+    return Image.fromarray(pixels)

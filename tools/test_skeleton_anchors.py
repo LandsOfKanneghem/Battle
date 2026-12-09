@@ -5,6 +5,7 @@ import re
 import unittest
 from PIL import Image, ImageDraw
 from skeleton_anchors import anchored_attack, support_anchor
+from zombie_matte import remove_pink_matte
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -39,7 +40,7 @@ class SkeletonAnchorTests(unittest.TestCase):
         template = (ROOT/'data/creatures/skeleton.js').read_text()
         path = re.search(r"spriteSheet: '([^']+)'", template).group(1)
         atlas = Image.open(ROOT/path).convert('RGBA')
-        source = Image.open(ROOT/'assets/homm2/sources/skeleton/attack.png').convert('RGBA')
+        source = remove_pink_matte(Image.open(ROOT/'assets/homm2/sources/skeleton/attack.png'))
         for direction, row, idle in [('down', 1, 49), ('up', 2, 50)]:
             def frame(index):
                 return atlas.crop((index%8*288, index//8*224,

@@ -3,6 +3,7 @@ from pathlib import Path
 import re
 import unittest
 from PIL import Image
+from zombie_matte import remove_pink_matte
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -22,7 +23,7 @@ class SkeletonArtTests(unittest.TestCase):
         self.assertEqual(self.frame(24).tobytes(), self.frame(48).tobytes())
 
     def test_redrawn_phases_retain_source_colours_without_palette_filters(self):
-        source = Image.open(ROOT/'assets/homm2/sources/skeleton/attack.png').convert('RGBA')
+        source = remove_pink_matte(Image.open(ROOT/'assets/homm2/sources/skeleton/attack.png'))
         phases = []
         for column in range(1, 8):
             raw = source.crop((column*352, 0, (column+1)*352, 352))

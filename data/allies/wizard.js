@@ -2,7 +2,8 @@
 window.CREATURE_TEMPLATES['wizard'] = {
   name: 'Волшебник', type: 'wizard',
   partyOrder: 1,
-  level: 1, baseHP: 8, hpPerLevel: 4, baseWP: 15, wpPerLevel: 5, baseAP: 6, baseMP: 4, baseES: 0, baseVS: 0, baseRA: 0,
+  level: 1, baseHP: 8, hpPerLevel: 2, baseWP: 16, wpPerLevel: 4, 
+  baseAP: 6, baseMP: 4, baseES: 0, baseVS: 0, baseRA: 0,
   baseCRI: 0, baseEVA: 0, baseGuaranteedEvasions: 0, baseSFC: 0, baseBLO: 0, baseGuaranteedBlocks: 0, baseINI: 0,
   baseAC: 0, basePhysical: 0, baseFire: 0, baseWater: 0, baseAir: 0,
   baseEarth: 0, baseMind: 0, basePoison: 0,
@@ -17,7 +18,7 @@ window.CREATURE_TEMPLATES['wizard'] = {
     other1: null,
     other2: null,
   },
-  attributes: { vit: 2, str: 0, att: 1, int: 2, wis: 2, cha: 1, luc: 0 },
+  attributes: { vit: 0, str: 0, att: 0, int: 0, wis: 0, cha: 0, luc: 0 },
   appearance: {
     sprite: 'assets/map-editor/mobs/wizard.png',
     portrait: 'assets/homm2/portraits/portrait-wizard.png',

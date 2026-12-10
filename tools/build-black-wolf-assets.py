@@ -93,6 +93,6 @@ for direction,name in enumerate(NAMES):
         # Centre the complete 140px-wide resting wolf within the 144px palette
         # thumbnail; the animation itself keeps the approved 72/26 viewport.
         ready.crop((75,26,219,198)).save(ROOT/'assets/map-editor/mobs/black-wolf-clean.png',optimize=True)
-atlas.save(ART/'animations/black-wolf-run-v4.png',optimize=True)
+atlas.save(ART/'animations/black-wolf-run-v5.png',optimize=True)
 death_atlas.save(ART/'deaths/black-wolf-clean.png',optimize=True)
 print('Packed Black Wolf: approved eight-frame run in three views, original bite and closed-eye death.')

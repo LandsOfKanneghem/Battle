@@ -13,12 +13,12 @@ window.CREATURE_TEMPLATES['black-wolf'] = {
     displaySize: { width: 90, height: 108 },
     padding: { top: 88, right: 2, bottom: 8, left: 2 },
     animations: {
-      spriteSheet: 'assets/homm2/animations/black-wolf-run-v2.png',
+      spriteSheet: 'assets/homm2/animations/black-wolf-run-v3.png',
       frameWidth: 288, frameHeight: 224, columns: 8, rows: 7,
       viewport: { x: 72, y: 26 },
       // Milliseconds per tile AND per complete eight-frame running cycle.
-      // Increase to 420 or 560 to try a slower gait and travel speed.
-      stepDuration: 280,
+      // Increase to 480 or 560 to try a slower gait and travel speed.
+      stepDuration: 400,
       attackDuration: 400, attackLunge: false,
       directions: {
         right: { idle: 48, walk: [0, 1, 2, 3, 4, 5, 6, 7], attack: [24, 25, 26, 27, 28, 29, 30, 31] },

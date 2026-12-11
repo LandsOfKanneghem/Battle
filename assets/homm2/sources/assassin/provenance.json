@@ -15,5 +15,12 @@
   },
   "rearDeath": "Original reference sheet; no arm matching/lowering edits.",
   "sourceBodyHeight": 80,
-  "runtimeBodyHeight": 160
+  "runtimeBodyHeight": 160,
+  "walkPaletteVersion": "20261211-assassin-palette",
+  "walkRecolorSources": {
+    "side": "walk-recolor/side.png",
+    "front": "walk-recolor/front.png",
+    "back": "walk-recolor/back.png"
+  },
+  "walkRGBPalette": "Current per-direction shot idle, with separate charcoal, plum and brown shade ramps."
 }

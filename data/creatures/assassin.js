@@ -11,7 +11,7 @@
     damageBase: 2, damagePerStr: 1, baseAccuracy: 80, baseCritChance: 10,
     range: 6, minRange: 1, modifiable: false,
     stateId: 'weak-poison', durationBase: 2, durationPerInt: 0, stackable: false,
-    effectDescription: 'Слабый яд на 2 хода', projectileType: 'arrow',
+    effectDescription: 'Слабый яд на 2 хода', projectileType: 'arrow', hideProjectile: true,
     iconPath: crossbowIcon,
     svg: `<svg viewBox="0 0 64 64" aria-hidden="true"><image href="${crossbowIcon}" width="64" height="64"/></svg>`
   };
@@ -30,7 +30,7 @@
       sourceSize: { width: 144, height: 172 }, displaySize: { width: 72, height: 86 },
       padding: { top: 0, right: 0, bottom: 0, left: 0 },
       animations: {
-        spriteSheet: 'assets/homm2/animations/assassin.png',
+        spriteSheet: 'assets/homm2/animations/assassin.png?v=20261211-assassin-palette',
         frameWidth: 288, frameHeight: 224, columns: 8, rows: 10,
         viewport: { x: 72, y: 26 }, stepDuration: 480, attackDuration: 730,
         shotDuration: 1280, shotReleaseIndex: 2, attackLunge: false,

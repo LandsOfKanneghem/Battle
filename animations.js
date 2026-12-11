@@ -87,10 +87,17 @@ window.playTonguePullAnimation = function(fromCell, toCell, options = {}) {
 
 window.playProjectileAnimation = function(fromCell, toCell, type = 'fire', onArrival = null, spell = null) {
   const battleVersion = window.gameState.battleVersion;
-  const from = fromCell.getBoundingClientRect();
-  const to = toCell.getBoundingClientRect();
   const isCube = type === 'fire-cube';
   const duration = isCube ? 350 : type === 'spark' ? 220 : type === 'spark-bounce' ? 180 : 250;
+  if (spell?.hideProjectile) {
+    // Keep impact timing and combat callbacks while the flight visual is disabled.
+    setTimeout(() => {
+      if (battleVersion === window.gameState.battleVersion) onArrival?.();
+    }, duration);
+    return;
+  }
+  const from = fromCell.getBoundingClientRect();
+  const to = toCell.getBoundingClientRect();
   const size = Math.min(from.width, from.height) * (isCube ? .65 : type === 'spark-bounce' ? .3 : .5);
   const projectile = document.createElement('span');
   projectile.className = 'spell-projectile';

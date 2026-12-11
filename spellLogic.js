@@ -384,7 +384,7 @@ window.applySpellEffect = function(spell, target, caster, deps, sparkTargets = n
         id: spell.stateId, duration, casterId: caster.id, casterName: caster.name
       });
     }
-  } else if (spell.id === 'poison-bite') {
+  } else if (spell.id === 'poison-bite' || spell.id === 'assassin-crossbow-shot') {
     if (directTarget) {
       applyDamage(adjustedSpell, directTarget, caster);
       if (directTarget.hp > 0) applyState(directTarget, {
@@ -442,6 +442,12 @@ const spellAnimationHandlers = {
     if (window.playCreatureAttack?.(ctx.caster, ctx.target, ctx.finishCast)) return;
     window.playSwordStrikeAnimation(ctx.targetCell);
     ctx.setTimeout(ctx.finishCast, 400);
+  },
+  'assassin-dagger-strike': ctx => spellAnimationHandlers['skeleton-sword-strike'](ctx),
+  'assassin-crossbow-shot': ctx => {
+    if (window.playCreatureCrossbowShot?.(ctx.caster, ctx.target, ctx.applyEffect, ctx.finishCast, ctx.spell)) return;
+    ctx.deps.playProjectileAnimation(ctx.fromCell, ctx.targetCell, 'arrow',
+      () => ctx.setTimeout(ctx.finishCast, 0), ctx.spell);
   },
   'torch': ctx => ctx.setTimeout(ctx.finishCast, 0),
   'terrifying-gaze': ctx => {

@@ -295,7 +295,9 @@
         if (current(caster, version)) { window.playBiteAnimation(cell); applyEffect(); }
       }, 400);
       if (!window.playCreatureAttack?.(caster, target.position, finish)) setTimeout(finish, 800);
-    } else if (['bite', 'zombie-bite', 'poison-bite', 'boulder-smash', 'daggers-strike', 'axe-strike', 'skeleton-sword-strike'].includes(spell.id) && window.playCreatureAttack?.(caster, target.position, () => {
+    } else if (spell.id === 'assassin-crossbow-shot' && window.playCreatureCrossbowShot?.(caster, target.position, applyEffect, finish, spell)) {
+      // One physical impact with poison, then finish the crossbow recovery.
+    } else if (['bite', 'zombie-bite', 'poison-bite', 'boulder-smash', 'daggers-strike', 'axe-strike', 'skeleton-sword-strike', 'assassin-dagger-strike'].includes(spell.id) && window.playCreatureAttack?.(caster, target.position, () => {
       window.playBiteAnimation(cell); finish();
     })) {
       // The animated creature owns the bite timing; static creatures use the old branch below.
@@ -340,7 +342,7 @@
         animated ? { caster, duration: window.CREATURE_TEMPLATES[caster.type].appearance.animations.tongueDuration } : undefined);
       if (!animated) setTimeout(finish, 500);
     } else if (spell.isShot) {
-      const type = spell.id === 'sling-shot' ? 'sling-stone' : spell.id === 'bow-shot' ? 'arrow' : ['boulder-throw', 'axe-throw'].includes(spell.id) ? 'rock' : spell.damageType === 'water' ? 'water' : 'fire';
+      const type = spell.projectileType ?? (spell.id === 'sling-shot' ? 'sling-stone' : spell.id === 'bow-shot' ? 'arrow' : ['boulder-throw', 'axe-throw'].includes(spell.id) ? 'rock' : spell.damageType === 'water' ? 'water' : 'fire');
       window.playProjectileAnimation(state().cells[caster.position.y * state().SIZE + caster.position.x], cell,
         type, () => setTimeout(finish, 0), spell);
       // Для камня используем SVG самой способности.

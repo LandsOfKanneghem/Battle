@@ -1,0 +1,19 @@
+{
+  "sources": {
+    "side/walk": "artifacts/assassin-current-assets/side/walk",
+    "side/melee": "artifacts/assassin-current-assets/side/melee",
+    "side/shot": "artifacts/assassin-shooting-three-directions/side/frames",
+    "side/death": "artifacts/assassin-side-death-reference-transition/frames",
+    "front/walk": "artifacts/assassin-current-assets/front/walk",
+    "front/melee": "artifacts/assassin-current-assets/front/melee",
+    "front/shot": "artifacts/assassin-shooting-three-directions/front/frames",
+    "front/death": "artifacts/assassin-death-with-transition/frames",
+    "back/walk": "artifacts/assassin-current-assets/back/walk",
+    "back/melee": "artifacts/assassin-current-assets/back/melee",
+    "back/shot": "artifacts/assassin-shooting-three-directions/back/frames",
+    "back/death": "artifacts/assassin-back-death-reference-transition/frames"
+  },
+  "rearDeath": "Original reference sheet; no arm matching/lowering edits.",
+  "sourceBodyHeight": 80,
+  "runtimeBodyHeight": 160
+}

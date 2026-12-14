@@ -22,7 +22,8 @@
         const image = new Image();
         image.onload = () => resolve([name, image]);
         image.onerror = () => reject(new Error('Не удалось загрузить графику поверхности.'));
-        image.src = `assets/map-editor/terrain/${name}.png`;
+        const version = name === 'wooden-floor' ? '?v=20261214' : '';
+        image.src = `assets/map-editor/terrain/${name}.png${version}`;
       }))).then(Object.fromEntries);
   }
 

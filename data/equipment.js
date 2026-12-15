@@ -111,8 +111,10 @@ window.rebuildEquipmentSpells = function(entity) {
   entity.availableSpells=entity.spellPages.flat().filter(Boolean);
   entity._weaponSpellState=entity.availableSpells.find(spell=>spell.fromEquipment)??previousWeapon;
 };
-window.canManageEquipment = entity => !!entity && entity.hp>0 && !!window.CREATURE_TEMPLATES[entity.type]?.Equipment
+window.canAccessEquipment = entity => !!entity && entity.hp>0 && !!window.CREATURE_TEMPLATES[entity.type]?.Equipment
   && window.gameState.isAlly(entity) && !window.gameState.isCasting && !window.gameState.isMoving && !window.gameState.isSkippingTurn;
+window.canManageEquipment = entity => window.canAccessEquipment(entity)
+  && entity.id === window.gameState.activeEntityId && entity.tactics?.mode === 'gear';
 window.changeEquipment = function(entity, index, slot) {
   const state=window.gameState;
   if(!window.canManageEquipment(entity)||!Object.hasOwn(window.EQUIPMENT_SLOTS,slot))return false;
@@ -131,6 +133,7 @@ window.changeEquipment = function(entity, index, slot) {
   entity.armorSources=Object.values(entity.Equipment).filter(item=>item?.ac!==undefined);
   window.rebuildEquipmentSpells(entity);
   window.recalculateStateStats(entity);
+  entity.ap = entity.mp = 0;
   state.preparedSpellId=null;state.selectedBackpackIndex=null;
   window.clearHighlight?.();window.renderSpellPanel?.(false);window.updatePanel?.();
   return true;
@@ -156,7 +159,8 @@ window.changeConsumable = function(entity,index,slot){
   else {let free=bag.indexOf(null);if(free<0)free=bag.length;bag[free]=old;entity.consumables[slot]=null;}
   window.gameState.selectedBackpackIndex=null;window.updatePanel?.();return true;
 };
-window.canUseConsumable = (entity,slot) => window.canManageEquipment(entity)
+window.canUseConsumable = (entity,slot) => window.canAccessEquipment(entity)
+  && !['gear','withdraw'].includes(entity.tactics?.mode)
   && entity.id===window.gameState.activeEntityId && entity.ap>=window.HeroSkillRules.consumableCost(entity,entity.consumables?.[slot]) && !window.isFrozen(entity) && !window.isFeared?.(entity)
   && (!window.HeroSkillRules.isScroll(entity.consumables?.[slot]) || window.HeroSkillRules.canUseScroll(entity,entity.consumables[slot].consumable?.spell))
   && slot>=0 && slot<window.getConsumableSlotCount(entity) && !!entity.consumables?.[slot]?.consumable;
@@ -170,7 +174,9 @@ window.useConsumable = function(entity,slot){
     window.gameState.preparedSpellId=spell.id;
     window.highlightSpellRange?.();window.updatePanel?.();return true;
   }
-  entity.ap-=window.HeroSkillRules.consumableCost(entity,item);entity.consumables[slot]=null;
+  const cost = window.HeroSkillRules.consumableCost(entity,item);
+  if (cost && entity.tactics) entity.tactics.spentAP = true;
+  entity.ap-=cost;entity.consumables[slot]=null;
   window.battleLog?.cast(entity,{name:item.name,target:'ally'},entity);
   if(item.consumable.torchDuration)window.applyTorchLight(entity,item.consumable.torchDuration);
   if(item.consumable.heal)window.healEntity(entity,item.consumable.heal,entity);
@@ -185,5 +191,6 @@ window.getPreparedSpell = function(caster=window.gameState.activeEntity()){
   const state=window.gameState,pending=state.pendingConsumable;
   if(pending?.ownerId===caster?.id&&pending.spell.id===state.preparedSpellId
     &&caster.consumables?.[pending.slot]===pending.item)return pending.spell;
+  if (state.maneuverBook) return caster?.maneuvers?.find(m => m.id === state.preparedSpellId);
   return caster?.availableSpells.find(spell=>spell.id===state.preparedSpellId);
 };

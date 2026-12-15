@@ -73,6 +73,9 @@
     window.renderHeroSkills?.(entity);
     if(shown?.id!==entity?.id)closeContext();
     shown=entity;
+    document.getElementById('backpack-notice').textContent = window.canManageEquipment(entity)
+      ? 'Смена экипировки. Закройте рюкзак, чтобы завершить ход.'
+      : 'Для перемещения предметов нужен манёвр «Смена экипировки».';
     renderConsumables(entity);
     renderBackpack(entity);
     const equipment=entity?.Equipment??{};
@@ -119,13 +122,14 @@
       cell.setAttribute('aria-label',item?.name??'Свободная ячейка');cell.setAttribute('aria-pressed',String(gameState.selectedBackpackIndex===index));
       if(item){
         const eligible=window.HeroSkillRules.canEquip(entity,item);
-        cell.classList.toggle('equipment-unavailable',!eligible);cell.setAttribute('aria-disabled',String(!eligible));
+        const editable=window.canManageEquipment(entity);
+        cell.classList.toggle('equipment-unavailable',!eligible);cell.setAttribute('aria-disabled',String(!eligible || !editable));
         const image=document.createElement('img');image.src=item.iconPath;image.alt='';image.draggable=false;cell.append(image);
         cell.addEventListener('mouseenter',()=>show(cell,item,null,shown));cell.addEventListener('focus',()=>show(cell,item,null,shown));
         cell.addEventListener('mouseleave',hide);cell.addEventListener('blur',hide);
-        cell.addEventListener('click',()=>{if(!eligible)return;gameState.selectedBackpackIndex=gameState.selectedBackpackIndex===index?null:index;renderEquipment(shown);});
+        cell.addEventListener('click',()=>{if(!eligible || !editable)return;gameState.selectedBackpackIndex=gameState.selectedBackpackIndex===index?null:index;renderEquipment(shown);});
         cell.addEventListener('dblclick',()=>{
-          if(!eligible)return;
+          if(!eligible || !editable)return;
           if(item.consumable){
             const count=window.getConsumableSlotCount(shown);if(!count)return;
             let slot=shown.consumables.findIndex((value,index)=>!value&&index<count);if(slot<0)slot=0;
@@ -149,7 +153,7 @@
       cell.setAttribute('aria-label',locked?'Недоступный слот расходника':item?.name??'Свободный слот расходника');
       cell.setAttribute('aria-disabled',String(locked));
       if(item){const image=document.createElement('img');image.src=item.iconPath;image.alt='';cell.append(image);}
-      cell.classList.toggle('equipment-compatible',dialog.open&&!locked&&!!gameState.backpack?.[gameState.selectedBackpackIndex]?.consumable);
+      cell.classList.toggle('equipment-compatible',dialog.open&&window.canManageEquipment(entity)&&!locked&&!!gameState.backpack?.[gameState.selectedBackpackIndex]?.consumable);
       cell.addEventListener('click',()=>{if(dialog.open&&!locked)window.changeConsumable(shown,gameState.selectedBackpackIndex??null,slot);});
       cell.addEventListener('mouseenter',()=>{if(!locked)show(cell,item,'consumables',shown);});cell.addEventListener('mouseleave',hide);
       cell.addEventListener('contextmenu',event=>{
@@ -182,7 +186,9 @@
   window.addEventListener('scroll',positionBackpack,{capture:true,passive:true});
   document.getElementById('open-backpack').addEventListener('click',()=>{hide();renderBackpack(shown);if(!dialog.open)dialog.show();window.renderEquipment(shown);positionBackpack();});
   document.getElementById('close-backpack').addEventListener('click',()=>dialog.close());
-  dialog.addEventListener('close',()=>{hide();closeContext();gameState.selectedBackpackIndex=null;window.renderEquipment(shown);});
+  dialog.addEventListener('close',()=>{
+    if (gameState.activeEntity()?.tactics?.mode === 'gear') window.endTurn();
+    hide();closeContext();gameState.selectedBackpackIndex=null;window.renderEquipment(shown);});
   const entity=gameState.entities.find(e=>e.id===(gameState.selectedEntityId??gameState.hoveredEntityId??gameState.activeEntityId));
   window.renderEquipment(entity);
 })();

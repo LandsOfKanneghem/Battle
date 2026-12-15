@@ -179,6 +179,13 @@ const FEAR = {
 };
 const stateTypes = new Map([[POLYMORPH_BAT.id, POLYMORPH_BAT], [FEAR.id, FEAR], [PHOTOPHOBIA.id, PHOTOPHOBIA], [SHADOW_INVISIBILITY.id, SHADOW_INVISIBILITY], [FLIGHT.id, FLIGHT], [DISARMED.id, DISARMED], [MAIMED.id, MAIMED], [WEAK_POISON.id, WEAK_POISON], [INVISIBILITY.id, INVISIBILITY], [SHARP_SHELL.id, SHARP_SHELL], [OLD_AGE.id, OLD_AGE], [LEVITATION.id, LEVITATION], [WATER_ENTITY.id, WATER_ENTITY], [SPEED.id, SPEED], [SLOWNESS.id, SLOWNESS], [FREEZE.id, FREEZE], [BURNING.id, BURNING], [WET.id, WET], [HEAVY.id, HEAVY], [LIGHT.id, LIGHT], [CHILL.id, CHILL], [ADRENALINE.id, ADRENALINE], [ADRENALINE_CRASH.id, ADRENALINE_CRASH], [WEAKNESS.id, WEAKNESS], [EXHAUSTION.id, EXHAUSTION], [VIGOR.id, VIGOR], [BLEEDING.id, BLEEDING]]);
 
+// Состояние для «Привести в чувство». Источник сна задаётся отдельно.
+stateTypes.set('sleep', {
+  id:'sleep', name:'Сон', tickOnTargetTurn:true, description:'Пропускает ход. Соседний союзник может привести в чувство.',
+  duration:1, mpBonus:0, initiativeBonus:0, overrides:[], neutralizes:[], blocks:[],
+  icon:'<svg viewBox="0 0 32 32"><path fill="#d9daff" d="M21 3A14 14 0 1 0 29 23 14 14 0 0 1 21 3Z"/></svg>'
+});
+
 // Дополнительные связи, заданные специальными правилами боя, а не массивами overrides/blocks.
 const STATE_INTERACTION_NOTES = {
   disarmed: ['Запрещает атаки надетым оружием, Рывок, Калечащий удар и Обезоруживание. Смена оружия не снимает запрет.',

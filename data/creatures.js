@@ -145,6 +145,7 @@ window.captureInitialStats = function(creature) {
     window.setCreatureFacing?.(creature, creature.facing);
     creature.svg.setAttribute('aria-label', creature.name);
     window.recalculateStateStats?.(creature);
+    window.Maneuvers?.initialize(creature, loadout);
     window.captureInitialStats(creature);
     return creature;
   };

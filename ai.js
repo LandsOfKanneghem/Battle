@@ -239,6 +239,9 @@
       window.updatePanel();
       function finishStep(animated) {
         if (!current(entity, version)) return;
+        window.ManeuverReactions?.entered(entity);
+        if (state().entities.some(e => e.hp <= 0)) window.removeDefeatedEntities();
+        if (!current(entity,version)) return;
         // Дальнобойное существо останавливается, как только появляется доступная атака.
         const onLand = state().canStop(next, entity);
         if (index >= path.length || (stopForAttack && onLand && availablePairs(entity).length)) finishMove(onDone);

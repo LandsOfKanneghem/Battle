@@ -15,7 +15,8 @@ window.canPrepareSpell = function(spell) {
     && !window.isWeaponActionBlocked(spell, caster)
     && window.HeroSkillRules.canUseSpell(caster, spell)
     && (!(spell.fromEquipment || spell.requiresWeapon) || window.HeroSkillRules.canEquip(caster, caster.Equipment?.rightHand))
-    && caster.ap >= spell.apCost && spell.usesThisTurn < spell.maxUsesPerTurn
+    && !['gear','withdraw'].includes(caster.tactics?.mode)
+    && caster.ap >= (window.Maneuvers?.actionCost(caster,spell) ?? spell.apCost) && spell.usesThisTurn < spell.maxUsesPerTurn
     && (spell.maxUsesPerBattle === undefined || spell.usesTotal < spell.maxUsesPerBattle)
     && spell.cooldown === 0;
 };
@@ -69,9 +70,10 @@ window.hasSkyShotBuff = function(entity) {
 window.effectiveSpellRange = function(spell, caster = window.gameState.activeEntity()) {
   // RANGE и бонус следующего выстрела меняют только модифицируемую верхнюю границу.
   const skyBonus = spell.isShot && window.hasSkyShotBuff(caster) ? 2 : 0;
+  const maneuverBonus = window.Maneuvers?.range(caster,spell) ?? 0;
   return spell.modifiable
-    ? Math.max(spell.minRange ?? 0, spell.range + window.getEffectiveStat(caster, 'ra') + skyBonus + window.getStoneEnchantment(spell, caster).range)
-    : spell.range;
+    ? Math.max(spell.minRange ?? 0, spell.range + window.getEffectiveStat(caster, 'ra') + skyBonus + maneuverBonus + window.getStoneEnchantment(spell, caster).range)
+    : spell.range + maneuverBonus;
 };
 
 window.spellDistance = function(spell, from, to) {
@@ -115,6 +117,7 @@ window.getChargeRoute = function(caster, target, entities = window.gameState.ent
 };
 
 window.canTarget = function(target, spell) {
+  if (spell?.maneuver) return window.Maneuvers.canTarget(window.gameState.activeEntity(),spell,target);
   if (spell?.isCharge) {
     const caster = window.gameState.activeEntity();
     if (!caster) return false;

@@ -23,6 +23,7 @@
     if (spell.iconPath || spellArt.has(spell.id)) spell.svg = icon(spell.iconPath ?? `${artRoot}spells/spell-${spell.id}.png`);
   }
   for (const state of stateTypes.values()) {
+    if (state.id === 'sleep') continue;
     state.icon = icon(`${artRoot}states/state-${state.id}.png?v=20261207-black`);
   }
 

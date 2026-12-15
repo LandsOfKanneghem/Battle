@@ -6,7 +6,7 @@
   <title>Поле волшебника</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="homm2.css?v=20261207-black-states">
+  <link rel="stylesheet" href="homm2.css?v=20261214-maneuvers">
   <link rel="stylesheet" href="mapLibrary.css">
 </head>
 <body>
@@ -88,7 +88,11 @@
           <span id="hc"></span>
         </section>
       </div>
-      <button id="end-turn" type="button">Передать ход</button>
+      <div id="action-books" role="group" aria-label="Действия в бою">
+        <button id="end-turn" type="button">Передать ход</button>
+        <button id="open-spells" type="button" aria-controls="spells" aria-pressed="true">Заклинания</button>
+        <button id="open-maneuvers" type="button" aria-controls="spells" aria-pressed="false">Маневры</button>
+      </div>
       <div id="spells" class="spells" aria-label="Заклинания"></div>
       <div id="spell-pages" class="spell-pages" aria-label="Переключение страниц заклинаний" hidden>
         <button id="spell-page-prev" type="button" aria-label="Предыдущая страница заклинаний">←</button>
@@ -120,6 +124,7 @@
     </select>
     <nav class="backpack-navigation" aria-label="Страницы рюкзака"><button id="backpack-prev" type="button" aria-label="Предыдущая страница">←</button><button id="backpack-next" type="button" aria-label="Следующая страница">→</button></nav>
     <button id="close-backpack" type="button" aria-label="Закрыть рюкзак">×</button>
+    <div id="backpack-notice" role="status"></div>
     <div id="backpack-slots"></div>
   </dialog>
   <dialog id="hotkeys-dialog" aria-labelledby="hotkeys-title">
@@ -161,8 +166,8 @@
       </filter>
     </defs>
   </svg>
-  <script src="data/states.js?v=20261209-vampire-silhouette"></script>
-  <script src="data/equipment.js?v=20261208-specter-will-fear"></script>
+  <script src="data/states.js?v=20261214-maneuvers"></script>
+  <script src="data/equipment.js?v=20261214-maneuvers"></script>
   <script src="data/equipment/headgear.js?v=20261202-folders"></script>
   <script src="data/equipment/boots.js?v=20261202-folders"></script>
   <script src="data/equipment/gloves.js?v=20261202-folders"></script>
@@ -187,7 +192,7 @@
   <script src="data/spells/order.js?v=20261202-folders"></script>
   <script src="data/spells/warfare.js?v=20261202-folders"></script>
   <script src="data/spells/index.js?v=20261202-folders"></script>
-  <script src="data/creatures.js?v=20261203-facing"></script>
+  <script src="data/creatures.js?v=20261214-maneuvers"></script>
   <script src="data/allies/wizard.js?v=20261202-folders"></script>
   <script src="data/allies/monk.js?v=20261202-folders"></script>
   <script src="data/allies/warrior.js?v=20261202-folders"></script>
@@ -216,7 +221,7 @@
   <script src="data/creatures/black-wolf.js?v=20261210-black-wolf-run-v5"></script>
   <script src="data/creatures/bear.js?v=20261202-folders"></script>
   <script src="data/creatures/dragon-turtle.js?v=20261202-folders"></script>
-  <script src="homm2-graphics.js?v=20261209-vampire-purple-bite"></script>
+  <script src="homm2-graphics.js?v=20261214-maneuvers"></script>
   <script src="gameState.js?v=20261209-vampire-polymorph"></script>
   <script src="creatureAnimations.js?v=20261209-vampire-silhouette"></script>
   <script src="battleRemains.js?v=20261208-skeleton"></script>
@@ -227,23 +232,26 @@
   <script src="mapEquipment.js"></script>
   <script src="heroProgression.js"></script>
   <script src="heroSkills.js"></script>
+  <script src="maneuverCatalog.js"></script>
+  <script src="maneuvers.js"></script>
+  <script src="maneuverReactions.js"></script>
   <script src="mapLibrary.js"></script>
   <script src="torchInteractions.js?v=20261207-shadow-light"></script>
   <script src="lighting.js"></script>
   <script src="terrain-renderer.js?v=20261214-wooden-floor"></script>
   <script src="maps/MAP%201.js"></script>
-  <script src="init.js?v=20261208-specter-will-fear"></script>
-  <script src="combat.js?v=20261208-specter-will-fear"></script>
-  <script src="spellLogic.js?v=20261211-assassin"></script>
+  <script src="init.js?v=20261214-maneuvers"></script>
+  <script src="combat.js?v=20261214-maneuvers"></script>
+  <script src="spellLogic.js?v=20261214-maneuvers"></script>
   <script src="animations.js?v=20261211-assassin-no-bolt"></script>
   <script src="ghostMonkProjectile.js?v=20261202-orb"></script>
   <script src="banditProjectile.js?v=20261204-bandit"></script>
   <script src="assassinProjectile.js?v=20261211-assassin"></script>
-  <script src="ui.js?v=20261208-specter-will-fear"></script>
-  <script src="spellTargeting.js?v=20261208-specter-will-fear"></script>
-  <script src="movement.js?v=20261209-vampire"></script>
+  <script src="ui.js?v=20261214-maneuvers"></script>
+  <script src="spellTargeting.js?v=20261214-maneuvers"></script>
+  <script src="movement.js?v=20261214-maneuvers"></script>
   <script src="aiPlanner.js?v=20261209-vampire-polymorph"></script>
-  <script src="ai.js?v=20261211-assassin"></script>
+  <script src="ai.js?v=20261214-maneuvers"></script>
   <script>
     gameState.previousSpellPageButton.addEventListener('click', () => window.changeSpellPage(-1));
     gameState.nextSpellPageButton.addEventListener('click', () => window.changeSpellPage(1));
@@ -370,6 +378,7 @@
       const index = event.ctrlKey ? digit + 9 : digit - 1;
       const pages = window.getSpellPages();
       const spell = (pages[gameState.currentSpellPage] ?? [])[index];
+      if (spell?.maneuver) return window.Maneuvers.select(spell);
       if (!spell || gameState.selectedEntityId !== null || gameState.isCasting || !window.canPrepareSpell(spell)) return;
       window.hideSpellTooltip();
       gameState.preparedSpellId = spell.id;
@@ -429,9 +438,15 @@
       if (entity && !gameState.isHiddenFromPlayer(entity)) window.selectEntity(entity.id);
     });
 
+    document.getElementById('open-spells').onclick = () => window.openActionBook(false);
+    document.getElementById('open-maneuvers').onclick = () => window.openActionBook(true);
     gameState.endTurnButton.addEventListener('click', () => {
       if (gameState.isCasting || gameState.isSkippingTurn || isFrozen(gameState.activeEntity())) return;
       if (gameState.isMoving || !window.activeMover()) return;
+      if (gameState.activeEntity()?.tactics?.mode === 'gear') {
+        document.getElementById('backpack-dialog').close();
+        return;
+      }
       window.endTurn();
     });
     document.getElementById('copy-battle-log').addEventListener('click', () => window.battleLog.copy());
@@ -453,7 +468,7 @@
       gameState.fieldHoveredEntityId = hovered?.id ?? null;
       window.updatePanel();
       const mover = window.activeMover();
-      if (gameState.isMoving || !mover) return;
+      if (gameState.isMoving || !mover || mover.tactics?.mode === 'gear') return;
       if (gameState.preparedSpellId) {
         const spell = window.getPreparedSpell();
         if (spell) {
@@ -478,6 +493,7 @@
         gameState.previewKey = key;
         return;
       }
+      if (window.Maneuvers.stance(mover.tactics?.mode)) return;
       const path = window.buildPath(mover.position, target, mover);
       if (path) window.highlightPath(path, mover.mp, mover);
       gameState.costLabel.textContent = path === null ? '∞' : String(gameState.pathCost(path, mover));
@@ -496,7 +512,7 @@
       if (gameState.isCasting) return;
       // Новая цель не прерывает уже начатый маршрут.
       const mover = window.activeMover();
-      if (gameState.isMoving || !mover) return;
+      if (gameState.isMoving || !mover || mover.tactics?.mode === 'gear') return;
       const cell = window.battleCellFromEvent(event);
       if (!cell || !gameState.battlefield.contains(cell)) return;
       if (gameState.preparedSpellId) {
@@ -505,6 +521,7 @@
       }
       const target = { x: Number(cell.dataset.x), y: Number(cell.dataset.y) };
       if (!gameState.isFree(target, mover, true)) return;
+      if (window.Maneuvers.stance(mover.tactics?.mode)) return;
       const path = window.buildPath(mover.position, target, mover);
       // Недоступный маршрут игнорируем, сохраняя текущее превью.
       if (mover.mp <= 0 || path === null || gameState.pathCost(path, mover) > mover.mp) return;
@@ -611,6 +628,6 @@
     }).observe(document.querySelector('.panel'));
   </script>
   <script src="heroSkillsPanel.js"></script>
-  <script src="equipment.js?v=20261207-photophobia-torch"></script>
+  <script src="equipment.js?v=20261214-maneuvers"></script>
 </body>
 </html>

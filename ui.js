@@ -57,7 +57,19 @@ window.renderNextRoundQueue = function() {
   }));
 };
 
+window.openActionBook = function(maneuvers) {
+  const state = window.gameState;
+  if (state.isMoving || state.isCasting || !window.activeMover()) return;
+  state.selectedEntityId = state.preparedSpellId = state.pendingConsumable = null;
+  state.maneuverBook = maneuvers;
+  window.clearHighlight();
+  window.hideEffectTooltip();
+  window.renderSpellPanel();
+  window.updatePanel();
+};
+
 window.getSpellPages = function(entity = window.gameState.activeEntity()) {
+  if (window.gameState.maneuverBook) return [entity?.maneuvers ?? []];
   return entity?.spellPages ?? [entity?.availableSpells ?? []];
 };
 
@@ -99,6 +111,24 @@ window.showSpellTooltip = function(icon, spell) {
   title.className = 'spell-title';
   title.textContent = window.HeroSkillRules.spellName(spell);
   tooltip.appendChild(title);
+  if (spell.maneuver) {
+    const body = document.createElement('p');
+    body.style.whiteSpace = 'pre-line';
+    body.textContent = window.ManeuverCatalog.detail(spell);
+    tooltip.append(body);
+    if (spell.ap === 'weapon') {
+      const current = window.Maneuvers.weapon(caster);
+      if (current) body.textContent = body.textContent.replace('ОД оружия',current.apCost + ' ОД');
+    }
+    const reason = window.Maneuvers.reason(caster,spell);
+    if (reason) {
+      const note = document.createElement('p');
+      note.style.color = '#ffb28a';
+      note.textContent = reason;
+      tooltip.append(note);
+    }
+    return positionSpellTooltip(icon,spell,tooltip);
+  }
   if (spell.description) {
     const description = document.createElement('p');
     description.className = 'spell-description';
@@ -124,7 +154,7 @@ window.showSpellTooltip = function(icon, spell) {
   const skillRequirement = window.HeroSkillRules.spellRequirement(spell);
   if (skillRequirement && window.HeroSkillRules.isHero(caster)) addLine('Требуется', skillRequirement.name,
     window.HeroSkillRules.canUseSpell(caster, spell) ? undefined : '#ff4d4d');
-  addLine('ОД', spell.apCost);
+  addLine('ОД', window.Maneuvers?.actionCost(caster,spell) ?? spell.apCost);
   if (spell.requiresShield) addLine('Требуется', 'Щит [Эксперт], надетый щит',
     window.HeroSkillRules.canShieldBash(caster) ? undefined : '#ff4d4d');
   if (spell.requiresFencing) addLine('Требуется', 'Фехтование [Эксперт], одноручное оружие ближнего боя и свободная вторая рука',
@@ -140,8 +170,9 @@ window.showSpellTooltip = function(icon, spell) {
     const finalDamage = Math.floor(damage * mult);
     if (finalDamage >= 0) {
       const showFormula = window.shiftHeld && spell.damageBase !== undefined;
+      const strCoefficient = caster?.tactics?.mode === 'economy' && spell.abilityType === 'weapon-strike' ? 0 : (spell.damagePerStr ?? 0);
       const fencingFormula = window.getFencingDamageCoefficient(spell, caster) ? ' + 0.5*ATT' : '';
-      const damageText = showFormula ? (isNonSpell ? `${spell.damageBase} + ${spell.damagePerStr ?? 0}*STR${fencingFormula}`
+      const damageText = showFormula ? (isNonSpell ? `${spell.damageBase} + ${strCoefficient}*STR${fencingFormula}`
         : spell.damagePerCha !== undefined ? `${spell.damageBase} + ${spell.damagePerCha}*CHA` : `${spell.damageBase} + ${spell.damagePerInt ?? 0}*INT`)
         : `${finalDamage} ${elements[spell.damageType] ?? spell.damageType}`;
       const isDamageModifiable = spell.damageBase !== undefined;
@@ -215,7 +246,7 @@ window.showSpellTooltip = function(icon, spell) {
   } else if (spell.maxUsesPerTurn > 1) {
     addLine('Раз в ход', spell.maxUsesPerTurn);
   }
-  const finalRange = spell.modifiable && caster ? window.effectiveSpellRange(spell, caster) : spell.range;
+  const finalRange = caster ? window.effectiveSpellRange(spell, caster) : spell.range;
   // Минимальную границу сохраняем в обоих режимах; Shift использует базовый максимум.
   const baseRangeText = spell.minRange === undefined || spell.minRange === spell.range
     ? spell.range : `${spell.minRange}–${spell.range}`;
@@ -229,6 +260,10 @@ window.showSpellTooltip = function(icon, spell) {
   addLine('Цель', spell.id === 'lake-spirit' ? 'незанятая клетка суши'
     : { any: 'любая', ally: 'союзник', enemy: 'враг', none: 'нет' }[spell.target] ?? 'нет');
   addLine('LOS', spell.noLOS ? 'не требует' : 'требует');
+  positionSpellTooltip(icon,spell,tooltip);
+};
+
+function positionSpellTooltip(icon,spell,tooltip) {
   document.body.appendChild(tooltip);
   // Предпочитаем свободную сторону; на узком экране — место сверху или снизу.
   const r = icon.getBoundingClientRect();
@@ -295,6 +330,11 @@ window.renderSpellPanel = function(resetPage = true) {
   const pages = getSpellPages();
   if (window.gameState.currentSpellPage >= pages.length) window.gameState.currentSpellPage = 0;
   const currentSpells = pages[window.gameState.currentSpellPage] ?? [];
+  const grid = document.getElementById('spells');
+  const emptyBook = window.gameState.maneuverBook && !currentSpells.length;
+  grid.classList.toggle('empty-book',!!emptyBook);
+  grid.setAttribute('aria-label',window.gameState.maneuverBook ? 'Маневры' : 'Заклинания');
+  if (emptyBook) return;
   for (let i = 0; i < 20; i++) {
     const spell = currentSpells[i] ?? null;
     if (!spell) {
@@ -317,6 +357,7 @@ window.renderSpellPanel = function(resetPage = true) {
     slot.addEventListener('blur', hideSpellTooltip);
     slot.addEventListener('click', () => {
       if (window.gameState.isCasting) return;
+      if (spell.maneuver) return window.Maneuvers.select(spell);
       if (!canPrepareSpell(spell)) return;
       hideSpellTooltip();
       window.gameState.preparedSpellId = spell.id;
@@ -366,7 +407,7 @@ window.showEffectTooltip = function(icon, effect, kind = 'spell') {
   const spellDescription = effect.amount !== undefined
     ? effect.damageType === 'physical' ? `Блокирует ${effect.amount} ед. физического урона`
       : `Блокирует ${effect.amount} ед. урона стихии ${{ fire: 'огня', water: 'воды', earth: 'земли', air: 'воздуха' }[effect.damageType]}` : effect.description;
-  const lines = kind === 'state'
+  const lines = kind === 'maneuver' ? [effect.description] : kind === 'state'
     ? [...(effect.description === undefined ? [] : [effect.description]),
       ...(effect.permanent ? [] : [`Длительность: ${spellTurnLabel(n)}`]),
       ...(effect.innate ? ['Врождённое'] : []), ...(effect.permanent ? ['Перманентное'] : []), ...(effect.unremovable ? [effect.id === 'weakness' ? 'Неснимаемая' : 'Неснимаемое'] : [])]
@@ -402,7 +443,11 @@ window.renderEffectPanel = function() {
   if (!entity) return;
   const effects = [...window.elementalShieldEffects(entity), ...entity.appliedEffects]
     .sort((a, b) => (a.appliedOrder ?? 0) - (b.appliedOrder ?? 0));
-  const key = JSON.stringify([entity.id, effects, entity.states]);
+  const t = entity.tactics;
+  const tactics = t ? [...t.pending,t.mode,t.reaction?.id,t.saved ? 'save' : null]
+    .filter(id => id && !['gear','withdraw'].includes(id))
+    .map(id => window.ManeuverCatalog.byId.get(id)) : [];
+  const key = JSON.stringify([entity.id, effects, entity.states, tactics.map(m => m.id)]);
   // Не пересоздаём иконки на каждом mousemove: тултип остаётся стабильным.
   if (effectPanelKey === key) return;
   effectPanelKey = key;
@@ -413,12 +458,13 @@ window.renderEffectPanel = function() {
   stateEffects.replaceChildren();
   for (const { effect, kind } of [
     ...effects.filter(item => item.sourceId).map(effect => ({ effect, kind: 'spell' })),
-    ...entity.states.map(effect => ({ effect, kind: 'state' }))
+    ...entity.states.map(effect => ({ effect, kind: 'state' })),
+    ...tactics.map(effect => ({ effect, kind: 'maneuver' }))
   ]) {
     const icon = document.createElement('button');
     icon.type = 'button';
     icon.className = 'spell-slot effect-icon';
-    if (kind === 'state' && effect.suppressed) icon.classList.add('suppressed');
+    if (kind === 'state' && (effect.suppressed || t?.mode === 'limit' && ['weakness','exhaustion'].includes(effect.id))) icon.classList.add('suppressed');
     const sourceSpell = window.gameState.entities.flatMap(item => item.availableSpells).find(item => item.id === effect.sourceId);
     const svg = effect.icon ?? effect.svg ?? sourceSpell?.svg;
     if (svg) icon.innerHTML = svg;
@@ -428,7 +474,7 @@ window.renderEffectPanel = function() {
     icon.addEventListener('mouseleave', hideEffectTooltip);
     icon.addEventListener('focus', () => showEffectTooltip(icon, effect, kind));
     icon.addEventListener('blur', hideEffectTooltip);
-    (kind === 'state' ? stateEffects : spellEffects).appendChild(icon);
+    (kind === 'spell' ? spellEffects : stateEffects).appendChild(icon);
   }
 
 };
@@ -470,7 +516,7 @@ window.updatePanel = function() {
   if (viewingEffects) hideSpellTooltip();
   const pages = getSpellPages();
   // У управляемого призыва показываем и полностью пустую книгу.
-  const hasSpells = pages.some(page => page.some(Boolean)
+  const hasSpells = window.gameState.maneuverBook || pages.some(page => page.some(Boolean)
     || (window.gameState.activeEntity()?.isSummon === true && page.length > 0));
   const active = window.gameState.activeEntity();
   const canShowSpells = !!active && window.gameState.isAlly(active);
@@ -488,7 +534,7 @@ window.updatePanel = function() {
     }
     return current > initial ? '#166534' : current < initial ? '#ff4d4d' : undefined;
   };
-  window.renderEquipment?.(displayed);
+  window.renderEquipment?.(active?.tactics?.mode === 'gear' ? active : displayed);
   document.getElementById('character-name').textContent = displayed ? `${displayed.name} ${displayed.level} ур.` : '—';
   // Максимумы сравниваем со стартовыми; текущие AP/MP сохраняют подсветку бонуса хода.
   for (const [stat, label, bonus] of [['hp', 'HP'], ['wp', 'WP'], ['ap', 'AP', 'bonusAP'], ['mp', 'MP', 'bonusMP']]) {
@@ -554,11 +600,26 @@ window.updatePanel = function() {
   }
   window.gameState.endTurnButton.disabled = !displayed || window.gameState.isMoving || window.gameState.isCasting || window.gameState.isSkippingTurn || window.isFrozen(window.gameState.activeEntity()) || window.isFeared?.(window.gameState.activeEntity()) || !window.activeMover();
   // Характеристики учитывают наведение, заклинания — только активного участника.
-  for (const spell of window.gameState.activeEntity()?.availableSpells ?? []) {
+  for (const [id,book] of [['open-maneuvers',true],['open-spells',false]]) {
+    const button = document.getElementById(id);
+    button.disabled = window.gameState.endTurnButton.disabled || active?.tactics?.mode === 'gear';
+    button.setAttribute('aria-pressed',String(!viewingEffects && !!window.gameState.maneuverBook === book));
+  }
+  for (const spell of window.gameState.maneuverBook ? (active?.maneuvers ?? []) : (active?.availableSpells ?? [])) {
     const slot = window.gameState.spellSlots.get(spell);
     if (!slot) continue; // Доступность обновляем только у слотов открытой страницы.
     updateCooldownBadge(slot, spell);
     updateUsesBadge(slot, spell);
+    if (spell.maneuver) {
+      const selected = window.gameState.preparedSpellId === spell.id;
+      updateCooldownBadge(slot, {cooldown: active.tactics.used === spell.id && !spell.once ? spell.maxCooldown : 0});
+      const t = active.tactics;
+      slot.setAttribute('aria-disabled',String(!!window.Maneuvers.reason(active,spell)));
+      slot.classList.toggle('prepared',selected);
+      slot.classList.toggle('maneuver-active',t.pending.includes(spell.id) || t.mode === spell.id || t.reaction?.id === spell.id);
+      slot.setAttribute('aria-pressed',String(selected));
+      continue;
+    }
     slot.disabled = !displayed || window.gameState.isCasting || !canPrepareSpell(spell);
     slot.classList.toggle('prepared', window.gameState.activeEntity()?.availableSpells.includes(spell) && window.gameState.preparedSpellId === spell.id);
     slot.setAttribute('aria-pressed', window.gameState.activeEntity()?.availableSpells.includes(spell) && window.gameState.preparedSpellId === spell.id ? 'true' : 'false');

@@ -63,7 +63,8 @@
       return { type: mob.type, team, x: mob.x, y: mob.y,
         ...(mob.facing === undefined ? {} : { facing: mob.facing }),
         ...window.MapEquipment.read({ ...mob, team }, window.EQUIPMENT_ITEMS),
-        ...window.HeroProgression.read({ ...mob, team }), ...window.HeroSkills.read({ ...mob, team }) };
+        ...window.HeroProgression.read({ ...mob, team }), ...window.HeroSkills.read({ ...mob, team }),
+        ...window.ManeuverCatalog.read({ ...mob, team }) };
     });
     const normalizedObjects = window.MapObjects.readObjects(objects, { mapType, tiles: content.tiles }, normalizedMobs, data.version);
     const lighting = window.BattleLighting.read(content.lighting);
@@ -114,11 +115,13 @@
     state.turnSlots.clear();
     state.turnOrder.replaceChildren();
     state.spellSlots.clear();
+    document.getElementById('backpack-dialog')?.close?.();
     window.resetSharedBackpack();
     state.cells = [];
     state.terrain.clear();
     state.mapType = map.mapType;
     state.battleMap = map;
+    state.maneuverBook = false;
     state.mapObjects = map.objects;
     state.lighting = map.lighting;
     state.obstacles.clear();

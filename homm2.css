@@ -166,7 +166,16 @@ svg, svg image, #creature-portrait { image-rendering: auto; }
 .panel h1 { margin: 0; color: #f0dfad; font: bold 17px/1.2 Georgia, serif; text-shadow: none; }
 .hero-masthead { grid-row: 1; }
 .stats { grid-row: 2; }
-#end-turn { grid-row: 3; }
+#action-books {
+  grid-row: 3; display: grid; width: var(--spellbook-width); max-width: 100%; margin-inline: auto;
+  grid-template-columns: 1.14fr 1fr .86fr; gap: 2px;
+}
+#action-books button { width: 100%; padding: 2px; min-width: 0; font-size: 13px; font-weight: bold; cursor: pointer; white-space: nowrap; }
+#action-books button[aria-pressed=true] { border-style: inset; background: #4a5531; color: #ffeaab; }
+#action-books button:disabled { opacity: .5; cursor: default; }
+.spell-slot[aria-disabled=true] { opacity: .52; cursor: default; filter: saturate(.5); }
+.spell-slot.maneuver-active { border-color: #b6e08c; box-shadow: inset 0 0 0 1px #b6e08c; }
+#spells.empty-book::after { content: 'Нет изученных манёвров'; grid-column: 1 / -1; text-align: center; padding: 18px 0; color: var(--gold-light); }
 #spells, #effects-panel { grid-row: 4; grid-column: 1; align-self: start; }
 .stats { font-family: 'Trebuchet MS', Arial, sans-serif; font-size: 12px; line-height: 1.26; gap: 9px 10px; color: #432b1b; margin: 0; padding: 5px 6px; border: 0; background: #d9c39c; box-shadow: none; }
 .stats { position: relative; --stat-column-gap: 10px; }
@@ -191,16 +200,16 @@ svg, svg image, #creature-portrait { image-rendering: auto; }
 .stat-column > span { min-height: 15px; }
 .resistance-stat svg { width: 16px; height: 16px; flex-basis: 16px; }
 button { -webkit-tap-highlight-color: transparent; }
-#end-turn, .spell-pages button, .close-effects {
+#action-books button, .spell-pages button, .close-effects {
   border: 2px outset #b8a16a; border-radius: 0;
   background: linear-gradient(#985e40, #773b29 48%, #4d201d 49%, #6a3325);
   color: #f0dfad; text-shadow: 1px 1px #1c261b;
   box-shadow: inset 0 0 0 1px #222d20, 0 2px #1a211a;
   font-family: Georgia, serif;
 }
-#end-turn { display: block; width: var(--spellbook-width); max-width: 100%; margin-inline: auto; padding: 5px 9px; font-size: 14px; letter-spacing: .4px; }
-#end-turn:hover:not(:disabled), .spell-pages button:hover:not(:disabled), .close-effects:hover { background: linear-gradient(#ba8350, #84462b); border-color: #e2cb8e; }
-#end-turn:active:not(:disabled), .spell-pages button:active:not(:disabled) { border-style: inset; }
+
+#action-books button:hover:not(:disabled), .spell-pages button:hover:not(:disabled), .close-effects:hover { background: linear-gradient(#ba8350, #84462b); border-color: #e2cb8e; }
+#action-books button:active:not(:disabled), .spell-pages button:active:not(:disabled) { border-style: inset; }
 .spell-pages button:disabled { background: #30382b; color: #7d8066; border-color: #6e704e; }
 .spells {
   /* Each image has a 2px border and 1px padding on each side. */
@@ -398,3 +407,4 @@ button:focus-visible { outline: 2px solid #ffe8a0; outline-offset: 2px; }
 #backpack-filter { max-width:calc(100% - 108px); }
 
 #battlefield svg.battle-creature.entity-flying:not(.entity-dying) { z-index: 4; }
+#backpack-notice { padding: 3px 4px 7px; color: #efd292; font: 14px Georgia, serif; }

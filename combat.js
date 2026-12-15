@@ -9,6 +9,7 @@ window.gameState.isAlly ??= entity => entity.isSummon === true || entity.team ==
 
 // Состояния: наложение, подавление, пересчёт характеристик и сроки источника.
 window.hasActiveState = function(entity, id) {
+  if (entity.tactics?.mode === 'limit' && (id === 'weakness' || id === 'exhaustion')) return false;
   return entity.states.some(state => state.id === id && !state.suppressed
     && (state.duration > 0 || state.permanent || state.innate));
 };
@@ -355,7 +356,8 @@ window.getSpellDamage = function(spell, caster, movementCells = 0, blockedStreng
   const isNonSpell = spell.abilityType === 'ability' || spell.abilityType === 'weapon-strike';
   const originalStat = window.getEffectiveStat(caster, isNonSpell ? 'str' : 'int');
   const stat = originalStat - (isNonSpell ? Math.min(Math.max(0, originalStat), blockedStrength) : 0);
-  const per = isNonSpell ? (window.getWeaponProficiency(spell, caster).strength ? spell.damagePerStr ?? 0 : 0) : (spell.damagePerInt ?? 0);
+  const economy = caster?.tactics?.mode === 'economy' && spell.abilityType === 'weapon-strike';
+  const per = isNonSpell ? (!economy && window.getWeaponProficiency(spell, caster).strength ? spell.damagePerStr ?? 0 : 0) : (spell.damagePerInt ?? 0);
   return Math.floor(spell.damageBase + per * stat * (spell.isCharge ? 1 + movementCells : 1)
     + (spell.damagePerCha ?? 0) * window.getEffectiveStat(caster, 'cha')
     + window.getFencingDamageCoefficient(spell, caster) * window.getEffectiveStat(caster, 'att'));
@@ -488,7 +490,8 @@ window.applyDamage = function(spell, entity, attacker = null) {
 window.getRawHitChance = function(spell, caster, target) {
   // База принадлежит атаке; ATT и бонусы действуют на оружие и выстрелы.
   const negativeLuck = Math.max(0, -getEffectiveStat(caster, 'luc'));
-  return (spell.baseAccuracy ?? 0) + window.getWeaponProficiency(spell, caster).accuracy + getEffectiveStat(caster, 'att')
+  return (spell.baseAccuracy ?? 0) + (spell.maneuverAccuracy ?? window.Maneuvers?.accuracy(caster,spell) ?? 0)
+    + window.getWeaponProficiency(spell, caster).accuracy + getEffectiveStat(caster, 'att')
     + getEffectiveStat(caster, 'accuracyBonus') - getEffectiveStat(target, 'eva') - 5 * negativeLuck;
 };
 
@@ -565,7 +568,8 @@ window.getEffectiveStat = function(entity, statName) {
   const base = ((innate.includes(statName) ? entity.attributes?.[statName] : entity[statName]) ?? 0)
     + (statName === 'ac' ? (entity.armorSources ?? []).reduce((sum, source) => sum + window.getArmorSourceAC(source), 0) : 0);
   const effects = [
-    ...entity.states.filter(state => !state.suppressed && (state.duration > 0 || state.permanent || state.innate)),
+    ...entity.states.filter(state => !(entity.tactics?.mode === 'limit' && ['weakness','exhaustion'].includes(state.id))
+      && !state.suppressed && (state.duration > 0 || state.permanent || state.innate)),
     ...entity.appliedEffects.filter(effect => effect.duration > 0 && !effect.suppressed),
     ...elementalShieldEffects(entity)
   ];
@@ -575,12 +579,14 @@ window.getEffectiveStat = function(entity, statName) {
   const temporaryEvasion = statName === 'eva'
     ? entity.evaBonuses.filter(bonus => bonus.turnsLeft > 0).reduce((sum, bonus) => sum + bonus.amount, 0) : 0;
   const equipmentBonus = ['maxHP','maxWP','maxAP','maxMP','mp'].includes(statName) ? 0 : window.getEquipmentBonus(entity,statName);
-  const total = base + equipmentBonus + elementalProtection + temporaryEvasion + effects.reduce((sum, effect) => sum + (valueAt(effect.modifiers)
+  const total = base + (window.Maneuvers?.stat(entity,statName) ?? 0) + equipmentBonus + elementalProtection + temporaryEvasion + effects.reduce((sum, effect) => sum + (valueAt(effect.modifiers)
     // Данные состояний сохраняют прежний формат вложенных модификаторов защиты.
     ?? (protectionStats.includes(statName) ? effect.modifiers?.resistances?.[statName] : undefined)
     // ini уже включает initiativeBonus состояний после recalculateStateStats.
     ?? (statName === 'ini' ? (entity.states.includes(effect) ? 0 : effect.initiativeBonus ?? 0) : statName === 'eva' ? effect.evaBonus ?? 0
       : statName === 'accuracyBonus' ? effect.accuracyBonus ?? 0 : statName === 'sfc' ? effect.sfcBonus ?? 0 : 0)), 0);
+  if (statName === 'sfc' && entity.tactics?.pending.includes('perfect')) return 0;
+  if (statName === 'sfc' && entity.tactics?.pending.includes('focus')) return Math.max(0,total);
   // Каждые 10 эффективных ATT дают единицу дальности.
   if (statName === 'ra') return total + Math.floor(getEffectiveStat(entity, 'att') / 10);
   // Инициатива зависит от максимума ОП, а не остатка или случайного +1 ОП на ход.

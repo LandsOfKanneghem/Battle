@@ -153,13 +153,17 @@ window.applySpellEffect = function(spell, target, caster, deps, sparkTargets = n
     renderPosition, findSparkTargets, affectedCells, addElementalShield,
     resolveStateSuppression, recalculateStateStats
   } = deps;
-  const directTarget = entities.find(entity => entity.hp > 0 && keyOf(entity.position) === keyOf(target));
+  let directTarget = entities.find(entity => entity.hp > 0 && keyOf(entity.position) === keyOf(target));
   if (spell.isDisarmingStrike && directTarget && isAlly(directTarget) === isAlly(caster)) return;
   const chargeRoute = spell.isCharge && caster ? window.getChargeRoute(caster, target) : null;
   if (spell.isCharge) {
     if (!chargeRoute || !directTarget) return;
     if (chargeRoute.path.length) {
-      caster.position = { ...chargeRoute.path.at(-1) };
+      for (const point of chargeRoute.path) {
+        caster.position = {...point};
+        window.ManeuverReactions?.entered(caster);
+        if (caster.hp <= 0) return;
+      }
       renderPosition();
     }
     if (chargeRoute.blocked) {
@@ -167,6 +171,12 @@ window.applySpellEffect = function(spell, target, caster, deps, sparkTargets = n
       window.playBarrierAnimation?.(cells[caster.position.y * SIZE + caster.position.x]);
       return;
     }
+  }
+  const recipient = window.ManeuverReactions?.intercept(caster,spell,directTarget);
+  if (recipient && recipient !== directTarget) {
+    directTarget = recipient;
+    target = recipient.position;
+    shotHit = null;
   }
   const baseDamage = window.getSpellDamage(spell, caster, chargeRoute?.path.length ?? 0);
   // Округляем штраф до защиты/ES, сохраняя исходные данные заклинания или атаки.
@@ -189,6 +199,7 @@ window.applySpellEffect = function(spell, target, caster, deps, sparkTargets = n
     // Общая точка промаха, включая готовый результат Искр: надпись появляется один раз.
     window.battleLog?.miss(caster, directTarget);
     playMissAnimation(cells[target.y * SIZE + target.x]);
+    window.ManeuverReactions?.counter(directTarget,caster,spell);
     return;
   }
   window.applyTorchSpell?.(effectArea, spell, caster);
@@ -199,6 +210,7 @@ window.applySpellEffect = function(spell, target, caster, deps, sparkTargets = n
         id: 'fear', duration, casterId: caster.id, casterName: caster.name
       });
     }
+    window.ManeuverReactions?.counter(directTarget,caster,spell);
     return;
   }
   if (spell.isSummon) {
@@ -242,20 +254,25 @@ window.applySpellEffect = function(spell, target, caster, deps, sparkTargets = n
   } else if (spell.isTeleport) {
     if (caster) {
       caster.position = { x: target.x, y: target.y };
+      if (spell.isJump) window.ManeuverReactions?.entered(caster);
       renderPosition(); // Мгновенное перемещение без шагов и расхода MP.
     }
   } else if (spell.isTonguePull) {
     if (directTarget && caster) {
-      directTarget.position = window.getTonguePullDestination(caster, directTarget);
+      const landing = window.getTonguePullDestination(caster, directTarget);
+      if (window.ManeuverReactions) window.ManeuverReactions.displace(directTarget,landing);
+      else directTarget.position = landing;
       renderPosition();
       // Сторона определяется относительно кастера, включая умение вражеского ИИ.
-      if (isAlly(directTarget) !== isAlly(caster)) applyDamage(adjustedSpell, directTarget, caster);
+      if (directTarget.hp > 0 && isAlly(directTarget) !== isAlly(caster)) applyDamage(adjustedSpell, directTarget, caster);
     }
   } else if (spell.isShieldBash) {
     if (directTarget) {
       applyDamage(adjustedSpell, directTarget, caster);
       if (directTarget.hp > 0) {
-        directTarget.position = window.getShieldBashDestination(caster, directTarget);
+        const landing = window.getShieldBashDestination(caster, directTarget);
+        if (window.ManeuverReactions) window.ManeuverReactions.displace(directTarget,landing);
+        else directTarget.position = landing;
         renderPosition();
       }
     }
@@ -335,6 +352,7 @@ window.applySpellEffect = function(spell, target, caster, deps, sparkTargets = n
         || gameState.isWater(terrain.get(keyOf(destination)))
         || entities.some(entity => entity.hp > 0 && keyOf(entity.position) === keyOf(destination))) continue;
       victim.position = destination;
+      window.ManeuverReactions?.entered(victim);
     }
     renderPosition();
   } else if (spell.isRain) {
@@ -430,6 +448,7 @@ window.applySpellEffect = function(spell, target, caster, deps, sparkTargets = n
       }
     }
   }
+  window.ManeuverReactions?.counter(directTarget,caster,spell);
 };
 
 // Каждый id имеет явный обработчик; обработчики только запускают анимацию и завершают каст.
@@ -708,7 +727,8 @@ const spellAnimationHandlers = {
 window.recordSpellAttempt = function(spell, caster, deps) {
   if(spell.consumableCast)return;
   if (spell.abilityType === 'spell' && (caster.spellCastCount ?? 0) < caster.maxSpellCasts) {
-    caster.spellCastCount = (caster.spellCastCount ?? 0) + 1;
+    caster.spellCastCount = Math.min(caster.maxSpellCasts, (caster.spellCastCount ?? 0)
+      + (window.Maneuvers?.fatigue(caster,spell) ?? 1));
     if (caster.spellCastCount >= caster.maxSpellCasts && !caster.states?.some(state => state.id === 'exhaustion' && state.permanent)) {
       deps.applyState(caster, {
         id: 'exhaustion', duration: 0, permanent: true,
@@ -723,7 +743,8 @@ window.recordHitAttempt = function(spell, caster, deps) {
   if(spell.consumableCast)return;
   if ((spell.abilityType === 'ability' || spell.abilityType === 'weapon-strike')
     && (caster.hitCount ?? 0) < caster.maxHitCount) {
-    caster.hitCount = (caster.hitCount ?? 0) + 1;
+    caster.hitCount = Math.min(caster.maxHitCount, (caster.hitCount ?? 0)
+      + (window.Maneuvers?.fatigue(caster,spell) ?? 1));
     if (caster.hitCount >= caster.maxHitCount && !caster.states?.some(state => state.id === 'weakness' && state.permanent)) {
       deps.applyState(caster, {
         id: 'weakness', duration: 0, permanent: true,
@@ -745,7 +766,8 @@ window.castSpell = function(targetCell, deps) {
   if (gameState.isCasting) return false;
   const target = { x: Number(targetCell.dataset.x), y: Number(targetCell.dataset.y) };
   const caster = activeEntity();
-  const spell = window.getPreparedSpell?.(caster) ?? caster?.availableSpells.find(item => item.id === gameState.preparedSpellId);
+  let spell = window.getPreparedSpell?.(caster) ?? caster?.availableSpells.find(item => item.id === gameState.preparedSpellId);
+  if (spell?.maneuver) return window.Maneuvers.use(spell,target);
   if (!canPrepareSpell(spell) || !canTarget(target, spell)) return false;
   // Единое правило: новые заклинания с требованием пустой клетки помечаются requiresEmptyCell.
   const requiresEmptyCell = spell.requiresEmptyCell || spell.isSummon || spell.isTeleport;
@@ -773,7 +795,9 @@ window.castSpell = function(targetCell, deps) {
   const fromCell = cells[caster.position.y * SIZE + caster.position.x];
 
   // Фаза 1: фиксируем цель и оплачиваем попытку каста независимо от результата SFC.
-  caster.ap -= spell.apCost;
+  const cost = window.Maneuvers?.actionCost(caster,spell) ?? spell.apCost;
+  caster.ap -= cost;
+  if (cost > 0 && caster.tactics) caster.tactics.spentAP = true;
   if(spell.consumableCast){
     caster.consumables[gameState.pendingConsumable.slot]=null;
     gameState.pendingConsumable=null;
@@ -785,6 +809,7 @@ window.castSpell = function(targetCell, deps) {
   if (spell.maxUsesPerBattle !== undefined) spell.usesTotal++;
   spell.cooldown = spell.maxCooldown;
   window.recordHitAttempt(spell, caster, deps);
+  spell = window.Maneuvers?.spend(caster,spell) ?? spell;
   // Расходуем бафф после проверки цели и оплаты, даже при промахе или провале SFC.
   // Срок и смерть источника обслуживаются общим механизмом spellsOnMe.
   if (spell.isShot) caster.appliedEffects = caster.appliedEffects.filter(effect => !effect.isSkyShot);

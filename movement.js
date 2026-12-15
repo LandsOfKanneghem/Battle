@@ -92,6 +92,7 @@ window.takeStep = function() {
   const previous = { ...mover.position };
   mover.position = window.gameState.stepQueue.shift();
   mover.mp -= window.gameState.entryCost(mover.position, mover);
+  if (mover.tactics) mover.tactics.spentMP = true;
   window.renderPosition();
   function finishStep(animated) {
     if (window.gameState.stepQueue.length > 0) {
@@ -116,6 +117,9 @@ window.beginTurn = function() {
   if (document.getElementById('defeat-overlay')?.hidden === false) return;
   window.gameState.isSkippingTurn = false;
   const entity = window.turnQueue.activate();
+  window.gameState.maneuverBook = false;
+  window.gameState.pendingConsumable = null;
+  if (entity) window.Maneuvers?.begin(entity);
   const version = ++window.gameState.turnVersion;
   window.gameState.preparedSpellId = null;
   if (!entity) {
@@ -155,7 +159,8 @@ window.beginTurn = function() {
     }
   }
   // Проверяем ДО тика: последний ход Заморозки и Страха тоже пропускается.
-  window.gameState.isSkippingTurn = window.isFrozen(entity) || !!window.isFeared?.(entity);
+  window.gameState.isSkippingTurn = window.isFrozen(entity) || !!window.isFeared?.(entity)
+    || window.hasActiveState(entity,'sleep');
   // Обычно тикают эффекты источника; Страх истекает в личный ход цели.
   window.tickCasterEffects(entity.id);
   if (window.gameState.entities.some(target => target.hp <= 0)) {
@@ -173,6 +178,11 @@ window.beginTurn = function() {
   window.renderSpellPanel();
   entity.ap = entity.maxAP;
   entity.mp = entity.maxMP;
+  if (entity.tactics?.saved) {
+    entity.ap++;
+    entity.tactics.saved = false;
+    window.battleLog?.bonus(entity, 'ОД');
+  }
   entity.guaranteedEvasionsUsed = 0;
   entity.guaranteedBlocksUsed = 0;
   entity.bonusAP = 0;

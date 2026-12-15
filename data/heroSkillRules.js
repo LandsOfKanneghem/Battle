@@ -32,7 +32,10 @@
   function proficiencyDescription(entity, weaponType) {
     const result = proficiency(entity, weaponType);
     if (result.trained) return '';
-    return ['Нет бонуса STR', result.accuracy ? `точность ${result.accuracy}%` : '', result.crit ? `крит ${result.crit}%` : ''].filter(Boolean).join(', ');
+    const penalties = ['Нет бонуса к урону от STR'];
+    if (result.accuracy) penalties.push(`${result.accuracy}% точность`);
+    if (result.crit) penalties.push(`${result.crit}% крит шанс`);
+    return penalties.join(', ');
   }
   function isScroll(item) {
     return item?.equipmentType === 'scroll' || item?.itemType === 'Свиток' || item?.consumable?.isScroll === true;

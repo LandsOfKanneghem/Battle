@@ -58,8 +58,7 @@
       if(['maxHP','maxWP','maxAP','maxMP','mp'].includes(key)){
         const p=document.createElement('p');p.textContent=`${amount} ${modifierNames[key]}`;tooltip.append(p);
       }else {
-        const active=window.HeroSkillRules.equipmentModifierActive(entity,item,key);
-        line(modifierNames[key]??key,`${amount}${active?'':' (неактивно)'}`,active?undefined:'#999999');
+        line(modifierNames[key]??key,amount);
       }
     }
     window.appendEquipmentDetails(tooltip, item, entity);

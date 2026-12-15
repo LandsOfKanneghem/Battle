@@ -153,10 +153,12 @@ window.highlightSpellRange = function(center = null) {
   if (!spell) return;
   // Зелёный фон — допустимые центры; голубая обводка — зона удара.
   for (let y = 0; y < window.gameState.HEIGHT; y++) for (let x = 0; x < window.gameState.SIZE; x++) {
-    if (!window.canTarget({ x, y }, spell)) continue;
+    const point = {x,y};
+    const valid = window.canTarget(point, spell);
+    if (!valid && !(spell.maneuver && window.Maneuvers.emptyInRange(window.gameState.activeEntity(),spell,point))) continue;
     const cell = window.gameState.cells[y * window.gameState.SIZE + x];
-    // Дальность одинакова для всех заклинаний; размер зоны задаёт aoeSize.
-    cell.classList.add('spell-range');
+    cell.classList.add(valid ? 'spell-range' : 'maneuver-range');
+    if (valid && spell.maneuver) cell.classList.add('maneuver-target');
     window.gameState.rangeHighlightedCells.push(cell);
   }
   if (center && window.canTarget(center, spell)) {

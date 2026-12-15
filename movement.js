@@ -292,7 +292,7 @@ window.clearHighlight = function() {
     cell.classList.remove('path-reachable', 'path-over-budget', 'spell-aoe');
   }
   window.gameState.highlightedCells = [];
-  for (const cell of window.gameState.rangeHighlightedCells) cell.classList.remove('spell-range');
+  for (const cell of window.gameState.rangeHighlightedCells) cell.classList.remove('spell-range', 'maneuver-range', 'maneuver-target');
   window.gameState.rangeHighlightedCells = [];
   window.gameState.previewKey = null;
   window.gameState.spellPreviewCenter = null;

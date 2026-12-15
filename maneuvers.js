@@ -90,6 +90,12 @@
       && !state.isWater(state.terrain.get(state.keyOf(e.position)));
     return m.id === 'cover';
   }
+  // Range preview only. A cast still requires a valid unit via canTarget.
+  function emptyInRange(e,m,p) {
+    if (!e || !['ally','enemy'].includes(m.target)) return false;
+    const d = distance(e.position,p);
+    return d >= m.minRange && d <= m.range && state.canStop(p,e,true);
+  }
   function intermediate(a,b) {
     return [{x:a.x+1,y:a.y},{x:a.x-1,y:a.y},{x:a.x,y:a.y+1},{x:a.x,y:a.y-1}]
       .filter(q => distance(q,b) === 1);
@@ -202,5 +208,5 @@
     e.tactics.pending = e.tactics.pending.filter(id => !preparations[id](s));
     return bonus ? {...s, maneuverAccuracy:bonus} : s;
   }
-  window.Maneuvers = {initialize, begin, available, reason, canTarget, select, use, stance, weapon, stat, range, accuracy, actionCost, fatigue, spend};
+  window.Maneuvers = {initialize, begin, available, reason, canTarget, emptyInRange, select, use, stance, weapon, stat, range, accuracy, actionCost, fatigue, spend};
 })();

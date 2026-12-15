@@ -361,6 +361,12 @@
     .cell.spell-range::after, .cell.path-reachable::after {
       background-image: linear-gradient(rgba(80, 220, 120, 0.35), rgba(80, 220, 120, 0.35));
     }
+    .cell.maneuver-range::after {
+      background-image: linear-gradient(#50dc7838, #50dc7838);
+    }
+    .cell.spell-range.maneuver-target::after {
+      box-shadow: inset 0 0 0 2px #87ef99;
+    }
     .cell.path-over-budget::after {
       background-image: linear-gradient(rgba(220, 80, 80, 0.35), rgba(220, 80, 80, 0.35));
     }

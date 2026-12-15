@@ -15,6 +15,13 @@ const expertStrikes = {
     description: 'Доступен со спины или против беспомощной цели. При попадании гарантирован критический удар.' }
 };
 
+window.shieldActionRequirement = function(spell, caster) {
+  const skill = window.HeroSkills.BY_ID['shield-2'].name;
+  const shield = caster?.Equipment?.leftHand;
+  const strength = spell.isRaiseShield && shield?.equipmentType === 'shield' && shield.requiredStr;
+  return strength ? `${skill}, ${strength} STR` : skill;
+};
+
 function addExpertActions(definitions, entity, equipment, weapon) {
   const branch = window.HeroSkillRules.weaponSkills[weapon?.weaponType];
   if (expertStrikes[branch] && window.HeroSkillRules.hasRank(entity, branch, 2)) {

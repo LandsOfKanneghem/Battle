@@ -146,8 +146,7 @@ window.showSpellTooltip = function(icon, spell) {
   if (skillRequirement && window.HeroSkillRules.isHero(caster)) addLine('Требуется', skillRequirement.name,
     window.HeroSkillRules.canUseSpell(caster, spell) ? undefined : '#ff4d4d');
   addLine('ОД', window.Maneuvers?.actionCost(caster,spell) ?? spell.apCost);
-  if (spell.requiresShield) addLine('Требуется', spell.isRaiseShield
-    ? 'Щит [Эксперт], исправный щит, достаточная STR и возможность блокировать' : 'Щит [Эксперт], исправный щит',
+  if (spell.requiresShield) addLine('Требуется', window.shieldActionRequirement(spell, caster),
     !window.isWeaponActionBlocked(spell, caster) ? undefined : '#ff4d4d');
   if (spell.requiresFencing) addLine('Требуется', 'Фехтование [Эксперт], одноручное оружие ближнего боя и свободная вторая рука',
     window.HeroSkillRules.fencingRank(caster) >= 2 ? undefined : '#ff4d4d');

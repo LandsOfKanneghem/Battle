@@ -37,7 +37,7 @@
       const penalty=window.HeroSkillRules.proficiencyDescription(entity,item.weaponType);if(penalty)line('Без навыка',penalty);
       line('Дальность',`${a.minRange===a.range||a.minRange===undefined?a.range:`${a.minRange}–${a.range}`}${a.modifiable?' [изменяемая]':' [неизменяемая]'}${a.rangeShape==='square'?' [включая диагональ]':''}`);
     }else if(item.ac!==undefined){
-      line('AC',window.getArmorSourceAC(item));line('Прочность',item.indestructible?'Несокрушимый':`${item.durability} / ${item.maxDurability}`);
+      line('AC',window.getArmorSourceAC(item,entity));line('Прочность',item.indestructible?'Несокрушимый':`${item.durability} / ${item.maxDurability}`);
       if(window.isArmorBroken(item))line('Состояние','Сломано');
     }
     const damageNames={physical:'физический',poison:'яд',fire:'огонь',water:'вода',earth:'земля',air:'воздух',light:'свет',dark:'тьма'};
@@ -54,7 +54,12 @@
     if(item?.consumableSlots!==undefined)line('Слоты расходников',item.consumableSlots);
     const requiredSkill=window.HeroSkillRules.equipmentSkill(item);
     if(requiredSkill)line(window.HeroSkillRules.requiresEquipmentSkill(item)?'Требуется':'Навык',window.HeroSkills.BY_ID[requiredSkill].name);
-    const failure=window.HeroSkillRules.equipmentSpellFailure(item,entity);if(failure||item?.equipmentType==='shield')line('SFC',`+${failure}%`);
+    if(item?.requiredStr){
+      const enough=window.HeroSkillRules.meetsStrength(entity,item);
+      line('Требуется STR',item.requiredStr,enough?undefined:'#ff6868');
+      line('SFC при нехватке STR',`+${item.spellFailure}%${enough?'':' (активно)'}`);
+      if(item.equipmentType==='shield')line('Поглощение при блоке',2*window.getArmorSourceAC(item,entity));
+    }
     for(const [key,value] of Object.entries(item?.modifiers??{})) {
       const brokenBlock=window.HeroSkillRules.isShieldBroken(item)&&['blo','guaranteedBlocks'].includes(key);
       const effective=brokenBlock?0:item.ac!==undefined&&window.isArmorBroken(item)?Math.floor(value*.25):value;

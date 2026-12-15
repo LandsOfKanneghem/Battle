@@ -1,9 +1,10 @@
 // Определения предметов; экземпляры и прочность создаются отдельно.
 Object.assign(window.EQUIPMENT_ITEMS, {
   "vampire-breastplate": {
-    "id": "vampire-breastplate", "name": "Нагрудник вампира", "armorType": "light",
+    "id": "vampire-breastplate",
+    "requiredStr": 3, "spellFailure": 0, "name": "Нагрудник вампира", "armorType": "light",
     "itemType": "Нагрудная броня", "allowedSlots": ["chest"],
-    "iconPath": "assets/equipment/light-chest.png", "ac": 2, "maxDurability": 8, "spellFailure": 0,
+    "iconPath": "assets/equipment/light-chest.png", "ac": 2, "maxDurability": 8,
   },
   "patched-tunic": {
     "id": "patched-tunic",
@@ -15,6 +16,7 @@ Object.assign(window.EQUIPMENT_ITEMS, {
   },
   "quilted-gambeson": {
     "id": "quilted-gambeson",
+    "requiredStr": 2, "spellFailure": 10,
     "armorType": "light",
     "name": "Стёганка",
     "allowedSlots": ["chest"],
@@ -25,6 +27,7 @@ Object.assign(window.EQUIPMENT_ITEMS, {
   },
   "leather-vest": {
     "id": "leather-vest",
+    "requiredStr": 3, "spellFailure": 10,
     "armorType": "light",
     "name": "Кожаный жилет",
     "allowedSlots": ["chest"],
@@ -43,6 +46,7 @@ Object.assign(window.EQUIPMENT_ITEMS, {
   },
   "short-chainmail": {
     "id": "short-chainmail",
+    "requiredStr": 5, "spellFailure": 20,
     "armorType": "medium",
     "name": "Короткая кольчуга",
     "allowedSlots": ["chest"],
@@ -53,6 +57,7 @@ Object.assign(window.EQUIPMENT_ITEMS, {
   },
   "body-armor": {
     "id": "body-armor",
+    "requiredStr": 7, "spellFailure": 20,
     "armorType": "medium",
     "name": "Кольчуга",
     "iconPath": "assets/equipment/chainmail.png",
@@ -62,6 +67,7 @@ Object.assign(window.EQUIPMENT_ITEMS, {
   },
   "lightweight-chest-protector": {
     "id": "lightweight-chest-protector",
+    "requiredStr": 2, "spellFailure": 10,
     "armorType": "light",
     "name": "Легкий нагрудник",
     "iconPath": "assets/equipment/light-chest.png",
@@ -78,6 +84,7 @@ Object.assign(window.EQUIPMENT_ITEMS, {
   },
   "dragon-scale-armor": {
     "id": "dragon-scale-armor",
+    "requiredStr": 14, "spellFailure": 35,
     "armorType": "heavy",
     "name": "Драконий доспех",
     "allowedSlots": ["chest"],

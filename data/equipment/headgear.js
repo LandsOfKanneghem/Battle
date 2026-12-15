@@ -18,6 +18,7 @@ Object.assign(window.EQUIPMENT_ITEMS, {
   },
   "padded-coif": {
     "id": "padded-coif",
+    "requiredStr": 1, "spellFailure": 5,
     "name": "Стёганый подшлемник",
     "allowedSlots": ["head"],
     "itemType": "Подшлемник",
@@ -27,6 +28,7 @@ Object.assign(window.EQUIPMENT_ITEMS, {
   },
   "leather-cap": {
     "id": "leather-cap",
+    "requiredStr": 2, "spellFailure": 5,
     "name": "Кожаный шлем",
     "allowedSlots": ["head"],
     "itemType": "Шлем",
@@ -36,6 +38,7 @@ Object.assign(window.EQUIPMENT_ITEMS, {
   },
   "iron-kettle-helm": {
     "id": "iron-kettle-helm",
+    "requiredStr": 4, "spellFailure": 10,
     "name": "Простой железный шлем",
     "allowedSlots": ["head"],
     "itemType": "Шлем",
@@ -45,6 +48,7 @@ Object.assign(window.EQUIPMENT_ITEMS, {
   },
   "dawn-crown": {
     "id": "dawn-crown",
+    "requiredStr": 5, "spellFailure": 10,
     "name": "Корона рассвета",
     "allowedSlots": ["head"],
     "iconPath": "assets/equipment/dawn-crown.png",

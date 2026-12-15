@@ -348,19 +348,24 @@ window.getWeaponProficiency = (spell, caster) => spell.weaponType
 window.isWeaponActionBlocked = (spell, caster) => !!(
   (spell.fromEquipment || spell.requiresWeapon) && window.HeroSkillRules?.isDisarmed(caster)
   || spell.requiresFencing && (window.HeroSkillRules?.fencingRank(caster) ?? 0) < 2
-  || spell.requiresShield && !window.HeroSkillRules?.canShieldBash(caster));
+  || spell.isShieldBash && !window.HeroSkillRules.canShieldBash(caster)
+  || spell.isRaiseShield && !window.canUseShieldBlock(caster));
 window.getFencingDamageCoefficient = (spell, caster) => spell.abilityType === 'weapon-strike' && !spell.isShot
   && (spell.fromEquipment || spell.requiresWeapon) && (window.HeroSkillRules?.fencingRank(caster) ?? 0) >= 1 ? 0.5 : 0;
-window.getSpellDamage = function(spell, caster, movementCells = 0, blockedStrength = 0) {
+window.getSpellDamage = function(spell, caster, movementCells = 0) {
+  if (spell.isShieldBash) {
+    const shield = caster?.Equipment?.leftHand;
+    return shield?.equipmentType === 'shield' ? window.getArmorSourceAC(shield, caster) : 0;
+  }
   if (spell.damageBase === undefined) return 0;
   const isNonSpell = spell.abilityType === 'ability' || spell.abilityType === 'weapon-strike';
-  const originalStat = window.getEffectiveStat(caster, isNonSpell ? 'str' : 'int');
-  const stat = originalStat - (isNonSpell ? Math.min(Math.max(0, originalStat), blockedStrength) : 0);
+  const stat = window.getEffectiveStat(caster, isNonSpell ? 'str' : 'int');
   const economy = caster?.tactics?.mode === 'economy' && spell.abilityType === 'weapon-strike';
   const per = isNonSpell ? (!economy && window.getWeaponProficiency(spell, caster).strength ? spell.damagePerStr ?? 0 : 0) : (spell.damagePerInt ?? 0);
-  return Math.floor(spell.damageBase + per * stat * (spell.isCharge ? 1 + movementCells : 1)
+  const damage = Math.floor(spell.damageBase + per * stat * (spell.isCharge ? 1 + movementCells : 1)
     + (spell.damagePerCha ?? 0) * window.getEffectiveStat(caster, 'cha')
     + window.getFencingDamageCoefficient(spell, caster) * window.getEffectiveStat(caster, 'att'));
+  return spell.id === 'slashing-strike' ? Math.floor(damage * 1.25) : damage;
 };
 
 window.isJumpBlocked = (spell, caster) => !!spell?.isJump && !!caster && window.hasActiveState(caster, 'heavy');
@@ -373,13 +378,70 @@ window.getSpellDuration = function(spell, caster) {
 };
 
 window.isArmorBroken = source => !source.indestructible && source.durability <= 0;
-window.getArmorSourceAC = source => window.isArmorBroken(source) ? Math.floor(source.ac * 0.25) : source.ac;
-window.wearArmor = function(entity) {
-  for (const source of entity.armorSources ?? []) {
+const intactAC = item => window.isArmorBroken(item) ? 0 : item.ac;
+
+// Recompute the temporary penalty in slot order, even after breakage or a gear swap.
+window.armorLayers = function(entity) {
+  let penalty = (entity.appliedEffects ?? []).find(effect => effect.id === 'crushing-strike'
+    && !effect.suppressed && effect.duration > 0)?.armorPenalty ?? 0;
+  return window.equippedArmorSources(entity.Equipment).map(source => {
+    const ac = intactAC(source);
+    const lost = Math.min(ac, penalty);
+    penalty -= lost;
+    return { source, ac: ac - lost };
+  });
+};
+window.getArmorSourceAC = (source, entity) => entity
+  ? window.armorLayers(entity).find(layer => layer.source === source)?.ac ?? intactAC(source)
+  : intactAC(source);
+window.wearArmor = function(entity, wear) {
+  if (!wear?.length) return;
+  for (const source of wear) {
     if (!source.indestructible) source.durability = Math.max(0, source.durability - 1);
   }
-  if ((entity.armorSources ?? []).some(source => source.modifiers)) window.recalculateStateStats(entity);
+  if (wear.some(source => source.modifiers)) window.recalculateStateStats(entity);
 };
+
+// Keep all protection and wear local to the hit until it has resolved.
+// Preview and AI consume the same layers without touching the actual gear.
+function physicalDefense(spell, target, attacker, blocked) {
+  const ordinary = spell.abilityType === 'weapon-strike';
+  const layers = ordinary ? window.armorLayers(target) : [];
+  const equipmentAC = layers.reduce((sum, item) => sum + item.ac, 0);
+  const additional = ordinary ? Math.max(0, window.getEffectiveStat(target, 'ac') - equipmentAC) : 0;
+  const shield = layers.find(layer => layer.source.equipmentType === 'shield');
+  if (shield && window.isExposedAttack(spell, attacker, target)) shield.ac = 0;
+  let block = blocked ? 2 * (shield?.ac ?? 0) : 0;
+  let blockUsed = false;
+  layers.push({ ac: additional });
+  if (spell.id === 'piercing-strike') {
+    let bypass = Math.floor(layers.reduce((sum, item) => sum + item.ac, 0) / 2);
+    for (const layer of layers) {
+      const ignored = Math.min(layer.ac, bypass);
+      layer.ac -= ignored;
+      bypass -= ignored;
+    }
+  }
+  const wear = [];
+  return { wear, absorb(amount) {
+    const blockReduction = Math.min(amount, block);
+    if (blockReduction > 0) {
+      if (!blockUsed) wear.push(shield.source);
+      blockUsed = true;
+      block -= blockReduction;
+    }
+    let armor = 0;
+    for (const layer of layers) {
+      const absorbed = Math.min(amount - blockReduction - armor, layer.ac);
+      if (absorbed <= 0) continue;
+      armor += absorbed;
+      layer.ac -= absorbed;
+      if (layer.source && !layer.used) wear.push(layer.source);
+      layer.used = true;
+    }
+    return { armor, blockReduction };
+  }};
+}
 
 // Зачарование действует только на пращевые камни, не на бросок булыжника.
 window.getStoneEnchantment = function(spell, caster) {
@@ -406,23 +468,12 @@ window.damageBreakdown = function(spell, entity, attacker = null, detailed = fal
   const parts = [{ ...spell, kind: 'base' }, ...(spell.bonusDamage??[]).map(part=>({...part,kind:'modifier'}))];
   if (hasModifier) parts.push({ damage: enchantment.damage, damageType: 'earth', kind: 'modifier' });
   const contributions = [];
-  const defenseStrength = block ? Math.max(0, getEffectiveStat(entity, 'str')) : 0;
-  const strengthAttack = spell.damageType === 'physical' && attacker;
-  const attackingStrength = strengthAttack ? Math.max(0, getEffectiveStat(attacker, 'str')) : 0;
-  let physicalBlock = Math.max(0, defenseStrength - attackingStrength);
-  const mult = spell.damageMultiplier ?? (!spell.fixedDamage && attacker && hasActiveState(attacker, 'weakness') ? 0.8 : 1);
-  const strengthReduction = block && strengthAttack && spell.damageBase !== undefined
-    ? Math.max(0, Math.floor(window.getSpellDamage(spell, attacker, spell.movementCells ?? 0) * mult)
-      - Math.floor(window.getSpellDamage(spell, attacker, spell.movementCells ?? 0, defenseStrength) * mult)) : 0;
+  const defense = physicalDefense(spell, entity, attacker, block);
   let remainingES = getCurrentES(entity), absorbed = 0, hpDamage = 0, wpDamage = 0;
   for (const part of parts) {
-    const strengthBlock = part.kind === 'base' ? Math.min(Math.max(0, part.damage), strengthReduction) : 0;
-    const flatBlock = part.damageType === 'physical' ? Math.min(Math.max(0, part.damage - strengthBlock), physicalBlock) : 0;
-    physicalBlock -= flatBlock;
-    const blockReduction = strengthBlock + flatBlock;
+    const { armor, blockReduction } = part.damageType === 'physical'
+      ? defense.absorb(Math.max(0, part.damage)) : { armor: 0, blockReduction: 0 };
     const damageAfterBlock = part.damage - blockReduction;
-    const armor = part.damageType === 'physical' && part.abilityType === 'weapon-strike'
-      ? getEffectiveStat(entity, 'ac') : 0;
     const immune=part.damageType==='water'&&hasActiveState(entity,'water-entity');
     const resistance = immune ? damageAfterBlock : getEffectiveStat(entity, part.damageType) + armor;
     const receivedMultiplier = part.damageType === 'light' && hasActiveState(entity, 'photophobia') ? 1.5 : 1;
@@ -438,7 +489,7 @@ window.damageBreakdown = function(spell, entity, attacker = null, detailed = fal
       damageType: part.damageType, kind: part.kind,
       ...(receivedMultiplier === 1 ? {} : { receivedMultiplier }) });
   }
-  const result = { absorbed, hpDamage };
+  const result = { absorbed, hpDamage, wear: defense.wear };
   if (parts.some(part => part.damageType === 'will')) result.wpDamage = wpDamage;
   if (detailed) result.parts = contributions;
   return result;
@@ -459,7 +510,7 @@ window.applyDamage = function(spell, entity, attacker = null) {
     && spell.abilityType === 'weapon-strike' && !spell.isShot
     && hasActiveState(entity, 'sharp-shell');
   const blocked = window.rollBlock(spell, attacker, entity);
-  const { absorbed, hpDamage, wpDamage = 0, parts } = damageBreakdown(spell, entity, attacker, true, blocked);
+  const { absorbed, hpDamage, wpDamage = 0, parts, wear } = damageBreakdown(spell, entity, attacker, true, blocked);
   if (blocked) {
     window.battleLog?.block?.(attacker, entity);
     window.playBonusAnimation?.(window.gameState.cells[entity.position.y * window.gameState.SIZE + entity.position.x], 'Блок!');
@@ -471,7 +522,7 @@ window.applyDamage = function(spell, entity, attacker = null) {
   if (wpDamage) entity.wp = Math.max(0, entity.wp - wpDamage);
   if (wasAlive && entity.hp === 0 && entity.position) entity.deathPosition = { ...entity.position };
   // Этот удар использует защиту до износа. Ломается только источник, его запись остаётся.
-  if (wearsArmor) window.wearArmor(entity);
+  window.wearArmor(entity, wear);
   window.battleLog?.damage(entity, hpDamage + wpDamage, absorbed, critical, parts ?? [{ amount: hpDamage, damageType: spell.damageType, kind: 'base' }]);
   // Показываем и поглощение ES, и нулевой урон после сопротивления; иммунитеты выше.
   const cell = window.gameState.cells[entity.position.y * window.gameState.SIZE + entity.position.x];
@@ -488,11 +539,13 @@ window.applyDamage = function(spell, entity, attacker = null) {
 };
 
 window.getRawHitChance = function(spell, caster, target) {
+  const exposed = window.isExposedAttack(spell, caster, target);
+  const evasion = exposed ? (target.baseEVA ?? 0) : getEffectiveStat(target, 'eva');
   // База принадлежит атаке; ATT и бонусы действуют на оружие и выстрелы.
   const negativeLuck = Math.max(0, -getEffectiveStat(caster, 'luc'));
   return (spell.baseAccuracy ?? 0) + (spell.maneuverAccuracy ?? window.Maneuvers?.accuracy(caster,spell) ?? 0)
     + window.getWeaponProficiency(spell, caster).accuracy + getEffectiveStat(caster, 'att')
-    + getEffectiveStat(caster, 'accuracyBonus') - getEffectiveStat(target, 'eva') - 5 * negativeLuck;
+    + getEffectiveStat(caster, 'accuracyBonus') + (exposed ? 25 : 0) - evasion - 5 * negativeLuck;
 };
 
 window.isAlliedTonguePull = function(spell, caster, target) {
@@ -504,10 +557,14 @@ window.isAlliedTonguePull = function(spell, caster, target) {
 // survive equipment changes and round boundaries until this creature's next turn.
 window.getGuaranteedEvasions = entity => !entity ? 0 : Math.max(0,
   Math.floor(window.getEffectiveStat(entity, 'guaranteedEvasions')) - (entity.guaranteedEvasionsUsed ?? 0));
-window.getGuaranteedBlocks = entity => !entity ? 0 : Math.max(0,
+const raisedShield = entity => entity.appliedEffects?.find(effect => effect.id === 'raise-shield' && effect.duration > 0);
+window.getGuaranteedBlocks = entity => !entity ? 0 : Number(!!raisedShield(entity)) + Math.max(0,
   Math.floor(window.getEffectiveStat(entity, 'guaranteedBlocks')) - (entity.guaranteedBlocksUsed ?? 0));
+window.canUseShieldBlock = target => window.HeroSkillRules.canBlock(target)
+  && !window.isHelpless(target) && !window.hasActiveState(target, 'blind') && !window.hasActiveState(target, 'blindness');
 window.canBlockAttack = (spell, attacker, target) => !!target && spell.abilityType === 'weapon-strike'
-  && !window.isFrozen(target) && !(spell.damageType === 'water' && window.hasActiveState(target, 'water-entity'))
+  && window.canUseShieldBlock(target) && !window.isExposedAttack(spell, attacker, target)
+  && !(spell.damageType === 'water' && window.hasActiveState(target, 'water-entity'))
   && (spell.damageType === 'physical' || (spell.bonusDamage ?? []).some(part => part.damageType === 'physical'));
 window.getBlockChance = function(spell, attacker, target) {
   if (!window.canBlockAttack(spell, attacker, target)) return 0;
@@ -515,7 +572,9 @@ window.getBlockChance = function(spell, attacker, target) {
 };
 window.consumeGuaranteedBlock = function(spell, attacker, target) {
   if (!window.canBlockAttack(spell, attacker, target) || window.getGuaranteedBlocks(target) <= 0) return false;
-  target.guaranteedBlocksUsed = (target.guaranteedBlocksUsed ?? 0) + 1;
+  const raised = raisedShield(target);
+  if (raised) target.appliedEffects = target.appliedEffects.filter(effect => effect !== raised);
+  else target.guaranteedBlocksUsed = (target.guaranteedBlocksUsed ?? 0) + 1;
   return true;
 };
 window.rollBlock = function(spell, attacker, target) {
@@ -524,6 +583,7 @@ window.rollBlock = function(spell, attacker, target) {
   return chance >= 100 || chance > 0 && Math.random() * 100 < chance;
 };
 window.canEvadeAttack = (spell, caster, target) => !!target
+  && !window.isExposedAttack(spell, caster, target)
   && (spell.abilityType === 'weapon-strike' || !!spell.isShot) && !window.isAlliedTonguePull(spell, caster, target);
 window.consumeGuaranteedEvasion = function(spell, caster, target) {
   if (!window.canEvadeAttack(spell, caster, target) || window.getGuaranteedEvasions(target) <= 0) return false;
@@ -539,6 +599,7 @@ window.getHitChance = function(spell, caster, target) {
 
 window.getCritChance = function(spell, caster, target) {
   if(spell.noCrit)return 0;
+  if (spell.id === 'backstab' && window.isExposedAttack(spell, caster, target)) return 100;
   if (!caster || !['spell', 'ability', 'weapon-strike'].includes(spell.abilityType)) return 0;
   const base = spell.abilityType === 'weapon-strike' || spell.isShot ? (spell.baseCritChance ?? 0) : 0;
   const overflow = spell.abilityType !== 'spell' || spell.isShot
@@ -566,7 +627,7 @@ window.getEffectiveStat = function(entity, statName) {
   const innate = ['vit', 'str', 'att', 'int', 'wis', 'cha', 'luc'];
   const protectionStats = ['ac', 'physical', 'fire', 'water', 'air', 'earth', 'mind', 'poison'];
   const base = ((innate.includes(statName) ? entity.attributes?.[statName] : entity[statName]) ?? 0)
-    + (statName === 'ac' ? (entity.armorSources ?? []).reduce((sum, source) => sum + window.getArmorSourceAC(source), 0) : 0);
+    + (statName === 'ac' ? window.armorLayers(entity).reduce((sum, layer) => sum + layer.ac, 0) : 0);
   const effects = [
     ...entity.states.filter(state => !(entity.tactics?.mode === 'limit' && ['weakness','exhaustion'].includes(state.id))
       && !state.suppressed && (state.duration > 0 || state.permanent || state.innate)),
@@ -585,6 +646,7 @@ window.getEffectiveStat = function(entity, statName) {
     // ini уже включает initiativeBonus состояний после recalculateStateStats.
     ?? (statName === 'ini' ? (entity.states.includes(effect) ? 0 : effect.initiativeBonus ?? 0) : statName === 'eva' ? effect.evaBonus ?? 0
       : statName === 'accuracyBonus' ? effect.accuracyBonus ?? 0 : statName === 'sfc' ? effect.sfcBonus ?? 0 : 0)), 0);
+  if (statName === 'blo' && !window.canUseShieldBlock(entity)) return 0;
   if (statName === 'sfc' && entity.tactics?.pending.includes('perfect')) return 0;
   if (statName === 'sfc' && entity.tactics?.pending.includes('focus')) return Math.max(0,total);
   // Каждые 10 эффективных ATT дают единицу дальности.

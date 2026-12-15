@@ -61,7 +61,8 @@ window.gameState = {
     }
     return { grass: 1, dirt: 1, 'monastery-floor': 1, 'cave-earth': 1, 'wooden-floor': 1, sand: 2, swamp: 2 }[terrain] ?? Infinity;
   },
-  pathCost: (path, entity = gameState.activeEntity()) => path.reduce((cost, point) => cost + gameState.entryCost(point, entity), 0),
+  pathCost: (path, entity = gameState.activeEntity()) => path.reduce((cost, point, index) =>
+    cost + gameState.stepCost(path[index - 1] ?? entity.position, point, entity), 0),
   isFullyLit(point) {
     return (window.BattleLighting?.at(gameState.lighting, point.x, point.y) ?? 1) >= 1;
   },
@@ -96,10 +97,11 @@ window.gameState = {
   // Before entering a non-stopping stretch, reserve enough MP to get out.
   // This also handles a hidden occupant at the planned landing cell.
   canFinishCrossing(path, entity) {
-    let cost = 0;
+    let cost = 0, previous = entity.position;
     for (const point of path) {
       if (!gameState.canTraverse(point, entity)) return false;
-      cost += gameState.entryCost(point, entity);
+      cost += gameState.stepCost(previous, point, entity);
+      previous = point;
       if (cost > entity.mp) return false;
       if (gameState.canStop(point, entity)) return true;
     }

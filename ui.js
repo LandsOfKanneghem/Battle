@@ -146,8 +146,9 @@ window.showSpellTooltip = function(icon, spell) {
   if (skillRequirement && window.HeroSkillRules.isHero(caster)) addLine('Требуется', skillRequirement.name,
     window.HeroSkillRules.canUseSpell(caster, spell) ? undefined : '#ff4d4d');
   addLine('ОД', window.Maneuvers?.actionCost(caster,spell) ?? spell.apCost);
-  if (spell.requiresShield) addLine('Требуется', 'Щит [Эксперт], надетый щит',
-    window.HeroSkillRules.canShieldBash(caster) ? undefined : '#ff4d4d');
+  if (spell.requiresShield) addLine('Требуется', spell.isRaiseShield
+    ? 'Щит [Эксперт], исправный щит, достаточная STR и возможность блокировать' : 'Щит [Эксперт], исправный щит',
+    !window.isWeaponActionBlocked(spell, caster) ? undefined : '#ff4d4d');
   if (spell.requiresFencing) addLine('Требуется', 'Фехтование [Эксперт], одноручное оружие ближнего боя и свободная вторая рука',
     window.HeroSkillRules.fencingRank(caster) >= 2 ? undefined : '#ff4d4d');
   if ((spell.fromEquipment || spell.requiresWeapon) && window.HeroSkillRules.isDisarmed(caster)) addLine('Состояние', 'Обезоружен', '#ff4d4d');
@@ -157,17 +158,19 @@ window.showSpellTooltip = function(icon, spell) {
     const isNonSpell = spell.abilityType === 'ability' || spell.abilityType === 'weapon-strike';
     const hasDebuff = caster && ((spell.abilityType === 'spell' && window.hasActiveState(caster, 'exhaustion'))
       || (isNonSpell && window.hasActiveState(caster, 'weakness')));
-    const mult = hasDebuff ? 0.8 : 1;
+    const mult = hasDebuff && !spell.fixedDamage ? 0.8 : 1;
     const finalDamage = Math.floor(damage * mult);
     if (finalDamage >= 0) {
       const showFormula = window.shiftHeld && spell.damageBase !== undefined;
       const strCoefficient = caster?.tactics?.mode === 'economy' && spell.abilityType === 'weapon-strike' ? 0 : (spell.damagePerStr ?? 0);
       const fencingFormula = window.getFencingDamageCoefficient(spell, caster) ? ' + 0.5*ATT' : '';
-      const damageText = showFormula ? (isNonSpell ? `${spell.damageBase} + ${strCoefficient}*STR${fencingFormula}`
+      const damageText = showFormula && spell.isShieldBash ? 'AC щита'
+        : showFormula && spell.id === 'slashing-strike' ? `125% × (${spell.damageBase} + ${strCoefficient}*STR${fencingFormula})`
+        : showFormula ? (isNonSpell ? `${spell.damageBase} + ${strCoefficient}*STR${fencingFormula}`
         : spell.damagePerCha !== undefined ? `${spell.damageBase} + ${spell.damagePerCha}*CHA` : `${spell.damageBase} + ${spell.damagePerInt ?? 0}*INT`)
         : `${finalDamage} ${elements[spell.damageType] ?? spell.damageType}`;
       const isDamageModifiable = spell.damageBase !== undefined;
-      const damageColor = showFormula ? '' : !isDamageModifiable ? '' : hasDebuff || isNonSpell && !window.getWeaponProficiency(spell,caster).strength ? '#ff4d4d' : '#4ade80';
+      const damageColor = showFormula || spell.fixedDamage ? '' : !isDamageModifiable ? '' : hasDebuff || isNonSpell && !window.getWeaponProficiency(spell,caster).strength ? '#ff4d4d' : '#4ade80';
       addLine('Урон', damageText, damageColor);
     }
   }
@@ -179,7 +182,7 @@ window.showSpellTooltip = function(icon, spell) {
     addLine('Точность', `${accuracy}%`, color);
   }
   if ((spell.abilityType === 'weapon-strike' || spell.isShot) && (spell.baseCritChance ?? 0) > 0) {
-    const baseCritChance = spell.baseCritChance;
+    const baseCritChance = spell.id === 'backstab' ? 100 : spell.baseCritChance;
     // В книге нет конкретной цели: избыток точности против её уклонения не учитываем.
     const critChance = window.shiftHeld || !caster ? baseCritChance
       : Math.max(0, Math.min(100, baseCritChance + window.getWeaponProficiency(spell,caster).crit + window.getEffectiveStat(caster, 'cri')));
@@ -526,7 +529,8 @@ window.updatePanel = function() {
     return current > initial ? '#166534' : current < initial ? '#ff4d4d' : undefined;
   };
   window.renderEquipment?.(active?.tactics?.mode === 'gear' ? active : displayed);
-  document.getElementById('character-name').textContent = displayed ? `${displayed.name} ${displayed.level} ур.` : '—';
+  const facingArrow = {up:'↑', down:'↓', right:'→', left:'←'}[displayed?.facing] ?? '';
+  document.getElementById('character-name').textContent = displayed ? `${displayed.name} ${displayed.level} ур. ${facingArrow}` : '—';
   // Максимумы сравниваем со стартовыми; текущие AP/MP сохраняют подсветку бонуса хода.
   for (const [stat, label, bonus] of [['hp', 'HP'], ['wp', 'WP'], ['ap', 'AP', 'bonusAP'], ['mp', 'MP', 'bonusMP']]) {
     const element = document.getElementById(stat);

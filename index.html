@@ -82,7 +82,7 @@
           <span id="cri"></span>
           <span id="sfc"></span>
           <span id="eva" title="Процентное уклонение / оставшиеся гарантированные уклонения. Запас восстанавливается в начале личного хода."></span>
-          <span id="blo" title="Шанс блока / оставшиеся гарантированные блоки. Сила уменьшает только физический урон оружия; запас восстанавливается в начале личного хода."></span>
+          <span id="blo" title="Шанс блока / оставшиеся гарантированные блоки. Блок поглощает 2 × AC щита до брони и расходует 1 прочность. Требуются навык Щит [Эксперт] и достаточная STR."></span>
           <span id="ini"></span>
           <span id="scc"></span>
           <span id="hc"></span>
@@ -131,6 +131,7 @@
     <button id="close-hotkeys" type="button" aria-label="Закрыть">×</button>
     <h2 id="hotkeys-title">Горячие клавиши</h2>
     <table><tbody>
+      <tr><th scope="row">W A S D / Shift + клик по клетке</th><td>Бесплатно повернуться в свой ход</td></tr>
       <tr><th scope="row">← / →</th><td>Переключить страницу книги заклинаний</td></tr>
       <tr><th scope="row">1–9, 0</th><td>Подготовить заклинание из слотов 1–10 текущей страницы</td></tr>
       <tr><th scope="row">Ctrl + 1–9, 0</th><td>Подготовить заклинание из слотов 11–20</td></tr>
@@ -166,19 +167,19 @@
       </filter>
     </defs>
   </svg>
-  <script src="data/states.js?v=20261214-maneuvers"></script>
-  <script src="data/equipment.js?v=20261214-maneuvers"></script>
-  <script src="data/equipment/headgear.js?v=20261202-folders"></script>
+  <script src="data/states.js?v=20261216-armor-facing"></script>
+  <script src="data/equipment.js?v=20261216-armor-facing"></script>
+  <script src="data/equipment/headgear.js?v=20261216-armor-facing"></script>
   <script src="data/equipment/boots.js?v=20261202-folders"></script>
   <script src="data/equipment/gloves.js?v=20261202-folders"></script>
   <script src="data/equipment/belts.js?v=20261202-folders"></script>
-  <script src="data/equipment/chest-armor.js?v=20261209-vampire-polymorph"></script>
-  <script src="data/equipment/shields.js?v=20261202-folders"></script>
+  <script src="data/equipment/chest-armor.js?v=20261216-armor-facing"></script>
+  <script src="data/equipment/shields.js?v=20261216-armor-facing"></script>
   <script src="data/equipment/melee-weapons.js?v=20261202-folders"></script>
   <script src="data/equipment/ranged-weapons.js?v=20261202-folders"></script>
   <script src="data/equipment/accessories.js?v=20261202-folders"></script>
   <script src="data/equipment/consumables.js?v=20261207-unlit-torch-icon"></script>
-  <script src="data/heroSkillRules.js?v=20261202-folders"></script>
+  <script src="data/heroSkillRules.js?v=20261216-armor-facing"></script>
   <script src="data/spells/registry.js?v=20261202-folders"></script>
   <script src="data/spells/fire.js?v=20261202-folders"></script>
   <script src="data/spells/water.js?v=20261202-folders"></script>
@@ -192,7 +193,7 @@
   <script src="data/spells/order.js?v=20261202-folders"></script>
   <script src="data/spells/warfare.js?v=20261202-folders"></script>
   <script src="data/spells/index.js?v=20261202-folders"></script>
-  <script src="data/creatures.js?v=20261215-turn-progress"></script>
+  <script src="data/creatures.js?v=20261216-armor-facing"></script>
   <script src="data/allies/wizard.js?v=20261202-folders"></script>
   <script src="data/allies/monk.js?v=20261202-folders"></script>
   <script src="data/allies/warrior.js?v=20261202-folders"></script>
@@ -220,9 +221,10 @@
   <script src="data/creatures/hound.js?v=20261202-folders"></script>
   <script src="data/creatures/black-wolf.js?v=20261210-black-wolf-run-v5"></script>
   <script src="data/creatures/bear.js?v=20261202-folders"></script>
-  <script src="data/creatures/dragon-turtle.js?v=20261202-folders"></script>
-  <script src="homm2-graphics.js?v=20261214-maneuvers"></script>
-  <script src="gameState.js?v=20261209-vampire-polymorph"></script>
+  <script src="data/creatures/dragon-turtle.js?v=20261216-armor-facing"></script>
+  <script src="homm2-graphics.js?v=20261216-armor-facing"></script>
+  <script src="gameState.js?v=20261216-armor-facing"></script>
+  <script src="facing.js?v=20261216-armor-facing"></script>
   <script src="creatureAnimations.js?v=20261209-vampire-silhouette"></script>
   <script src="battleRemains.js?v=20261208-skeleton"></script>
   <script src="battleLog.js?v=20261209-vampire-polymorph"></script>
@@ -231,7 +233,7 @@
   <script src="mapObjects.js"></script>
   <script src="mapEquipment.js"></script>
   <script src="heroProgression.js"></script>
-  <script src="heroSkills.js"></script>
+  <script src="heroSkills.js?v=20261216-armor-facing"></script>
   <script src="maneuverCatalog.js?v=20261215-maneuver-rules"></script>
   <script src="maneuvers.js?v=20261215-maneuver-range"></script>
   <script src="maneuverReactions.js?v=20261215-maneuver-rules"></script>
@@ -241,17 +243,17 @@
   <script src="terrain-renderer.js?v=20261214-wooden-floor"></script>
   <script src="maps/MAP%201.js"></script>
   <script src="init.js?v=20261214-maneuvers"></script>
-  <script src="combat.js?v=20261215-turn-progress"></script>
-  <script src="spellLogic.js?v=20261214-maneuvers"></script>
+  <script src="combat.js?v=20261216-armor-facing"></script>
+  <script src="spellLogic.js?v=20261216-armor-facing"></script>
   <script src="animations.js?v=20261211-assassin-no-bolt"></script>
   <script src="ghostMonkProjectile.js?v=20261202-orb"></script>
   <script src="banditProjectile.js?v=20261204-bandit"></script>
   <script src="assassinProjectile.js?v=20261211-assassin"></script>
-  <script src="ui.js?v=20261215-turn-percent"></script>
-  <script src="spellTargeting.js?v=20261215-shared-range"></script>
-  <script src="movement.js?v=20261215-shared-range"></script>
-  <script src="aiPlanner.js?v=20261209-vampire-polymorph"></script>
-  <script src="ai.js?v=20261214-maneuvers"></script>
+  <script src="ui.js?v=20261216-armor-facing"></script>
+  <script src="spellTargeting.js?v=20261216-armor-facing"></script>
+  <script src="movement.js?v=20261216-armor-facing"></script>
+  <script src="aiPlanner.js?v=20261216-armor-facing"></script>
+  <script src="ai.js?v=20261216-armor-facing"></script>
   <script>
     gameState.previousSpellPageButton.addEventListener('click', () => window.changeSpellPage(-1));
     gameState.nextSpellPageButton.addEventListener('click', () => window.changeSpellPage(1));
@@ -296,6 +298,20 @@
       if (page === 'categories') {
         gameHelpTitle.textContent = 'Справочник';
         addEntry('Состояния', () => renderGameHelp('states'));
+        addEntry('Направление и защита', () => renderGameHelp('defense'));
+      } else if (page === 'defense') {
+        gameHelpTitle.textContent = 'Направление и защита';
+        for (const text of [
+          'Поворот в свой ход бесплатный. Нажмите W, A, S, D или зажмите Shift и щёлкните по клетке без подготовленного действия. Стрелка у имени показывает направление взгляда.',
+          'Если вы стоите прямо перед врагом на соседней клетке, шаг вбок стоит на 1 ОП больше. Отступление стоит как обычно. Несколько врагов не увеличивают доплату.',
+          'Атака оружием со спины или по беспомощной цели получает +25 п.п. точности. Учитывается только врождённое уклонение. Щит не защищает. Задний сектор охватывает 90° вместе с диагоналями на любой дистанции.',
+          'Блок поглощает 2 × AC щита. Затем урон принимают щит, нагрудник, шлем, дополнительная и врождённая броня. Каждая ступень защиты экипировки расходует 1 прочность, только если поглотила урон.',
+          'При нехватке STR броня сохраняет AC, но повышает шанс провала заклинания. Слишком тяжёлым щитом нельзя блокировать.'
+        ]) {
+          const paragraph = document.createElement('p');
+          paragraph.textContent = text;
+          gameHelpContent.appendChild(paragraph);
+        }
       } else if (page === 'states') {
         gameHelpTitle.textContent = 'Состояния';
         const states = [...stateTypes.values()].sort((a, b) => stateNameOrder.compare(a.name, b.name) || a.id.localeCompare(b.id));
@@ -366,6 +382,16 @@
       }
       // Клавиши книги не применяются при вводе текста и с системными модификаторами.
       if (event.target.closest?.('input, textarea, select, [contenteditable]') || event.altKey || event.metaKey) return;
+      const facing = {KeyW:'up', KeyA:'left', KeyS:'down', KeyD:'right'}[event.code];
+      if (facing && !event.ctrlKey && !document.querySelector('dialog[open]')) {
+        const mover = window.activeMover();
+        if (mover && !gameState.isMoving && !gameState.isCasting) {
+          event.preventDefault();
+          window.setCreatureFacing(mover, facing);
+          window.updatePanel();
+        }
+        return;
+      }
       if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
         event.preventDefault();
         window.changeSpellPage(event.key === 'ArrowLeft' ? -1 : 1);
@@ -520,6 +546,12 @@
         return;
       }
       const target = { x: Number(cell.dataset.x), y: Number(cell.dataset.y) };
+      if (event.shiftKey) {
+        window.facePoint(mover, target);
+        window.clearHighlight();
+        window.updatePanel();
+        return;
+      }
       if (!gameState.isFree(target, mover, true)) return;
       if (window.Maneuvers.stance(mover.tactics?.mode)) return;
       const path = window.buildPath(mover.position, target, mover);
@@ -628,6 +660,6 @@
     }).observe(document.querySelector('.panel'));
   </script>
   <script src="heroSkillsPanel.js"></script>
-  <script src="equipment.js?v=20261214-maneuvers"></script>
+  <script src="equipment.js?v=20261216-armor-facing"></script>
 </body>
 </html>

@@ -2,11 +2,15 @@
 (() => {
   const distance = (a, b) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
   const active = (unit, id) => window.hasActiveState(unit, id);
-  const clone = unit => ({ ...unit, position: { ...unit.position }, attributes: { ...unit.attributes },
-    states: (unit.states ?? []).map(s => ({ ...s })),
-    ...Object.fromEntries(['appliedEffects', 'elementalShields', 'esBonuses', 'evaBonuses', 'armorSources'].map(key =>
-      [key, (unit[key] ?? []).map(value => ({ ...value }))])),
-    availableSpells: (unit.availableSpells ?? []).map(s => ({ ...s })), baseES: unit.baseES ?? 0 });
+  function clone(unit) {
+    const Equipment = Object.fromEntries(Object.entries(unit.Equipment ?? {}).map(
+      ([slot, item]) => [slot, item ? { ...item } : null]));
+    return { ...unit, Equipment, armorSources: window.equippedArmorSources(Equipment), position: { ...unit.position }, attributes: { ...unit.attributes },
+      states: (unit.states ?? []).map(s => ({ ...s })),
+      ...Object.fromEntries(['appliedEffects', 'elementalShields', 'esBonuses', 'evaBonuses'].map(key =>
+        [key, (unit[key] ?? []).map(value => ({ ...value }))])),
+      availableSpells: (unit.availableSpells ?? []).map(s => ({ ...s })), baseES: unit.baseES ?? 0 };
+  }
   const copy = world => ({ ...world, actor: clone(world.actor), target: clone(world.target) });
   const usable = (actor, spell) => spell && !window.isWeaponActionBlocked(spell, actor) && !window.isJumpBlocked(spell, actor) && spell.apCost > 0 && actor.ap >= spell.apCost && !(spell.cooldown > 0)
     && (spell.usesThisTurn ?? 0) < (spell.maxUsesPerTurn ?? Infinity)
@@ -26,6 +30,7 @@
     const d = window.spellDistance(spell, world.actor.position, world.target.position);
     const charge = spell.isCharge ? window.getChargeRoute(world.actor, world.target.position, occupants(world)) : null;
     if (spell.isCharge && (!charge || charge.blocked)) return false;
+    if (spell.id === 'backstab' && !window.isExposedAttack(spell, world.actor, world.target)) return false;
     return world.actor.hp > 0 && world.target.hp > 0 && usable(world.actor, spell)
       && spell.target !== 'none' && spell.target !== 'ally' && window.getSpellDamage(spell, world.actor) > 0
       && !(spell.fearWPThreshold !== undefined && active(world.target, 'fear'))
@@ -64,7 +69,7 @@
       for (const [dx, dy] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) {
         const point = { x: node.point.x + dx, y: node.point.y + dy };
         if (!traversable(point, world)) continue;
-        const step = world.map.entryCost(point, actor), water = !landing(point, world);
+        const step = world.map.stepCost(node.point, point, actor, occupants(world)), water = !landing(point, world);
         const commands = node.commands.slice(), last = commands.at(-1);
         if (last?.kind === 'move') commands[commands.length - 1] = { kind: 'move', path: [...last.path, point] };
         else commands.push({ kind: 'move', path: [point] });
@@ -91,7 +96,7 @@
     for (const command of commands) {
       if (command.kind === 'move') {
         for (const point of command.path) {
-          const cost = next.map.entryCost(point, next.actor);
+          const cost = next.map.stepCost(next.actor.position, point, next.actor, occupants(next));
           if (!traversable(point, next) || next.actor.mp < cost) return null;
           next.actor.mp -= cost; next.actor.position = { ...point };
         }
@@ -111,7 +116,7 @@
     window.consumeES(target, damage.absorbed);
     target.hp = Math.max(0, target.hp - damage.hpDamage);
     if (damage.wpDamage) target.wp = Math.max(0, target.wp - damage.wpDamage);
-    if (spell.abilityType === 'weapon-strike' && !window.isFrozen(target)) window.wearArmor(target);
+    window.wearArmor(target, damage.wear);
     return damage.absorbed + damage.hpDamage;
   }
   function attack(world, spellId) {
@@ -128,6 +133,8 @@
     if (success <= 0) return outcomes;
     const attempt = copy(world);
     attempt.probability *= success;
+    const bashDamage = spell.isShieldBash ? window.getSpellDamage(spell, attempt.actor) : undefined;
+    if (spell.isShieldBash) window.wearArmor(attempt.actor, [attempt.actor.Equipment.leftHand]);
     if (window.consumeGuaranteedEvasion(spell, attempt.actor, attempt.target)) {
       outcomes.push(attempt);
       return outcomes;
@@ -145,11 +152,15 @@
         if (blocked) window.consumeGuaranteedBlock(spell, actor, target);
         if (spell.isTonguePull) target.position = window.getTonguePullDestination(actor, target, occupants(hit));
         const debuffed = active(actor, spell.abilityType === 'spell' ? 'exhaustion' : 'weakness');
-        const damageMultiplier = debuffed ? 0.8 : 1, movementCells = charge?.path.length ?? 0;
-        const amount = Math.floor(window.getSpellDamage(spell, actor, movementCells) * damageMultiplier);
+        const damageMultiplier = !spell.fixedDamage && debuffed ? 0.8 : 1, movementCells = charge?.path.length ?? 0;
+        const amount = bashDamage ?? Math.floor(window.getSpellDamage(spell, actor, movementCells) * damageMultiplier);
         const damage = hurt({ ...spell, damage: amount, damageMultiplier, movementCells }, target, actor, blocked);
         if (spell.fearWPThreshold !== undefined && target.wp < spell.fearWPThreshold && target.hp > 0) {
           target.states.push({ id: 'fear', duration: window.getSpellDuration(spell, actor) });
+        }
+        if (spell.id === 'crushing-strike' && !window.isFrozen(target)) {
+          target.appliedEffects = target.appliedEffects.filter(effect => effect.id !== spell.id);
+          target.appliedEffects.push({id: spell.id, armorPenalty: spell.armorPenalty, duration: spell.durationBase});
         }
         if (spell.isShieldBash && target.hp > 0) target.position = window.getShieldBashDestination(actor, target, occupants(hit));
         if (damage > 0 && spell.abilityType === 'weapon-strike' && !spell.isShot && active(target, 'sharp-shell')) {
@@ -268,7 +279,8 @@
         beam = candidates.filter(n => {
           const key = JSON.stringify(n.outcomes.map(w => [w.probability, w.actor.position, w.actor.ap, w.actor.mp,
             w.actor.hp, w.actor.states, w.target.position, w.target.hp, w.target.wp, w.target.baseES, w.target.esBonuses,
-            w.target.states, w.target.armorSources, w.target.guaranteedEvasionsUsed, w.target.guaranteedBlocksUsed,
+            w.target.states, w.target.armorSources, w.target.appliedEffects.map(effect => effect.id),
+            w.actor.Equipment.leftHand?.durability, w.target.guaranteedEvasionsUsed, w.target.guaranteedBlocksUsed,
             w.actor.availableSpells.map(s => [s.usesThisTurn, s.cooldown]) ]).concat([n.attackedInLight]));
           if (seen.has(key)) return false;
           seen.add(key); return true;

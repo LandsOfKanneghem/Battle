@@ -179,6 +179,13 @@ const FEAR = {
 };
 const stateTypes = new Map([[POLYMORPH_BAT.id, POLYMORPH_BAT], [FEAR.id, FEAR], [PHOTOPHOBIA.id, PHOTOPHOBIA], [SHADOW_INVISIBILITY.id, SHADOW_INVISIBILITY], [FLIGHT.id, FLIGHT], [DISARMED.id, DISARMED], [MAIMED.id, MAIMED], [WEAK_POISON.id, WEAK_POISON], [INVISIBILITY.id, INVISIBILITY], [SHARP_SHELL.id, SHARP_SHELL], [OLD_AGE.id, OLD_AGE], [LEVITATION.id, LEVITATION], [WATER_ENTITY.id, WATER_ENTITY], [SPEED.id, SPEED], [SLOWNESS.id, SLOWNESS], [FREEZE.id, FREEZE], [BURNING.id, BURNING], [WET.id, WET], [HEAVY.id, HEAVY], [LIGHT.id, LIGHT], [CHILL.id, CHILL], [ADRENALINE.id, ADRENALINE], [ADRENALINE_CRASH.id, ADRENALINE_CRASH], [WEAKNESS.id, WEAKNESS], [EXHAUSTION.id, EXHAUSTION], [VIGOR.id, VIGOR], [BLEEDING.id, BLEEDING]]);
 
+stateTypes.set('all-around-vision', {
+  id: 'all-around-vision', name: 'Круговой обзор', permanent: true, innate: true, duration: 0,
+  description: 'Защищает от атак со спины и затрудняет обход со всех четырёх сторон. Не действует при беспомощности.',
+  mpBonus: 0, initiativeBonus: 0, overrides: [], neutralizes: [], blocks: [],
+  icon: '<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="#192640" stroke="#efc673"/><path d="M3 16Q16 0 29 16Q16 32 3 16Z" fill="#f3e2be"/><circle cx="16" cy="16" r="6" fill="#229786"/><circle cx="16" cy="16" r="3"/></svg>'
+});
+
 // Состояние для «Привести в чувство». Источник сна задаётся отдельно.
 stateTypes.set('sleep', {
   id:'sleep', name:'Сон', tickOnTargetTurn:true, description:'Пропускает ход. Соседний союзник может привести в чувство.',

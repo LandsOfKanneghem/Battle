@@ -104,15 +104,11 @@ window.getShieldBashDestination = function(caster, target, entities = window.gam
   if (window.hasActiveState(target, 'heavy')) return { ...target.position };
   const dx = target.position.x - caster.position.x, dy = target.position.y - caster.position.y;
   if (Math.abs(dx) + Math.abs(dy) !== 1) return { ...target.position };
-  let point = { ...target.position };
-  for (let step = 0; step < 2; step++) {
-    const next = { x: point.x + Math.sign(dx), y: point.y + Math.sign(dy) }, key = state.keyOf(next);
-    if (next.x < 0 || next.x >= state.SIZE || next.y < 0 || next.y >= state.HEIGHT
-      || state.obstacles.has(key) || state.terrain.get(key) === 'void' || state.isWater(state.terrain.get(key))
-      || entities.some(unit => unit !== target && unit.hp > 0 && state.keyOf(unit.position) === key)) break;
-    point = next;
-  }
-  return point;
+  const next = { x: target.position.x + dx, y: target.position.y + dy }, key = state.keyOf(next);
+  if (next.x < 0 || next.x >= state.SIZE || next.y < 0 || next.y >= state.HEIGHT
+    || state.obstacles.has(key) || state.terrain.get(key) === 'void' || state.isWater(state.terrain.get(key))
+    || entities.some(unit => unit !== target && unit.hp > 0 && state.keyOf(unit.position) === key)) return { ...target.position };
+  return next;
 };
 
 // Ось фиксируется по исходному положению; диагональ сдвигается на одну клетку.
@@ -154,6 +150,12 @@ window.applySpellEffect = function(spell, target, caster, deps, sparkTargets = n
     resolveStateSuppression, recalculateStateStats
   } = deps;
   let directTarget = entities.find(entity => entity.hp > 0 && keyOf(entity.position) === keyOf(target));
+  if (spell.isRaiseShield) {
+    applySpellOnEntity(caster, {id: spell.id, name: spell.name, icon: spell.svg, duration: 1,
+      casterId: caster.id, casterName: caster.name, description: spell.effectDescription });
+    return;
+  }
+  if (spell.expertAction && (!directTarget || isAlly(directTarget) === isAlly(caster))) return;
   if (spell.isDisarmingStrike && directTarget && isAlly(directTarget) === isAlly(caster)) return;
   const chargeRoute = spell.isCharge && caster ? window.getChargeRoute(caster, target) : null;
   if (spell.isCharge) {
@@ -193,6 +195,8 @@ window.applySpellEffect = function(spell, target, caster, deps, sparkTargets = n
     window.applyTorchSpell?.(effectArea, spell, caster);
     return;
   }
+  // Snapshot bash damage before spending the last point of shield durability.
+  if (spell.isShieldBash) window.wearArmor(caster, [caster.Equipment.leftHand]);
   // Один бросок по основной цели; Искры передают уже полученный в анимации результат.
   if ((spell.isShot || spell.abilityType === 'weapon-strike') && directTarget
     && !window.isAlliedTonguePull(spell, caster, directTarget) && !(shotHit ?? shotHits(spell, caster, directTarget))) {
@@ -394,6 +398,17 @@ window.applySpellEffect = function(spell, target, caster, deps, sparkTargets = n
         applyState(directTarget, { id: spell.stateId, duration: spell.bleedDuration,
           casterId: caster.id, casterName: caster.name });
       }
+    }
+  } else if (spell.expertAction) {
+    applyDamage(adjustedSpell, directTarget, caster);
+    if (directTarget.hp > 0 && !window.isFrozen(directTarget)) {
+      if (spell.id === 'slashing-strike') applyState(directTarget, {
+        id: 'bleeding', duration, casterId: caster.id, casterName: caster.name
+      });
+      if (spell.id === 'crushing-strike') applySpellOnEntity(directTarget, {
+        id: spell.id, name: spell.name, icon: spell.svg, description: spell.effectDescription,
+        armorPenalty: spell.armorPenalty, duration, casterId: caster.id, casterName: caster.name
+      });
     }
   } else if (spell.isMaimingStrike || spell.isDisarmingStrike) {
     if (directTarget) {
@@ -794,6 +809,7 @@ window.castSpell = function(targetCell, deps) {
   const sparkTargets = spell.isSparks ? findSparkTargets(primaryTarget, spell.sparkRadius, spell.sparkCount, entities) : null;
   const fromCell = cells[caster.position.y * SIZE + caster.position.x];
 
+  window.facePoint(caster, target);
   // Фаза 1: фиксируем цель и оплачиваем попытку каста независимо от результата SFC.
   const cost = window.Maneuvers?.actionCost(caster,spell) ?? spell.apCost;
   caster.ap -= cost;
@@ -851,6 +867,8 @@ window.castSpell = function(targetCell, deps) {
   const handler = spellAnimationHandlers[spell.id];
   if (handler) {
     handler(ctx);
+  } else if (spell.isRaiseShield) {
+    setTimeout(finishCast, 0);
   } else if (spell.consumableCast) {
     spellAnimationHandlers['fire-cube'](ctx);
   } else if (spell.equipmentAnimation) {

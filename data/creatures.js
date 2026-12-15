@@ -77,13 +77,8 @@ window.captureInitialStats = function(creature) {
     const consumables = (loadout.consumables ?? Array(6).fill(null))
       .map(id => id === null ? null : window.createEquipmentItem(window.EQUIPMENT_ITEMS[id]));
     // Каждый источник получает отдельную полную прочность на новый бой.
-    const armorSources = template.Equipment ? Object.values(Equipment).filter(item => item?.ac !== undefined) : (template.armorSources ?? ((template.baseAC ?? 0) > 0
-      ? [{ id: 'armor', name: 'Броня', ac: template.baseAC, maxDurability: 10 }] : []))
-      .map(source => {
-        const maxDurability = Math.max(0, Math.floor(source.maxDurability ?? 10));
-        return { ...source, indestructible: source.indestructible === true,
-          maxDurability, durability: maxDurability };
-      });
+    const armorSources = window.equippedArmorSources(Equipment);
+    const innateAC = template.baseAC ?? 0;
     const creature = {
       id, name: template.name, type: template.type, facing: loadout.facing ?? 'right', Equipment, consumables, skills,
       level, baseHP: template.baseHP, hpPerLevel: template.hpPerLevel, hp: maxHP, maxHP,
@@ -103,7 +98,7 @@ window.captureInitialStats = function(creature) {
       baseGuaranteedBlocks: template.baseGuaranteedBlocks ?? 0,
       guaranteedBlocks: template.baseGuaranteedBlocks ?? 0, guaranteedBlocksUsed: 0,
       baseRA: template.baseRA, ra: template.baseRA,
-      baseAC: armorSources.reduce((sum, source) => sum + source.ac, 0), ac: 0, armorSources,
+      baseAC: armorSources.reduce((sum, source) => sum + source.ac, innateAC), ac: innateAC, armorSources,
       basePhysical: template.basePhysical, physical: template.basePhysical,
       baseFire: template.baseFire, fire: template.baseFire,
       baseWater: template.baseWater, water: template.baseWater,

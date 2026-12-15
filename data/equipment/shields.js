@@ -2,6 +2,7 @@
 Object.assign(window.EQUIPMENT_ITEMS, {
   "wood-buckler": {
     "id": "wood-buckler",
+    "requiredStr": 2, "spellFailure": 5,
     "modifiers": {"blo": 5},
     "equipmentType": "shield",
     "name": "Деревянный баклер",
@@ -13,6 +14,7 @@ Object.assign(window.EQUIPMENT_ITEMS, {
   },
   "wicker-shield": {
     "id": "wicker-shield",
+    "requiredStr": 1, "spellFailure": 5,
     "modifiers": {"blo": 5},
     "equipmentType": "shield",
     "name": "Плетёный щит",
@@ -24,6 +26,7 @@ Object.assign(window.EQUIPMENT_ITEMS, {
   },
   "plank-shield": {
     "id": "plank-shield",
+    "requiredStr": 3, "spellFailure": 10,
     "modifiers": {"blo": 5},
     "equipmentType": "shield",
     "name": "Дощатый щит",
@@ -35,6 +38,7 @@ Object.assign(window.EQUIPMENT_ITEMS, {
   },
   "hide-shield": {
     "id": "hide-shield",
+    "requiredStr": 3, "spellFailure": 10,
     "modifiers": {"blo": 10},
     "equipmentType": "shield",
     "name": "Обтянутый кожей щит",
@@ -46,6 +50,7 @@ Object.assign(window.EQUIPMENT_ITEMS, {
   },
   "iron-rim-shield": {
     "id": "iron-rim-shield",
+    "requiredStr": 5, "spellFailure": 15,
     "modifiers": {"blo": 10},
     "equipmentType": "shield",
     "name": "Щит с железным ободом",
@@ -57,6 +62,7 @@ Object.assign(window.EQUIPMENT_ITEMS, {
   },
   "shield": {
     "id": "shield",
+    "requiredStr": 3, "spellFailure": 10,
     "modifiers": {"blo": 10},
     "equipmentType": "shield",
     "name": "Щит",
@@ -67,6 +73,7 @@ Object.assign(window.EQUIPMENT_ITEMS, {
   },
   "lion-shield": {
     "id": "lion-shield",
+    "requiredStr": 10, "spellFailure": 20,
     "equipmentType": "shield",
     "name": "Львиный щит",
     "allowedSlots": ["leftHand"],

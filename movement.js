@@ -33,7 +33,7 @@ window.buildPath = function(start, target, entity = window.gameState.activeEntit
     for (const [dx, dy] of directions) {
       const next = { x: current.x + dx, y: current.y + dy };
       if (!window.gameState.canTraverse(next, entity, true)) continue;
-      const g = current.g + window.gameState.entryCost(next, entity);
+      const g = current.g + window.gameState.stepCost(current, next, entity);
       if (g >= (bestCost.get(window.gameState.keyOf(next)) ?? Infinity)) continue;
       bestCost.set(window.gameState.keyOf(next), g);
       const axis = dx ? 'x' : 'y';
@@ -85,7 +85,8 @@ window.takeStep = function() {
     finishMovement();
     return;
   }
-  if (window.gameState.entryCost(next, mover) > mover.mp) {
+  const stepCost = window.gameState.stepCost(mover.position, next, mover);
+  if (stepCost > mover.mp) {
     window.gameState.stepQueue = [];
     finishMovement();
     return;
@@ -95,8 +96,9 @@ window.takeStep = function() {
     return;
   }
   const previous = { ...mover.position };
+  if (!window.CREATURE_TEMPLATES[mover.type]?.appearance?.animations) window.facePoint(mover, next);
   mover.position = window.gameState.stepQueue.shift();
-  mover.mp -= window.gameState.entryCost(mover.position, mover);
+  mover.mp -= stepCost;
   if (mover.tactics) mover.tactics.spentMP = true;
   window.renderPosition();
   function finishStep(animated) {
@@ -174,6 +176,9 @@ window.beginTurn = function() {
   }
   // Начало личного хода обновляет только заклинания этого участника.
   if(entity._weaponSpellState && !entity.availableSpells.includes(entity._weaponSpellState)) { entity._weaponSpellState.usesThisTurn=0;entity._weaponSpellState.cooldown=Math.max(0,entity._weaponSpellState.cooldown-1); }
+  for (const id of Object.keys(entity.expertCooldowns ?? {})) {
+    entity.expertCooldowns[id] = Math.max(0, entity.expertCooldowns[id] - 1);
+  }
   for (const spell of entity.availableSpells) {
     spell.usesThisTurn = 0;
     spell.cooldown = Math.max(0, spell.cooldown - 1);
@@ -273,8 +278,8 @@ window.removeDefeatedEntities = function() {
 window.highlightPath = function(path, mp, entity = window.gameState.activeEntity()) {
   window.clearHighlight();
   let cost = 0;
-  path.forEach(point => {
-    cost += window.gameState.entryCost(point, entity);
+  path.forEach((point, index) => {
+    cost += window.gameState.stepCost(path[index - 1] ?? entity.position, point, entity);
     const cell = window.gameState.cells[point.y * window.gameState.SIZE + point.x];
     cell.classList.add(cost <= mp ? 'path-reachable' : 'path-over-budget');
     window.gameState.highlightedCells.push(cell);

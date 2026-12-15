@@ -118,6 +118,14 @@ window.getChargeRoute = function(caster, target, entities = window.gameState.ent
 
 window.canTarget = function(target, spell) {
   if (spell?.maneuver) return window.Maneuvers.canTarget(window.gameState.activeEntity(),spell,target);
+  if (spell?.expertAction) {
+    const state = window.gameState, caster = state.activeEntity();
+    if (!window.inSpellReach(target, spell)) return false;
+    if (spell.isRaiseShield) return state.keyOf(target) === state.keyOf(caster.position);
+    const victim = state.entities.find(e => e.hp > 0 && state.keyOf(e.position) === state.keyOf(target));
+    return !!victim && !state.isHiddenFrom(victim,caster) && state.isAlly(victim) !== state.isAlly(caster)
+      && (spell.id !== 'backstab' || window.isExposedAttack(spell, caster, victim));
+  }
   if (spell?.isCharge) {
     const caster = window.gameState.activeEntity();
     if (!caster) return false;
@@ -217,7 +225,9 @@ window.showEffectPreview = function(area, spell, center = area[0]) {
         const critChance = window.getCritChance(spell, caster, entity);
         badge.classList.add('detailed-preview');
         // Крит пока не меняет урон: показываем то же итоговое значение после защит и ES.
-        badge.textContent = `Урон: ${damage} [Крит: ${damage}]
+        const exposed = window.isExposedAttack(spell, caster, entity);
+        const direction = exposed ? (window.isHelpless(entity) ? 'Беспомощность' : 'Со спины') + '\n' : '';
+        badge.textContent = `${direction}Урон: ${damage} [Крит: ${damage}]
 Попадание: ${hitChance}%
 Крит: ${critChance}%`;
       } else badge.textContent = `-${damage}${spell.damageType === 'will' ? ' WP' : ''}`;

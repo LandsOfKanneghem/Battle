@@ -29,6 +29,7 @@
   }
 
   function canAttackFrom(entity, spell, target, from) {
+    if (spell.id === 'backstab' && !window.isExposedAttack(spell, {...entity, position: from}, target)) return false;
     if (spell.target === 'none' || spell.fearWPThreshold !== undefined && window.hasActiveState(target, 'fear')) return false;
     if (spell.isCharge) {
       const route = window.getChargeRoute({ ...entity, position: from }, target.position,
@@ -185,7 +186,7 @@
       for (const [dx, dy] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) {
         const point = { x: node.point.x + dx, y: node.point.y + dy };
         if (!state().canTraverse(point, entity, true)) continue;
-        const stepCost = state().entryCost(point, entity);
+        const stepCost = state().stepCost(node.point, point, entity);
         const cost = node.cost + stepCost;
         const water = !state().canStop(point, entity, true);
         const crossingCost = node.waterCost + stepCost;
@@ -208,7 +209,7 @@
     path.reverse();
     let cost = 0, steps = 0;
     for (let i = 0; i < path.length; i++) {
-      cost += state().entryCost(path[i], entity);
+      cost += state().stepCost(path[i-1] ?? entity.position, path[i], entity);
       if (cost > entity.mp) break;
       // Даже с Левитацией промежуточная остановка должна быть на суше.
       if (state().canStop(path[i], entity, true)) steps = i + 1;
@@ -227,11 +228,12 @@
       if (!current(entity, version)) return;
       if (window.isFrozen(entity) || window.isFeared?.(entity)) { finishMove(() => finishAITurn(entity, version)); return; }
       const next = path[index];
-      const cost = state().entryCost(next, entity);
+      const cost = state().stepCost(entity.position, next, entity);
       if (!state().canTraverse(next, entity) || cost > entity.mp || (state().isFlying(entity)
           && !state().canFinishCrossing(path.slice(index), entity))) { finishMove(() => finishAITurn(entity, version)); return; }
       if (window.playCreatureTravelStart?.(entity, next, step)) return;
       const previous = { ...entity.position };
+      if (!window.CREATURE_TEMPLATES[entity.type]?.appearance?.animations) window.facePoint(entity, next);
       entity.position = { ...next };
       entity.mp -= cost;
       index++;
@@ -255,6 +257,7 @@
 
   function aiCast(caster, spell, target, version, onDone) {
     caster.ap -= spell.apCost;
+    window.facePoint(caster, target.position);
     window.battleLog?.cast(caster, spell, target);
     spell.usesThisTurn++;
     if (spell.maxUsesPerBattle !== undefined) spell.usesTotal++;

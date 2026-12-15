@@ -20,7 +20,7 @@
     for (let rank = 4; rank >= 1; rank--) if (hasRank(entity, 'fencing', rank)) return rank;
     return 0;
   }
-  const weaponSkills = { sword: 'sword', axe: 'axe', spear: 'spear', club: 'blunt', dagger: 'dagger',
+  const weaponSkills = { sword: 'slashing', axe: 'slashing', spear: 'spear', club: 'blunt', dagger: 'dagger',
     bow: 'shooting', crossbow: 'shooting', sling: 'throwing', dart: 'throwing' };
   function proficiency(entity, weaponType) {
     const branch = weaponSkills[weaponType];
@@ -69,20 +69,31 @@
     return !!equipmentSkill(item) && !Object.hasOwn(weaponSkills, item?.weaponType);
   }
   const isShieldBroken = item => item?.equipmentType === 'shield' && !item.indestructible && item.durability <= 0;
+  function meetsStrength(entity, item) {
+    if (!item?.requiredStr) return true;
+    const strength = root.getEffectiveStat && entity?.states
+      ? root.getEffectiveStat(entity, 'str') : entity?.attributes?.str ?? 0;
+    return strength >= item.requiredStr;
+  }
+  function canShieldBash(entity, item = entity?.Equipment?.leftHand) {
+    return item?.equipmentType === 'shield' && hasRank(entity, 'shield', 2)
+      && !isShieldBroken(item) && (root.getArmorSourceAC?.(item, entity) ?? item.ac) > 0;
+  }
+  function canBlock(entity, item = entity?.Equipment?.leftHand) {
+    return canShieldBash(entity, item) && meetsStrength(entity, item);
+  }
   function equipmentModifierActive(entity, item, stat) {
     return item?.equipmentType !== 'shield' || !['blo', 'guaranteedBlocks'].includes(stat)
-      || hasRank(entity, 'shield', 2) && !isShieldBroken(item);
+      || canBlock(entity, item);
   }
-  const canShieldBash = entity => hasRank(entity, 'shield', 2) && entity?.Equipment?.leftHand?.equipmentType === 'shield';
   function equipmentSpellFailure(item, entity) {
-    const base = item?.spellFailure ?? (item?.equipmentType === 'shield' ? 10 : { light: 10, medium: 20, heavy: 35 }[item?.armorType] ?? 0);
-    return Math.max(0, base - (item?.equipmentType === 'shield' && hasRank(entity, 'shield', 2) ? 10 : 0));
+    return meetsStrength(entity, item) ? 0 : item.spellFailure ?? 0;
   }
   function consumableCost(entity, item) {
     return Math.max(0, (item?.consumable?.apCost ?? 2) - (has(entity, 'quick-hands') ? 1 : 0));
   }
-  const api = Object.freeze({ isHero, has, isDisarmed, fencingRank, hasRank, proficiency, proficiencyDescription, isScroll, canUseScroll, spellRequirement, canUseSpell, spellName,
-    equipmentSkill, requiresEquipmentSkill, canEquip, isShieldBroken, equipmentModifierActive, canShieldBash, equipmentSpellFailure, consumableCost });
+  const api = Object.freeze({ weaponSkills: Object.freeze(weaponSkills), isHero, has, isDisarmed, fencingRank, hasRank, proficiency, proficiencyDescription, isScroll, canUseScroll, spellRequirement, canUseSpell, spellName,
+    meetsStrength, equipmentSkill, requiresEquipmentSkill, canEquip, isShieldBroken, equipmentModifierActive, canShieldBash, canBlock, equipmentSpellFailure, consumableCost });
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.HeroSkillRules = api;
 })(typeof window === 'undefined' ? globalThis : window);

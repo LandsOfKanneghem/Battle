@@ -71,7 +71,7 @@
     const min = m.id === 'watch' ? weapon?.minRange ?? 1 : m.minRange;
     const max = m.range ?? weaponRange;
     const range = max == null ? 'по оружию' : min === max ? String(max) : min + '–' + max;
-    const rows = [['Тип','Манёвр'],['ОМ',m.om],['ОД',ap]];
+    const rows = [['ОМ',m.om],['ОД',ap]];
     if (m.group === 'Стойки' || ['economy','limit'].includes(m.id)) rows.push(['Длительность','1 раунд']);
     if (m.once) rows.push(['Лимит','1 раз за бой']);
     rows.push(['Дальность',range],['Цель', {self:'на себя',ally:'союзник',enemy:'враг',cell:'клетка'}[m.target]]);

@@ -589,7 +589,7 @@ window.getEffectiveStat = function(entity, statName) {
   if (statName === 'sfc' && entity.tactics?.pending.includes('focus')) return Math.max(0,total);
   // Каждые 10 эффективных ATT дают единицу дальности.
   if (statName === 'ra') return total + Math.floor(getEffectiveStat(entity, 'att') / 10);
-  // Инициатива зависит от максимума ОП, а не остатка или случайного +1 ОП на ход.
+  // Инициатива зависит от максимума ОП, а не остатка или накопленного +1 ОП на ход.
   if (statName === 'ini') return total + (entity.maxMP ?? 0) + getEffectiveStat(entity, 'cha');
   // Удача дополняет существующие модификаторы CRI и все бонусы уклонения.
   if (statName === 'cri') return total + getEffectiveStat(entity, 'luc') * 2;

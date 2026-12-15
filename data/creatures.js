@@ -88,6 +88,7 @@ window.captureInitialStats = function(creature) {
       id, name: template.name, type: template.type, facing: loadout.facing ?? 'right', Equipment, consumables, skills,
       level, baseHP: template.baseHP, hpPerLevel: template.hpPerLevel, hp: maxHP, maxHP,
       baseWP: template.baseWP, wpPerLevel: template.wpPerLevel, wp: maxWP, maxWP,
+      apProgress: 0, mpProgress: 0,
       baseAP: template.baseAP, ap: template.baseAP + wisBonus, maxAP: template.baseAP + wisBonus,
       baseMP: template.baseMP, mp: template.baseMP + strBonus, maxMP: template.baseMP + strBonus,
       baseES: template.baseES, esBonuses: [], evaBonuses: [],

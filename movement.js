@@ -185,18 +185,15 @@ window.beginTurn = function() {
   }
   entity.guaranteedEvasionsUsed = 0;
   entity.guaranteedBlocksUsed = 0;
-  entity.bonusAP = 0;
-  entity.bonusMP = 0;
-  // Независимые броски на каждый ход: бонус к остатку может превышать максимум на 1.
-  const wisChance = (window.getEffectiveStat(entity, 'wis') % 20) * 5;
-  if (wisChance > 0 && Math.random() * 100 < wisChance) {
-    entity.ap += 1;
-    entity.bonusAP = 1;
-  }
-  const strChance = (window.getEffectiveStat(entity, 'str') % 20) * 5;
-  if (strChance > 0 && Math.random() * 100 < strChance) {
-    entity.mp += 1;
-    entity.bonusMP = 1;
+  // Каждые 20 WIS или STR уже дают +1 к maxAP или maxMP соответственно.
+  // Остаток даёт по 5 единиц прогресса за очко в начале каждого личного хода.
+  for (const [resource, stat, bonus] of [['ap', 'wis', 'bonusAP'], ['mp', 'str', 'bonusMP']]) {
+    const key = resource + 'Progress';
+    const remainder = Math.max(0, window.getEffectiveStat(entity, stat)) % 20;
+    const total = (entity[key] ?? 0) + remainder * 5;
+    entity[key] = total % 100;
+    entity[bonus] = Math.floor(total / 100);
+    entity[resource] += entity[bonus];
   }
   if (entity.bonusAP || entity.bonusMP) {
     if (entity.bonusAP) window.battleLog?.bonus(entity, 'ОД');

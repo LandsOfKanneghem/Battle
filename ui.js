@@ -541,6 +541,7 @@ window.updatePanel = function() {
       maximum.textContent = String(maxValue);
       maximum.style.color = statColor(maxValue, maxKey) ?? '';
       element.append(current, document.createTextNode(' / '), maximum);
+      if (bonus) element.append(' (' + (displayed[stat + 'Progress'] ?? 0) + ' / 100)');
     } else element.textContent = '—';
   }
   const attributes = displayed?.attributes;

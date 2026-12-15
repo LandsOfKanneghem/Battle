@@ -109,7 +109,7 @@ window.captureInitialStats = function(creature) {
       elementalShields: [],
       appliedEffects: [],
       states: [],
-      availableSpells: [],
+      bookLayout: loadout.spellPages, availableSpells: [],
       spellCastCount: 0,
       // Лимит фиксируется по базовой WIS при создании и не пересчитывается в бою.
       maxSpellCasts: (window.BASE_SPELL_CASTS ?? 5) + attributes.wis,

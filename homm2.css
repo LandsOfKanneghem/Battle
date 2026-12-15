@@ -234,7 +234,14 @@ button:focus-visible { outline: 2px solid #ffe8a0; outline-offset: 2px; }
 .uses-badge, .summon-badge { border-radius: 0; color: #ffedb7; background: #17201cde; text-shadow: 1px 1px #000; font-family: 'Trebuchet MS', sans-serif; }
 .uses-badge { background: transparent; font-size: clamp(10px, calc(1.2vmin + 2px), 13px); }
 .cooldown-badge { border-radius: 0; font-family: Georgia, serif; color: #f1d6a1; }
-.spell-pages { display: none; margin-top: 9px; }
+.spell-pages[hidden] { display: none; }
+@media (min-width: 961px) {
+  .panel:has(.spell-pages:not([hidden])) { height: calc(582px + 31px); }
+}
+.spell-pages:not([hidden]) {
+  display: flex; grid-row: 5; align-items: center; margin-top: 6px;
+  color: #f0dfad; font: bold 14px Georgia, serif; text-shadow: 1px 1px #171209;
+}
 .spell-pages button { width: 44px; height: 25px; font-size: 18px; }
 .spell-tooltip, .effect-tooltip {
   background: #171b22;

@@ -64,7 +64,8 @@
         ...(mob.facing === undefined ? {} : { facing: mob.facing }),
         ...window.MapEquipment.read({ ...mob, team }, window.EQUIPMENT_ITEMS),
         ...window.HeroProgression.read({ ...mob, team }), ...window.HeroSkills.read({ ...mob, team }),
-        ...window.ManeuverCatalog.read({ ...mob, team }) };
+        ...window.ManeuverCatalog.read({ ...mob, team }),
+        ...window.MapSpellBook.read({ ...mob, team }, SPELL_DEFINITIONS) };
     });
     const normalizedObjects = window.MapObjects.readObjects(objects, { mapType, tiles: content.tiles }, normalizedMobs, data.version);
     const lighting = window.BattleLighting.read(content.lighting);

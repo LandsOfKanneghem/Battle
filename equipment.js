@@ -29,12 +29,10 @@
     if(!item)line('Слот для',allowed[slot]);
     else if(item.attack){
       const a=item.attack;
-      const training=window.HeroSkillRules.proficiency(entity,item.weaponType);
       const types={dagger:'Кинжал',sword:item.hands===2?'Двуручный меч':'Одноручный меч',axe:item.hands===2?'Двуручный топор':'Одноручный топор',club:'Дубина',spear:item.hands===2?'Двуручное копьё':'Копьё',dart:'Дротики',bow:'Лук',crossbow:'Арбалет',sling:'Праща',staff:'Посох',wand:'Жезл',orb:'Магическая сфера'};
       line('Оружие',types[item.weaponType]??item.weaponType??(item.hands===2?'Двуручное':'Одноручное'));line('ОД',a.apCost);
-      line('Урон',`${a.damageBase} + ${training.strength?a.damagePerStr??0:0} × STR (физический)`);
-      line('Точность',`${Math.max(0,a.baseAccuracy+training.accuracy)}%`);line('Крит шанс',`${Math.max(0,(a.baseCritChance??0)+training.crit)}%`);
-      const penalty=window.HeroSkillRules.proficiencyDescription(entity,item.weaponType);if(penalty)line('Без навыка',penalty);
+      line('Урон',`${a.damageBase} + ${a.damagePerStr ?? 0} × STR (физический)`);
+      line('Точность',`${a.baseAccuracy}%`);line('Крит шанс',`${a.baseCritChance ?? 0}%`);
       line('Дальность',`${a.minRange===a.range||a.minRange===undefined?a.range:`${a.minRange}–${a.range}`}${a.modifiable?' [изменяемая]':' [неизменяемая]'}${a.rangeShape==='square'?' [включая диагональ]':''}`);
     }else if(item.ac!==undefined){
       line('AC',window.getArmorSourceAC(item,entity));line('Прочность',item.indestructible?'Несокрушимый':`${item.durability} / ${item.maxDurability}`);
@@ -51,15 +49,8 @@
       if(use.spell){line('Урон','6 огонь');line('Дальность','1–5 [неизменяемая]');line('АОЕ','Квадрат 3×3');line('LOS','Требует');line('Эффект','Горение на 2 хода');}
       line('Применение',`${window.HeroSkillRules.consumableCost(entity,item)} ОД`);
     }
-    if(item?.consumableSlots!==undefined)line('Слоты расходников',item.consumableSlots);
-    const requiredSkill=window.HeroSkillRules.equipmentSkill(item);
-    if(requiredSkill)line(window.HeroSkillRules.requiresEquipmentSkill(item)?'Требуется':'Навык',window.HeroSkills.BY_ID[requiredSkill].name);
-    if(item?.requiredStr){
-      const enough=window.HeroSkillRules.meetsStrength(entity,item);
-      line('Требуется STR',item.requiredStr,enough?undefined:'#ff6868');
-      line('SFC при нехватке STR',`+${item.spellFailure}%${enough?'':' (активно)'}`);
-      if(item.equipmentType==='shield')line('Поглощение при блоке',2*window.getArmorSourceAC(item,entity));
-    }
+    if(item?.consumableSlots!==undefined)line('Количество слотов',item.consumableSlots);
+
     for(const [key,value] of Object.entries(item?.modifiers??{})) {
       const brokenBlock=window.HeroSkillRules.isShieldBroken(item)&&['blo','guaranteedBlocks'].includes(key);
       const effective=brokenBlock?0:item.ac!==undefined&&window.isArmorBroken(item)?Math.floor(value*.25):value;
@@ -71,6 +62,7 @@
         line(modifierNames[key]??key,`${amount}${active?'':' (неактивно)'}`,active?undefined:'#999999');
       }
     }
+    window.appendEquipmentDetails(tooltip, item, entity);
     (anchor.closest('dialog[open]')??document.body).append(tooltip);
     const r=anchor.getBoundingClientRect();tooltip.style.left=`${Math.max(8,Math.min(r.left,innerWidth-tooltip.offsetWidth-8))}px`;tooltip.style.top=`${Math.max(8,Math.min(r.bottom+8,innerHeight-tooltip.offsetHeight-8))}px`;
   }

@@ -6,7 +6,7 @@
   <title>Поле волшебника</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css?v=20261215-shared-range">
-  <link rel="stylesheet" href="homm2.css?v=20261214-maneuvers">
+  <link rel="stylesheet" href="homm2.css?v=20261217-spellbook">
   <link rel="stylesheet" href="mapLibrary.css">
 </head>
 <body>
@@ -96,6 +96,7 @@
       <div id="spells" class="spells" aria-label="Заклинания"></div>
       <div id="spell-pages" class="spell-pages" aria-label="Переключение страниц заклинаний" hidden>
         <button id="spell-page-prev" type="button" aria-label="Предыдущая страница заклинаний">←</button>
+        <output id="spell-page-number" aria-live="polite"></output>
         <button id="spell-page-next" type="button" aria-label="Следующая страница заклинаний">→</button>
       </div>
       <div id="effects-panel" class="effects-panel" aria-label="Эффекты выбранного существа" hidden>
@@ -168,7 +169,8 @@
     </defs>
   </svg>
   <script src="data/states.js?v=20261216-armor-facing"></script>
-  <script src="data/equipment.js?v=20261216-armor-facing"></script>
+  <script src="data/heroActions.js?v=20261217-spellbook"></script>
+  <script src="data/equipment.js?v=20261217-spellbook"></script>
   <script src="data/equipment/headgear.js?v=20261216-armor-facing"></script>
   <script src="data/equipment/boots.js?v=20261202-folders"></script>
   <script src="data/equipment/gloves.js?v=20261202-folders"></script>
@@ -193,7 +195,7 @@
   <script src="data/spells/order.js?v=20261202-folders"></script>
   <script src="data/spells/warfare.js?v=20261202-folders"></script>
   <script src="data/spells/index.js?v=20261202-folders"></script>
-  <script src="data/creatures.js?v=20261216-armor-facing"></script>
+  <script src="data/creatures.js?v=20261217-spellbook"></script>
   <script src="data/allies/wizard.js?v=20261202-folders"></script>
   <script src="data/allies/monk.js?v=20261202-folders"></script>
   <script src="data/allies/warrior.js?v=20261202-folders"></script>
@@ -232,6 +234,8 @@
   <script src="undergroundRenderer.js"></script>
   <script src="mapObjects.js"></script>
   <script src="mapEquipment.js"></script>
+  <script src="mapSpellBook.js?v=20261217-spellbook"></script>
+  <script src="equipmentDetails.js?v=20261217-spellbook"></script>
   <script src="heroProgression.js"></script>
   <script src="heroSkills.js?v=20261216-armor-facing"></script>
   <script src="maneuverCatalog.js?v=20261215-maneuver-rules"></script>
@@ -242,14 +246,14 @@
   <script src="lighting.js"></script>
   <script src="terrain-renderer.js?v=20261214-wooden-floor"></script>
   <script src="maps/MAP%201.js"></script>
-  <script src="init.js?v=20261214-maneuvers"></script>
+  <script src="init.js?v=20261217-spellbook"></script>
   <script src="combat.js?v=20261216-armor-facing"></script>
   <script src="spellLogic.js?v=20261216-armor-facing"></script>
   <script src="animations.js?v=20261211-assassin-no-bolt"></script>
   <script src="ghostMonkProjectile.js?v=20261202-orb"></script>
   <script src="banditProjectile.js?v=20261204-bandit"></script>
   <script src="assassinProjectile.js?v=20261211-assassin"></script>
-  <script src="ui.js?v=20261216-armor-facing"></script>
+  <script src="ui.js?v=20261217-spellbook"></script>
   <script src="spellTargeting.js?v=20261216-armor-facing"></script>
   <script src="movement.js?v=20261216-armor-facing"></script>
   <script src="aiPlanner.js?v=20261216-armor-facing"></script>
@@ -660,6 +664,6 @@
     }).observe(document.querySelector('.panel'));
   </script>
   <script src="heroSkillsPanel.js"></script>
-  <script src="equipment.js?v=20261216-armor-facing"></script>
+  <script src="equipment.js?v=20261217-spellbook"></script>
 </body>
 </html>

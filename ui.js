@@ -509,13 +509,14 @@ window.updatePanel = function() {
   const viewingEffects = window.gameState.selectedEntityId !== null;
   if (viewingEffects) hideSpellTooltip();
   const pages = getSpellPages();
-  // У управляемого призыва показываем и полностью пустую книгу.
-  const hasSpells = window.gameState.maneuverBook || pages.some(page => page.some(Boolean)
-    || (window.gameState.activeEntity()?.isSummon === true && page.length > 0));
   const active = window.gameState.activeEntity();
+  // Сохраняем даже пустые страницы, если раскладка задана на карте.
+  const hasSpells = window.gameState.maneuverBook || !!active?.bookLayout ||
+    pages.some(page => page.some(Boolean) || (active?.isSummon && page.length > 0));
   const canShowSpells = !!active && window.gameState.isAlly(active);
   document.getElementById('spells').hidden = viewingEffects || !hasSpells || !canShowSpells;
-  window.gameState.spellPageControls.hidden = viewingEffects || !hasSpells || !canShowSpells;
+  window.gameState.spellPageControls.hidden = viewingEffects || !hasSpells || !canShowSpells || pages.length < 2;
+  document.getElementById('spell-page-number').textContent = `${window.gameState.currentSpellPage + 1} / ${pages.length}`;
   window.gameState.previousSpellPageButton.disabled = window.gameState.nextSpellPageButton.disabled = pages.length < 2 || window.gameState.isCasting || window.gameState.isMoving;
   document.getElementById('effects-panel').hidden = !viewingEffects;
   if (viewingEffects) renderEffectPanel();

@@ -13,7 +13,7 @@
     perfect: s => s.abilityType === 'spell',
     reach: s => s.abilityType === 'spell' && s.modifiable,
     far: isBow,
-    aim: s => s.isShot,
+    aim: s => s.abilityType === 'weapon-strike' && s.isShot,
     strike: s => s.abilityType === 'weapon-strike' && !s.isShot,
     stable: s => !s.consumableCast,
     push: s => !s.consumableCast && s.apCost > 0
@@ -39,6 +39,12 @@
     if (m.ap === 'weapon') return weapon(e)?.apCost;
     return m.ap === 'all' ? e.ap : m.ap;
   }
+  // Swapping is forced movement, independent of remaining movement points.
+  function canSwap(e) {
+    return !window.mustSkipTurn(e) && !e.states.some(s => !s.suppressed
+      && (s.duration > 0 || s.permanent || s.innate)
+      && (s.blocksMovement || s.id === 'heavy' || s.id === 'rooted'));
+  }
   function reason(e,m) {
     if (!e?.maneuvers?.includes(m) || e !== window.activeMover() || state.isCasting || state.isMoving)
       return 'Сейчас недоступно';
@@ -51,6 +57,7 @@
     if (e.ap < cost(e,m)) return 'Недостаточно ОД';
     if (stance(m.id) && t.spentMP) return 'В этом ходу уже потрачены ОП';
     if (m.id === 'leap' && window.hasActiveState(e,'heavy')) return 'Нельзя прыгать';
+    if (m.id === 'swap' && !canSwap(e)) return 'Перемещение невозможно';
     if (m.id === 'guard' && e.Equipment?.leftHand?.equipmentType !== 'shield') return 'Нужен щит';
     if (['far','sniper'].includes(m.id) && !isBow(w)) return 'Нужен лук или арбалет';
     if (m.id === 'watch' && !w?.isShot) return 'Нужно стрелковое оружие';
@@ -79,7 +86,7 @@
     if (d !== 1 || !state.isAlly(unit)) return false;
     if (m.id === 'wake') return window.hasActiveState(unit,'sleep');
     if (m.id === 'aid') return unit.hp < unit.maxHP || window.hasActiveState(unit,'weak-poison');
-    if (m.id === 'swap') return !window.isFrozen(unit) && !state.isWater(state.terrain.get(state.keyOf(p)))
+    if (m.id === 'swap') return canSwap(e) && canSwap(unit) && !state.isWater(state.terrain.get(state.keyOf(p)))
       && !state.isWater(state.terrain.get(state.keyOf(e.position)));
     return m.id === 'cover';
   }
@@ -186,7 +193,7 @@
   }
   function fatigue(e,s) {
     if (prepared(e,s,'stable') || e.tactics?.mode === 'economy' && s.abilityType === 'weapon-strike') return 0;
-    return (prepared(e,s,'push') ? 3 : 1) * (e.tactics?.mode === 'limit' ? 2 : 1);
+    return (prepared(e,s,'push') ? 3 : 1) * (e.tactics?.mode === 'limit' ? 3 : 1);
   }
   // Snapshot accuracy before the animation. Attempts consume preparations even on a miss.
   function spend(e,s) {

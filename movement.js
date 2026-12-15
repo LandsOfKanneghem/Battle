@@ -45,6 +45,11 @@ window.buildPath = function(start, target, entity = window.gameState.activeEntit
 };
 
 // Двигаться могут управляемые союзники.
+// New control states can declare skipsTurn or blocksMovement on their template.
+const turnSkippingStates = new Set(['freeze','sleep','fear','paralysis','petrification']);
+window.mustSkipTurn = entity => entity.states.some(s => !s.suppressed
+  && (s.duration > 0 || s.permanent || s.innate) && (s.skipsTurn || turnSkippingStates.has(s.id)));
+
 window.activeMover = function() {
   if (window.gameState.isSkippingTurn) return undefined;
   return window.gameState.entities.find(entity => entity.id === window.gameState.activeEntityId && entity.hp > 0 && !window.isFrozen(entity) && !window.isFeared?.(entity)
@@ -159,8 +164,7 @@ window.beginTurn = function() {
     }
   }
   // Проверяем ДО тика: последний ход Заморозки и Страха тоже пропускается.
-  window.gameState.isSkippingTurn = window.isFrozen(entity) || !!window.isFeared?.(entity)
-    || window.hasActiveState(entity,'sleep');
+  window.gameState.isSkippingTurn = window.mustSkipTurn(entity);
   // Обычно тикают эффекты источника; Страх истекает в личный ход цели.
   window.tickCasterEffects(entity.id);
   if (window.gameState.entities.some(target => target.hp <= 0)) {

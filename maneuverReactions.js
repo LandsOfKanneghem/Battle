@@ -2,7 +2,7 @@
 // and advancing the queue, including when a reaction kills the active creature.
 (() => {
   const state = window.gameState;
-  const able = e => e?.hp > 0 && !window.isFrozen(e) && !window.isFeared(e) && !window.hasActiveState(e,'sleep');
+  const able = e => e?.hp > 0 && !window.mustSkipTurn(e);
   function intercept(attacker,spell,victim) {
     if (!attacker || !victim || spell.isAOE || spell.damageType !== 'physical'
       || state.isAlly(attacker) === state.isAlly(victim)) return victim;
@@ -36,7 +36,8 @@
   function counter(victim,attacker,spell) {
     const r = victim?.tactics?.reaction;
     if (attacker && !spell.isReaction && r?.id === 'counter' && r.round === state.roundNumber
-      && r.targetId === attacker.id && (spell.abilityType === 'weapon-strike' || spell.isShot || spell.damageBase !== undefined))
+      && r.targetId === attacker.id && (spell.abilityType === 'spell' || spell.abilityType === 'weapon-strike'
+        || spell.isShot || spell.damageBase !== undefined))
       respond(victim,attacker);
   }
   function entered(mover) {

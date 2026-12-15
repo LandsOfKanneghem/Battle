@@ -157,8 +157,7 @@ window.highlightSpellRange = function(center = null) {
     const valid = window.canTarget(point, spell);
     if (!valid && !(spell.maneuver && window.Maneuvers.emptyInRange(window.gameState.activeEntity(),spell,point))) continue;
     const cell = window.gameState.cells[y * window.gameState.SIZE + x];
-    cell.classList.add(valid ? 'spell-range' : 'maneuver-range');
-    if (valid && spell.maneuver) cell.classList.add('maneuver-target');
+    cell.classList.add('spell-range');
     window.gameState.rangeHighlightedCells.push(cell);
   }
   if (center && window.canTarget(center, spell)) {

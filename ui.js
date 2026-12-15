@@ -111,24 +111,6 @@ window.showSpellTooltip = function(icon, spell) {
   title.className = 'spell-title';
   title.textContent = window.HeroSkillRules.spellName(spell);
   tooltip.appendChild(title);
-  if (spell.maneuver) {
-    const body = document.createElement('p');
-    body.style.whiteSpace = 'pre-line';
-    body.textContent = window.ManeuverCatalog.detail(spell);
-    tooltip.append(body);
-    if (spell.ap === 'weapon') {
-      const current = window.Maneuvers.weapon(caster);
-      if (current) body.textContent = body.textContent.replace('ОД оружия',current.apCost + ' ОД');
-    }
-    const reason = window.Maneuvers.reason(caster,spell);
-    if (reason) {
-      const note = document.createElement('p');
-      note.style.color = '#ffb28a';
-      note.textContent = reason;
-      tooltip.append(note);
-    }
-    return positionSpellTooltip(icon,spell,tooltip);
-  }
   if (spell.description) {
     const description = document.createElement('p');
     description.className = 'spell-description';
@@ -148,6 +130,15 @@ window.showSpellTooltip = function(icon, spell) {
     }
     tooltip.appendChild(line);
   };
+  if (spell.maneuver) {
+    const equipped = window.Maneuvers.weapon(caster);
+    const weapon = equipped && (spell.id === 'watch' ? equipped.isShot : !equipped.isShot) ? equipped : null;
+    const reach = spell.id === 'watch' && weapon?.isShot ? window.effectiveSpellRange(weapon,caster) : undefined;
+    for (const [label,value] of window.ManeuverCatalog.fields(spell,weapon,reach)) addLine(label,value);
+    const reason = window.Maneuvers.reason(caster,spell);
+    if (reason) addLine('Недоступно',reason,'#ffb28a');
+    return positionSpellTooltip(icon,spell,tooltip);
+  }
   const typeName = spell.abilityType === 'weapon-strike' ? 'Атака оружием'
     : spell.abilityType === 'ability' ? 'Способность' : 'Заклинание';
   addLine('Тип', `${typeName}${spell.isShot ? ' [Выстрел]' : ''}`);
@@ -614,7 +605,7 @@ window.updatePanel = function() {
       const selected = window.gameState.preparedSpellId === spell.id;
       updateCooldownBadge(slot, {cooldown: active.tactics.used === spell.id && !spell.once ? spell.maxCooldown : 0});
       const t = active.tactics;
-      slot.setAttribute('aria-disabled',String(!!window.Maneuvers.reason(active,spell)));
+      slot.setAttribute('aria-disabled',String(!window.Maneuvers.available(active,spell)));
       slot.classList.toggle('prepared',selected);
       slot.classList.toggle('maneuver-active',t.pending.includes(spell.id) || t.mode === spell.id || t.reaction?.id === spell.id);
       slot.setAttribute('aria-pressed',String(selected));

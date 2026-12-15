@@ -44,7 +44,6 @@
       return 'Сейчас недоступно';
     const t = e.tactics, w = weapon(e);
     if (m.once && t.limitUsed) return 'Уже использовано в этом бою';
-    if (t.used) return 'В этом ходу уже был манёвр';
     if (m.id === 'focus' && t.pending.includes('perfect')) return 'Уже подготовлена сверхконцентрация';
     if (t.pending.includes(m.id)) return 'Уже подготовлено';
     if (e.maneuverPoints < m.om) return 'Недостаточно очков манёвров';
@@ -70,13 +69,13 @@
     if (!e || p.x < 0 || p.y < 0 || p.x >= state.SIZE || p.y >= state.HEIGHT) return false;
     const d = distance(e.position,p), unit = at(p);
     if (m.id === 'leap') {
-      if (d < 1 || d > 2 || !state.canStop(p,e,true)) return false;
+      if (d < m.minRange || d > m.range || !state.canStop(p,e,true)) return false;
       if (d === 1) return true;
       return intermediate(e.position,p).some(q => state.isFree(q,e,true));
     }
     if (m.id === 'watch') return window.inSpellReach(p,weapon(e));
     if (!unit || state.isHiddenFrom(unit,e) || unit === e) return false;
-    if (m.id === 'counter') return !state.isAlly(unit);
+    if (m.id === 'counter') return d >= m.minRange && d <= m.range && !state.isAlly(unit);
     if (d !== 1 || !state.isAlly(unit)) return false;
     if (m.id === 'wake') return window.hasActiveState(unit,'sleep');
     if (m.id === 'aid') return unit.hp < unit.maxHP || window.hasActiveState(unit,'weak-poison');
@@ -98,9 +97,10 @@
       window.recalculateStateStats(e);
     }
   }
+  const available = (e,m) => !!e && !e.tactics?.used && !reason(e,m);
   function select(m) {
     const e = state.activeEntity();
-    if (state.selectedEntityId !== null || reason(e,m)) return;
+    if (state.selectedEntityId !== null || !available(e,m)) return;
     window.cancelSpell();
     window.hideSpellTooltip();
     if (m.target === 'self') return use(m,e.position);
@@ -110,7 +110,7 @@
   }
   function use(m,p) {
     const e = state.activeEntity();
-    if (reason(e,m) || (m.target !== 'self' && !canTarget(e,m,p))) return false;
+    if (!available(e,m) || (m.target !== 'self' && !canTarget(e,m,p))) return false;
     const t = e.tactics, target = at(p), w = weapon(e);
     const price = cost(e,m);
     state.preparedSpellId = null;
@@ -195,5 +195,5 @@
     e.tactics.pending = e.tactics.pending.filter(id => !preparations[id](s));
     return bonus ? {...s, maneuverAccuracy:bonus} : s;
   }
-  window.Maneuvers = {initialize, begin, reason, canTarget, select, use, stance, weapon, stat, range, accuracy, actionCost, fatigue, spend};
+  window.Maneuvers = {initialize, begin, available, reason, canTarget, select, use, stance, weapon, stat, range, accuracy, actionCost, fatigue, spend};
 })();

@@ -10,7 +10,11 @@
       <path fill="#192132" d="M0 0h32v32H0z"/><path fill="${color}" opacity=".17" d="M16 1 31 16 16 31 1 16Z"/>
       <path d="${path}" fill="none" stroke="${color}" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="round"/>
       <path fill="#ffdc82" d="M2 2h3v3H2zM27 27h3v3h-3z"/></svg>`;
-    list.push(Object.freeze({id, name, group, om, ap, description, target, svg, maneuver:true,
+    const minRange = target === 'self' ? 0 : 1;
+    const range = id === 'counter' ? 6 : id === 'leap' ? 2 : id === 'watch' ? null : minRange;
+    if (group === 'Стойки') description += ' В этот ход нельзя тратить ОП.';
+    if (group === 'Весь ход') description += ' Только до расхода ОД.';
+    list.push(Object.freeze({id, name, group, om, ap, description, target, minRange, range, svg, maneuver:true,
       aoeSize:1, maxCooldown:1, once:id === 'limit'}));
   }
   group = 'Мобильность'; color = '#82e0ba';
@@ -41,7 +45,7 @@
   group = 'Усталость'; color = '#ff9885';
   add('stable','Стабилизация',1,1,'Следующее заклинание, удар или умение не увеличит счётчик усталости.','M3 16h7l3-9 5 18 4-9h7');
   add('economy','Экономный удар',2,0,'На раунд удары оружием не получают бонус STR и не увеличивают усталость. Требуется меч, топор или дробящее оружие.','M5 27 25 7M7 21Q4 6 27 5 26 26 12 25');
-  add('limit','На пределе',2,0,'На раунд игнорировать слабость и истощение. Усталость от действий растёт вдвое быстрее. Один раз за бой.','M19 3 6 18h9l-2 11 13-16h-9Z');
+  add('limit','На пределе',2,0,'На раунд игнорировать слабость и истощение. Усталость от действий растёт вдвое быстрее.','M19 3 6 18h9l-2 11 13-16h-9Z');
   group = 'Очки действия'; color = '#ffdc82';
   add('save','Сберечь силы',2,1,'+1 ОД в начале следующего хода.','M8 5h16M8 27h16M10 5v5l12 12v5M22 5v5L10 22v5');
   add('push','Сверхусилие',2,0,'Следующее действие стоит на 1 ОД меньше и расходует 3 единицы усталости. Недоступно при слабости или истощении.','M4 17h9L9 27l15-14h-9l4-9ZM24 21v7m-4-3h8');
@@ -62,13 +66,18 @@
         || value.some(id => !byId.has(id))) throw new Error('Неверный список манёвров героя.');
     return {maneuvers:[...value]};
   }
-  function detail(m) {
-    const cost = m.ap === 'all' ? 'все ОД' : m.ap === 'weapon' ? 'ОД оружия' : `${m.ap} ОД`;
-    const suffix = m.group === 'Стойки' ? ' На раунд. В этот ход нельзя тратить ОП.'
-      : m.group === 'Весь ход' ? ' Только до расхода ОД.' : '';
-    return `${cost} · ${m.once ? 'Раз за бой' : 'КД 1 ход'}\n${m.description}${suffix}`;
+  function fields(m, weapon, weaponRange = weapon?.range) {
+    const ap = m.ap === 'all' ? 'все' : m.ap === 'weapon' ? weapon?.apCost ?? 'по оружию' : m.ap;
+    const min = m.id === 'watch' ? weapon?.minRange ?? 1 : m.minRange;
+    const max = m.range ?? weaponRange;
+    const range = max == null ? 'по оружию' : min === max ? String(max) : min + '–' + max;
+    const rows = [['Тип','Манёвр'],['ОМ',m.om],['ОД',ap]];
+    if (m.group === 'Стойки' || ['economy','limit'].includes(m.id)) rows.push(['Длительность','1 раунд']);
+    if (m.once) rows.push(['Лимит','1 раз за бой']);
+    rows.push(['Дальность',range],['Цель', {self:'на себя',ally:'союзник',enemy:'враг',cell:'клетка'}[m.target]]);
+    return rows;
   }
-  const api = Object.freeze({list,byId,limit,ids,read,detail});
+  const api = Object.freeze({list,byId,limit,ids,read,fields});
   if (node) module.exports = api;
   else root.ManeuverCatalog = api;
 })(typeof window === 'undefined' ? globalThis : window);

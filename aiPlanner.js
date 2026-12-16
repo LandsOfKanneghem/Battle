@@ -111,12 +111,12 @@
     }
     return landing(next.actor.position, next) ? next : null;
   }
-  function hurt(spell, target, attacker = null, blocked = false) {
+  function hurt(spell, target, attacker = null, blocked = false, firstLayer) {
     const damage = window.damageBreakdown(spell, target, attacker, false, blocked);
     window.consumeES(target, damage.absorbed);
     target.hp = Math.max(0, target.hp - damage.hpDamage);
     if (damage.wpDamage) target.wp = Math.max(0, target.wp - damage.wpDamage);
-    window.wearArmor(target, damage.wear);
+    window.wearArmor(target, damage.wear, firstLayer);
     return damage.absorbed + damage.hpDamage;
   }
   function attack(world, spellId) {
@@ -154,7 +154,8 @@
         const debuffed = active(actor, spell.abilityType === 'spell' ? 'exhaustion' : 'weakness');
         const damageMultiplier = !spell.fixedDamage && debuffed ? 0.8 : 1, movementCells = charge?.path.length ?? 0;
         const amount = bashDamage ?? Math.floor(window.getSpellDamage(spell, actor, movementCells) * damageMultiplier);
-        const damage = hurt({ ...spell, damage: amount, damageMultiplier, movementCells }, target, actor, blocked);
+        const firstLayer = window.armorBreakTarget(spell, target);
+        const damage = hurt({ ...spell, damage: amount, damageMultiplier, movementCells }, target, actor, blocked, firstLayer);
         if (spell.fearWPThreshold !== undefined && target.wp < spell.fearWPThreshold && target.hp > 0) {
           target.states.push({ id: 'fear', duration: window.getSpellDuration(spell, actor) });
         }
@@ -169,7 +170,16 @@
         if (spell.stateId === 'weak-poison' && target.hp > 0 && !active(target, 'weak-poison')) {
           target.states.push({ id: 'weak-poison', duration: window.getSpellDuration(spell, actor) });
         }
-        hit.probability *= probability * blockProbability; outcomes.push(hit);
+        hit.probability *= probability * blockProbability;
+        if (firstLayer && target.hp > 0 && !window.isArmorBroken(firstLayer)) {
+          // Следующий удар оцениваем отдельно для целой и сломанной брони.
+          const intact = copy(hit);
+          hit.probability *= spell.armorBreakChance / 100;
+          intact.probability -= hit.probability;
+          outcomes.push(intact);
+          window.breakArmor(target, firstLayer);
+        }
+        outcomes.push(hit);
       }
     }
     return outcomes;

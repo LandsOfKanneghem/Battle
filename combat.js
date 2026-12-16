@@ -394,10 +394,22 @@ window.armorLayers = function(entity) {
 window.getArmorSourceAC = (source, entity) => entity
   ? window.armorLayers(entity).find(layer => layer.source === source)?.ac ?? intactAC(source)
   : intactAC(source);
-window.wearArmor = function(entity, wear) {
+// Выбираем предмет до износа, чтобы один удар не перескочил на следующий слой.
+window.armorBreakTarget = function(spell, entity) {
+  if (!spell.armorBreakChance || isFrozen(entity)) return;
+  return window.equippedArmorSources(entity.Equipment)
+    .find(item => item.ac > 0 && !item.indestructible && !window.isArmorBroken(item));
+};
+window.breakArmor = function(entity, item) {
+  item.durability = 0;
+  if (item.modifiers) window.recalculateStateStats(entity);
+};
+window.wearArmor = function(entity, wear, firstLayer) {
   if (!wear?.length) return;
   for (const source of wear) {
-    if (!source.indestructible) source.durability = Math.max(0, source.durability - 1);
+    // У молота остальные слои изнашиваются, но не могут сломаться одновременно.
+    const minimum = firstLayer && source !== firstLayer ? 1 : 0;
+    if (!source.indestructible) source.durability = Math.max(minimum, source.durability - 1);
   }
   if (wear.some(source => source.modifiers)) window.recalculateStateStats(entity);
 };
@@ -505,7 +517,7 @@ window.applyDamage = function(spell, entity, attacker = null) {
   if (isFrozen(entity)) return; // Не расходуем ни HP, ни ES, ни бонусы защиты.
   if (spell.damageType === 'water' && entity.states.some(state => state.id === 'water-entity' && !state.suppressed)) return;
   const wasAlive = entity.hp > 0;
-  const wearsArmor = wasAlive && spell.abilityType === 'weapon-strike';
+  const firstLayer = wasAlive && window.armorBreakTarget(spell, entity);
   const reflectsMelee = entity.hp > 0 && attacker && attacker !== entity && attacker.hp > 0
     && spell.abilityType === 'weapon-strike' && !spell.isShot
     && hasActiveState(entity, 'sharp-shell');
@@ -522,8 +534,12 @@ window.applyDamage = function(spell, entity, attacker = null) {
   if (wpDamage) entity.wp = Math.max(0, entity.wp - wpDamage);
   if (wasAlive && entity.hp === 0 && entity.position) entity.deathPosition = { ...entity.position };
   // Этот удар использует защиту до износа. Ломается только источник, его запись остаётся.
-  window.wearArmor(entity, wear);
+  window.wearArmor(entity, wear, firstLayer);
+  if (firstLayer && !window.isArmorBroken(firstLayer) && Math.random() * 100 < spell.armorBreakChance) {
+    window.breakArmor(entity, firstLayer);
+  }
   window.battleLog?.damage(entity, hpDamage + wpDamage, absorbed, critical, parts ?? [{ amount: hpDamage, damageType: spell.damageType, kind: 'base' }]);
+  if (firstLayer && window.isArmorBroken(firstLayer)) window.battleLog?.armorBroken?.(entity, firstLayer);
   // Показываем и поглощение ES, и нулевой урон после сопротивления; иммунитеты выше.
   const cell = window.gameState.cells[entity.position.y * window.gameState.SIZE + entity.position.x];
   if (wpDamage) window.playBonusAnimation?.(cell, `-${wpDamage} WP`);

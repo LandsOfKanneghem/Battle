@@ -477,6 +477,7 @@ const spellAnimationHandlers = {
     window.playSwordStrikeAnimation(ctx.targetCell);
     ctx.setTimeout(ctx.finishCast, 400);
   },
+  'thorvald-hammer': ctx => spellAnimationHandlers['skeleton-sword-strike'](ctx),
   'assassin-dagger-strike': ctx => spellAnimationHandlers['skeleton-sword-strike'](ctx),
   'assassin-crossbow-shot': ctx => {
     if (window.playCreatureCrossbowShot?.(ctx.caster, ctx.target, ctx.applyEffect, ctx.finishCast, ctx.spell)) return;

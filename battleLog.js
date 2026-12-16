@@ -135,6 +135,7 @@
       write(`${source ? `${source} ${refreshed ? 'обновляет' : 'накладывает'} ${kind}` : `${entity.name}: ${kind}`} «${effect.name}»${source ? ` — цель: ${entity.name}` : ''}.`,
         beneficialEffects.has(effect.stateId ?? effect.id) ? 'benefit' : 'event');
     },
+    armorBroken(entity, item) { write(`У персонажа «${entity.name}» сломан предмет «${item.name}».`); },
     damage(entity, amount, absorbed = 0, critical = false, parts = null) {
       const components = parts ?? [{ amount, damageType: 'other', kind: 'base' }];
       const base = components.find(part => part.kind === 'base') ?? components[0];

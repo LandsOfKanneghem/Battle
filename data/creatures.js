@@ -72,7 +72,7 @@ window.captureInitialStats = function(creature) {
     const equipmentDefinition = loadout.equipment === undefined ? template.Equipment
       : Object.fromEntries(Object.entries(loadout.equipment).map(([slot, id]) => [slot, id === null ? null : window.EQUIPMENT_ITEMS[id]]));
     const Equipment = window.createEquipment(equipmentDefinition);
-    const skills = [...(loadout.skills ?? [])];
+    const skills = [...(loadout.skills ?? template.skills ?? [])];
     for (const slot of Object.keys(Equipment)) if (!window.HeroSkillRules.canEquip({ type: templateId, skills }, Equipment[slot])) Equipment[slot] = null;
     const consumables = (loadout.consumables ?? Array(6).fill(null))
       .map(id => id === null ? null : window.createEquipmentItem(window.EQUIPMENT_ITEMS[id]));

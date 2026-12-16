@@ -22,31 +22,33 @@ window.shieldActionRequirement = function(spell, caster) {
   return strength ? `${skill}, ${strength} STR` : skill;
 };
 
-function addExpertActions(definitions, entity, equipment, weapon) {
+window.weaponActionIcon = function(id) {
+  const iconPath = `assets/homm2/spells/spell-${id}.png`;
+  return { iconPath, svg: `<svg viewBox="0 0 64 64" aria-hidden="true"><image href="${iconPath}" width="64" height="64"/></svg>` };
+};
+
+function addExpertActions(definitions, entity, weapon) {
   const branch = window.HeroSkillRules.weaponSkills[weapon?.weaponType];
   if (expertStrikes[branch] && window.HeroSkillRules.hasRank(entity, branch, 2)) {
     const strike = expertStrikes[branch];
-    const icon = weapon.svg ?? `<svg viewBox="0 0 64 64"><image href="${weapon.iconPath}" width="64" height="64"/></svg>`;
     definitions.push({ ...weapon, ...strike, target: 'enemy', requiresWeapon: true, expertAction: true, equipmentAnimation: 'melee',
       maxCooldown: 3, maxUsesPerTurn: 1, apCost: weapon.apCost + 1,
-      svg: icon.replace('</svg>', '<path fill="#ffdb54" stroke="#382200" d="M52 0l3 8 9 2-7 6 1 9-6-5-8 5 2-9-7-6 9-2Z"/></svg>') });
+      ...window.weaponActionIcon(strike.id) });
   }
   if (!window.HeroSkillRules.hasRank(entity, 'shield', 2)) return;
-  const iconPath = equipment.leftHand?.equipmentType === 'shield' ? equipment.leftHand.iconPath : 'assets/equipment/shield.png';
   const shield = { requiresShield: true, expertAction: true, magicSchool: null, isShot: false,
-    maxUsesPerTurn: 1, modifiable: false, isAOE: false, aoeSize: 1, iconPath, noCrit: true };
-  const icon = path => `<svg viewBox="0 0 64 64"><image href="${iconPath}" width="64" height="64"/><path d="${path}" fill="none" stroke="#fdd460" stroke-width="5"/></svg>`;
+    maxUsesPerTurn: 1, modifiable: false, isAOE: false, aoeSize: 1, noCrit: true };
   definitions.push({
     ...shield, id: 'shield-bash', name: 'Удар щитом', abilityType: 'weapon-strike',
     description: 'Урон равен текущему AC щита. Отталкивает на 1 клетку. Расходует 1 прочность щита.',
     damageBase: 0, fixedDamage: true, baseAccuracy: 100, damageType: 'physical',
     apCost: 2, maxCooldown: 3, range: 1, minRange: 1, noLOS: false,
-    target: 'enemy', isShieldBash: true, equipmentAnimation: 'melee', svg: icon('M34 32H60 M48 20L60 32 48 44')
+    target: 'enemy', isShieldBash: true, equipmentAnimation: 'melee', ...window.weaponActionIcon('shield-bash')
   }, {
     ...shield, id: 'raise-shield', name: 'Поднять щит', abilityType: 'ability',
     description: 'Гарантированно блокирует первое попадание, которое можно заблокировать, до начала следующего хода.',
     apCost: 1, maxCooldown: 1, range: 0, minRange: 0, noLOS: true, durationBase: 1,
-    target: 'self', isRaiseShield: true, effectDescription: '1 гарантированный блок', svg: icon('M32 30V5 M20 17L32 5 44 17')
+    target: 'self', isRaiseShield: true, effectDescription: '1 гарантированный блок', ...window.weaponActionIcon('raise-shield')
   });
 }
 
@@ -54,7 +56,8 @@ window.equipmentSpellDefinitions = function(template, equipment, defaults, entit
   const weapon = window.equipmentAttack(equipment);
   const definitions = [...(template.spells ?? defaults)];
   if (weapon) definitions.push(weapon);
-  addExpertActions(definitions, entity, equipment, weapon);
+  // Creature skill ranks grant passive defenses. Their actions come from the template.
+  if (window.HeroSkillRules.isHero(entity)) addExpertActions(definitions, entity, weapon);
   if (window.HeroSkillRules.hasRank(entity, 'fencing', 2)) definitions.push({
     ...weapon,
     id: 'disarming-strike', name: 'Обезоруживание', abilityType: 'weapon-strike', magicSchool: null, isShot: weapon?.isShot ?? false, level: undefined,
@@ -65,8 +68,7 @@ window.equipmentSpellDefinitions = function(template, equipment, defaults, entit
     range: weapon?.range ?? 1, minRange: weapon?.minRange ?? 1, modifiable: weapon?.modifiable ?? false, noLOS: weapon?.noLOS ?? false, isAOE: weapon?.isAOE ?? false, aoeSize: weapon?.aoeSize ?? 1,
     target: 'enemy', canCastOnAnyCell: true, requiresWeapon: true, requiresFencing: true, isDisarmingStrike: true,
     effectDescription: 'Обезоружен', equipmentAnimation: 'melee',
-    iconPath: 'assets/homm2/spells/spell-disarming-strike.png',
-    svg: '<svg viewBox="0 0 64 64" aria-hidden="true"><image href="assets/homm2/spells/spell-disarming-strike.png" width="64" height="64"/></svg>'
+    ...window.weaponActionIcon('disarming-strike')
   });
   return definitions.map(spell => {
     if (!weapon || (!spell.isMaimingStrike && !spell.isCharge)) return spell;

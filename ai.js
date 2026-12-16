@@ -303,7 +303,7 @@
       if (!window.playCreatureAttack?.(caster, target.position, finish)) setTimeout(finish, 800);
     } else if (spell.id === 'assassin-crossbow-shot' && window.playCreatureCrossbowShot?.(caster, target.position, applyEffect, finish, spell)) {
       // One physical impact with poison, then finish the crossbow recovery.
-    } else if (['bite', 'zombie-bite', 'poison-bite', 'boulder-smash', 'daggers-strike', 'axe-strike', 'skeleton-sword-strike', 'assassin-dagger-strike'].includes(spell.id) && window.playCreatureAttack?.(caster, target.position, () => {
+    } else if (['bite', 'zombie-bite', 'poison-bite', 'boulder-smash', 'daggers-strike', 'axe-strike', 'skeleton-sword-strike', 'thorvald-hammer', 'assassin-dagger-strike'].includes(spell.id) && window.playCreatureAttack?.(caster, target.position, () => {
       window.playBiteAnimation(cell); finish();
     })) {
       // The animated creature owns the bite timing; static creatures use the old branch below.

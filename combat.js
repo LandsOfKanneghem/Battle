@@ -373,7 +373,7 @@ window.getSpellDamage = function(spell, caster, movementCells = 0) {
 window.isRooted = entity => !!entity && (window.hasActiveState(entity, 'rooted') || !!window.Webs?.has(entity.position));
 window.isJumpBlocked = (spell, caster) => !!caster && !!spell && (
   (spell.isJump && window.hasActiveState(caster, 'heavy'))
-  || ((spell.isTeleport || spell.isCharge || spell.isJump) && window.isRooted(caster)));
+  || ((spell.isTeleport || spell.isWaveStep || spell.isCharge || spell.isJump) && window.isRooted(caster)));
 
 window.getSpellDuration = function(spell, caster) {
   if (spell.durationBase !== undefined && caster) {

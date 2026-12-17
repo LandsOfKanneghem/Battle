@@ -119,7 +119,29 @@ window.getChargeRoute = function(caster, target, entities = window.gameState.ent
   return { path, blocked: state.isWater(state.terrain.get(state.keyOf(end))) };
 };
 
+// Волна проходит сквозь существ и над водой. На паутине можно только завершить путь.
+window.getWavePath = function(caster, target, spell) {
+  const state = window.gameState;
+  const dx = target.x - caster.position.x, dy = target.y - caster.position.y;
+  const length = Math.abs(dx) + Math.abs(dy);
+  if ((dx && dy) || !length || length > spell.range || window.isRooted(caster)) return [];
+  const path = [];
+  for (let i = 1; i <= length; i++) {
+    const point = { x: caster.position.x + Math.sign(dx) * i, y: caster.position.y + Math.sign(dy) * i };
+    const key = state.keyOf(point);
+    if (state.obstacles.has(key) || (i < length && window.Webs?.has(point))
+      || (!state.isWater(state.terrain.get(key)) && !Number.isFinite(state.entryCost(point, caster)))) return [];
+    path.push(point);
+  }
+  return path;
+};
+
 window.canTarget = function(target, spell) {
+  if (spell?.isWaveStep) {
+    const state = window.gameState, caster = state.activeEntity();
+    return window.inSpellReach(target, spell) && state.canStop(target, caster, true)
+      && window.getWavePath(caster, target, spell).length > 0;
+  }
   if (spell?.maneuver) return window.Maneuvers.canTarget(window.gameState.activeEntity(),spell,target);
   if (spell?.expertAction) {
     const state = window.gameState, caster = state.activeEntity();
@@ -211,7 +233,7 @@ window.showEffectPreview = function(area, spell, center = area[0]) {
   for (const entity of window.gameState.entities) {
     if (entity.hp <= 0 || window.gameState.isHiddenFromPlayer(entity) || !keys.has(window.gameState.keyOf(entity.position))) continue;
     if (spell.isTonguePull && caster && window.gameState.isAlly(entity) === window.gameState.isAlly(caster)) continue;
-    if (spell.target === 'enemy' && window.gameState.isAlly(entity)) continue;
+    if (spell.target === 'enemy' && window.gameState.isAlly(entity) === window.gameState.isAlly(caster)) continue;
     const badge = document.createElement('span');
     if (spell.isHealHarm && window.gameState.isAlly(entity)) {
       // Показываем только недостающее HP, включая +0 при полном здоровье.

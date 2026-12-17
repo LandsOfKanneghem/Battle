@@ -66,4 +66,13 @@ SPELL_SCHOOLS.air = [{
   expert: { maxCooldown: 1, range: 5, shieldAmount: 5 },
   isElementalShield: true, target: 'ally', shieldAmount: 2, effectValuePerLvl: 0.25,
   svg: `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M7 10 L20 3 L33 10 L31 27 Q28 34 20 38 Q12 34 9 27 Z" fill="#72aebc" stroke="#d3ffff" stroke-width="2"/><path d="M12 18 H24 Q30 18 27 14 Q25 11 23 14 M11 23 H28 Q33 23 29 27 M15 28 H21" fill="none" stroke="#e3ffff" stroke-width="2" stroke-linecap="round"/></svg>`
+}, {
+  id: 'lightning-bolt', name: 'Молния', abilityType: 'spell', level: 2, magicSchool: 'air', isShot: false,
+  description: 'Наносит высокий урон воздухом по одиночной цели.',
+  damageBase: 8, damagePerInt: 1.5, damageType: 'air', stackable: false,
+  apCost: 4, maxUsesPerTurn: 1, maxCooldown: 1,
+  range: 5, minRange: 1, modifiable: false, noLOS: true,
+  isAOE: false, aoeSize: 1, target: 'any',
+  iconPath: 'assets/homm2/spells/spell-lightning-bolt.png',
+  svg: `<svg viewBox="0 0 64 64" aria-hidden="true"><image href="assets/homm2/spells/spell-lightning-bolt.png" width="64" height="64"/></svg>`
 }];

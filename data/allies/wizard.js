@@ -41,7 +41,7 @@ window.CREATURE_TEMPLATES['wizard'] = {
       'haste', 'wind-rose', 'sparks', 'sky-shot', 'water-walk',
       'slow', 'dead-weight', 'enchant-stones', null, 'apply-old-age'],
     ['fire-shield', 'water-shield', 'earth-shield', 'air-shield', 'stone-skin',
-      'fire-cube', null, null, null, null,
+      'fire-cube', 'lightning-bolt', 'clay-ball', 'frost-ring', 'wave-step',
       null, null, null, null, null,
       null, null, null, null, null]
   ]

@@ -63,6 +63,7 @@ window.findSparkTargets = function(primaryTarget, radius, count, entities) {
 };
 
 window.affectedCells = function(center, spell, caster, entities, obstacles, terrain, keyOf, SIZE, HEIGHT = SIZE) {
+  if (spell.isWaveStep) return window.getWavePath(caster, center, spell);
   if (spell.isSparks) {
     const primary = entities.find(entity => entity.hp > 0 && keyOf(entity.position) === keyOf(center));
     return primary ? [primary, ...findSparkTargets(primary, spell.sparkRadius, spell.sparkCount, entities)].map(entity => entity.position) : [center];
@@ -92,6 +93,7 @@ window.affectedCells = function(center, spell, caster, entities, obstacles, terr
   }
   for (let y = center.y - radius; y <= center.y + radius; y++) {
     for (let x = center.x - radius; x <= center.x + radius; x++) {
+      if (spell.isRing && x === center.x && y === center.y) continue;
       if (x >= 0 && x < SIZE && y >= 0 && y < HEIGHT) points.push({ x, y });
     }
   }
@@ -192,6 +194,7 @@ window.applySpellEffect = function(spell, target, caster, deps, sparkTargets = n
   // Фиксируем срок один раз до эффектов: собственный бафф INT от Часа силы его не меняет.
   const duration = window.getSpellDuration(spell, caster);
   const effectArea = affectedCells(target, spell, caster, entities, obstacles, terrain, keyOf, SIZE, HEIGHT);
+  if (spell.isWaveStep && (!effectArea.length || !window.gameState.canStop(target, caster))) return;
   // На пустой клетке учитываем поверхность и факелы без броска уклонения.
   if (spell.isShot && !directTarget) {
     window.Webs?.burn(adjustedSpell, effectArea);
@@ -432,7 +435,7 @@ window.applySpellEffect = function(spell, target, caster, deps, sparkTargets = n
         id: spell.stateId, duration, casterId: caster.id, casterName: caster.name
       });
     }
-  } else if (spell.stateId) {
+  } else if (spell.stateId && !spell.appliesAreaState) {
     const recipient = entities.find(entity => entity.hp > 0 && keyOf(entity.position) === keyOf(target)
       && (spell.target !== 'ally' || isAlly(entity) === isAlly(caster)) && (spell.target !== 'enemy' || isAlly(entity) !== isAlly(caster)));
     if (recipient) applySpellOnEntity(recipient, {
@@ -446,16 +449,19 @@ window.applySpellEffect = function(spell, target, caster, deps, sparkTargets = n
       && keyOf(entity.position) === keyOf(target));
     if (ally) addElementalShield(ally, spell, caster, duration);
   } else {
-    const area = new Set(affectedCells(target, spell, caster, entities, obstacles, terrain, keyOf, SIZE, HEIGHT).map(keyOf));
+    const area = new Set(effectArea.map(keyOf));
     for (const victim of entities) {
-      if (area.has(keyOf(victim.position)) && (spell.isAOE || victim.id !== caster.id)
-        && (spell.target !== 'enemy' || !isAlly(victim))) {
+      if (victim.hp > 0 && area.has(keyOf(victim.position)) && (spell.isAOE || victim.id !== caster.id)
+        && (spell.target !== 'enemy' || isAlly(victim) !== isAlly(caster))) {
         if (victim !== directTarget && window.consumeGuaranteedEvasion(spell, caster, victim)) {
           window.battleLog?.miss(caster, victim);
           playMissAnimation(cells[victim.position.y * SIZE + victim.position.x]);
           continue;
         }
         applyDamage(adjustedSpell, victim, caster);
+        if (spell.appliesAreaState && victim.hp > 0) applyState(victim, {
+          id: spell.stateId, duration, casterId: caster.id, casterName: caster.name
+        });
         if (spell.id === 'burning-hands') {
           // Сначала урон: Влага и Заморозка ещё защищают от текущего удара.
           // Затем прямое снятие у всех задетых целей, даже при поглощении/иммунитете.
@@ -470,8 +476,13 @@ window.applySpellEffect = function(spell, target, caster, deps, sparkTargets = n
         });
       }
     }
+    if (spell.isWaveStep) {
+      caster.position = { ...target };
+      window.ManeuverReactions.entered(caster);
+      renderPosition();
+    }
   }
-  window.ManeuverReactions?.counter(directTarget,caster,spell);
+  if (!spell.isRing) window.ManeuverReactions?.counter(directTarget,caster,spell);
 };
 
 // Каждый id имеет явный обработчик; обработчики только запускают анимацию и завершают каст.
@@ -641,6 +652,10 @@ const spellAnimationHandlers = {
       () => ctx.setTimeout(ctx.finishCast, 0), ctx.spell);
     if (!window.playCreatureAttack?.(ctx.caster, ctx.target, release, 'throw')) release();
   },
+  'lightning-bolt': ctx => window.playElementalCast(ctx),
+  'clay-ball': ctx => window.playElementalCast(ctx),
+  'frost-ring': ctx => window.playElementalCast(ctx),
+  'wave-step': ctx => window.playElementalCast(ctx),
   'ice-arrow': ctx => {
     ctx.deps.playProjectileAnimation(ctx.fromCell, ctx.targetCell, 'ice', () => ctx.setTimeout(ctx.finishCast, 0));
   },
@@ -827,7 +842,7 @@ window.castSpell = function(targetCell, deps) {
     caster.consumables[gameState.pendingConsumable.slot]=null;
     gameState.pendingConsumable=null;
   }
-  window.battleLog?.cast(caster, spell, entities.find(entity => entity.hp > 0 && keyOf(entity.position) === keyOf(target)));
+  window.battleLog?.cast(caster, spell, spell.isRing ? null : entities.find(entity => entity.hp > 0 && keyOf(entity.position) === keyOf(target)));
   // Считаем оплаченные заклинания до лимита, включая провалы SFC; способности не учитываем.
   window.recordSpellAttempt(spell, caster, deps);
   spell.usesThisTurn++;

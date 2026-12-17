@@ -51,4 +51,14 @@ SPELL_SCHOOLS.earth = [{
   expert: { maxCooldown: 1, range: 5, shieldAmount: 5 },
   isElementalShield: true, target: 'ally', shieldAmount: 2, effectValuePerLvl: 0.25,
   svg: `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M7 10 L20 3 L33 10 L31 27 Q28 34 20 38 Q12 34 9 27 Z" fill="#775035" stroke="#dfbd7d" stroke-width="2"/><path d="M12 28 L18 16 L22 21 L25 18 L30 28 Z" fill="#d5b18a" stroke="#f3d9a3"/></svg>`
+}, {
+  id: 'clay-ball', name: 'Глиняный шар', abilityType: 'spell', level: 2, magicSchool: 'earth', isShot: false,
+  description: 'Наносит по области урон землёй и накладывает Медлительность.',
+  damageBase: 6, damagePerInt: 1.5, damageType: 'earth', stackable: false,
+  apCost: 4, maxUsesPerTurn: 1, maxCooldown: 2,
+  range: 4, minRange: 1, modifiable: true, noLOS: false,
+  isAOE: true, aoeSize: 3, target: 'any', canCastOnAnyCell: true,
+  stateId: 'slowness', durationBase: 1, durationPerInt: 0, appliesAreaState: true,
+  iconPath: 'assets/homm2/spells/spell-clay-ball.png',
+  svg: `<svg viewBox="0 0 64 64" aria-hidden="true"><image href="assets/homm2/spells/spell-clay-ball.png" width="64" height="64"/></svg>`
 }];

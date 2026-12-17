@@ -56,4 +56,24 @@ SPELL_SCHOOLS.water = [{
   expert: { maxCooldown: 1, range: 5, shieldAmount: 5 },
   isElementalShield: true, target: 'ally', shieldAmount: 2, effectValuePerLvl: 0.25,
   svg: `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M7 10 L20 3 L33 10 L31 27 Q28 34 20 38 Q12 34 9 27 Z" fill="#2465a5" stroke="#90ddff" stroke-width="2"/><path d="M20 12 Q10 25 16 28 Q20 32 24 28 Q30 25 20 12 Z" fill="#9ce7ff"/></svg>`
+}, {
+  id: 'frost-ring', name: 'Кольцо Холода', abilityType: 'spell', level: 2, magicSchool: 'water', isShot: false,
+  description: 'Наносит урон водой в кольце и накладывает Охлаждение.',
+  damageBase: 4, damagePerInt: 1, damageType: 'water', stackable: false,
+  apCost: 3, maxUsesPerTurn: 1, maxCooldown: 1,
+  range: 5, minRange: 0, modifiable: true, noLOS: true,
+  isAOE: true, aoeSize: 3, target: 'any', isRing: true, canCastOnAnyCell: true,
+  stateId: 'chill', durationBase: 2, durationPerInt: 0, appliesAreaState: true,
+  iconPath: 'assets/homm2/spells/spell-frost-ring.png',
+  svg: `<svg viewBox="0 0 64 64" aria-hidden="true"><image href="assets/homm2/spells/spell-frost-ring.png" width="64" height="64"/></svg>`
+}, {
+  id: 'wave-step', name: 'Волновой Шаг', abilityType: 'spell', level: 2, magicSchool: 'water', isShot: false,
+  description: 'Заклинатель принимает форму волны и перемещается по прямой линии на небольшое расстояние, нанося урон всем вражеским существам на пути.',
+  damageBase: 8, damagePerInt: 1, damageType: 'water', stackable: false,
+  apCost: 3, maxUsesPerTurn: 1, maxCooldown: 3,
+  range: 4, minRange: 1, modifiable: false, noLOS: true,
+  isAOE: true, aoeSize: 1, target: 'enemy',
+  isWaveStep: true, requiresEmptyCell: true, canCastOnAnyCell: true,
+  iconPath: 'assets/homm2/spells/spell-wave-step.png',
+  svg: `<svg viewBox="0 0 64 64" aria-hidden="true"><image href="assets/homm2/spells/spell-wave-step.png" width="64" height="64"/></svg>`
 }];

@@ -445,3 +445,58 @@ window.playChargeAnimation = function(caster, fromCell, targetCell) {
     { transform: `translate(calc(-50% + ${to.left - from.left}px), ${to.top - from.top}px)` }
   ], { duration: 300, easing: 'ease-in' });
 };
+
+// Координаты привязаны к сетке поля, в том числе при масштабировании карты.
+window.playElementalCast = function(ctx) {
+  const { battlefield, SIZE, HEIGHT } = window.gameState;
+  const { caster, target, spell } = ctx;
+  const layer = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  layer.setAttribute('viewBox', `0 0 ${SIZE * 48} ${HEIGHT * 48}`);
+  layer.setAttribute('aria-hidden', 'true');
+  layer.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1000;shape-rendering:crispEdges';
+  battlefield.appendChild(layer);
+  const x = target.x * 48 + 24, y = target.y * 48 + 24;
+  const dx = (caster.position.x - target.x) * 48, dy = (caster.position.y - target.y) * 48;
+  const travel = (t, lift = 0) => `translate(${dx * t}px,${dy * t - lift}px)`;
+  let duration = 420;
+  function sprite(markup, frames, time = duration, delay = 0) {
+    const group = document.createElementNS(layer.namespaceURI, 'g');
+    group.innerHTML = markup;
+    group.style.transformOrigin = `${x}px ${y}px`;
+    layer.appendChild(group);
+    group.animate(frames, { duration: time, delay, fill: 'both' });
+  }
+  if (spell.isWaveStep) {
+    duration = 240 + (Math.abs(dx) + Math.abs(dy)) * 1.5;
+    caster.svg?.animate([{opacity:1}, {opacity:0,offset:.12}, {opacity:0}], duration);
+    const angle = Math.atan2(-dy, -dx) * 180 / Math.PI;
+    sprite(`<g transform="translate(${x} ${y}) rotate(${angle})">
+      <path fill="#164bca" d="M-39 18Q-13 12 -9 -6Q7 -37 22 -6Q3 -15 12 7L22 18Z"/>
+      <path fill="#33ccff" d="M-34 18Q-6 8 -6 -9Q8 -33 22 -6Q3 -20 1 4L-8 12Z"/>
+      <path fill="none" stroke="#dcffff" stroke-width="4" d="M-23 13Q-13 9 -7 -8T19 -10L13 -12L16 -4M-26 4L-20 1M-15 -12L-11 -17"/>
+    </g>`, [{transform:travel(1)}, {transform:travel(0)}]);
+  } else if (spell.id === 'lightning-bolt') {
+    const bolt = 'M18 -164L-9 -101H6L-16 -57H4L-8 -21H3L0 0';
+    sprite(`<g transform="translate(${x} ${y})" fill="none" stroke-linejoin="bevel">
+      <path d="${bolt}" stroke="#863fff" stroke-width="10"/>
+      <path d="${bolt} M-8 -58L-31 -78H-22L-43 -104M2 -37L21 -52H14L34 -72" stroke="#fbf4ff" stroke-width="3"/>
+      <path d="M-20 1H18M-14 -14L13 12M-11 13L12 -14" stroke="#dfbcff" stroke-width="4"/>
+    </g>`, [{opacity:1},{opacity:.2},{opacity:1},{opacity:0}]);
+  } else {
+    const ice = spell.isRing;
+    const delay = ice ? 0 : 240;
+    duration = delay + 340;
+    if (!ice) sprite(`<circle cx="${x}" cy="${y}" r="11" fill="#ab4722" stroke="#612517" stroke-width="3"/>
+      <path d="M${x-7} ${y}l4 -6h6" fill="none" stroke="#ffac61" stroke-width="3"/>`,
+      [{transform:travel(1)}, {transform:travel(.5,32)}, {transform:travel(0)}, {opacity:0,transform:travel(0)}], delay);
+    for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
+      if (ice && !i && !j) continue;
+      const shard = ice
+        ? '<path d="M-10 5L0 -20L10 5L0 15Z" fill="#47bfff" stroke="#dfffff" stroke-width="2"/><path d="M0 -16V11L-6 4Z" fill="white"/>'
+        : '<path d="M-16 5L-9 -6L2 -4L14 8L3 13Z M6 -9L10 -17L15 -9Z" fill="#b45931" stroke="#763018" stroke-width="2"/>';
+      sprite(`<g transform="translate(${x+i*48} ${y+j*48})">${shard}</g>`,
+        [{opacity:0,transform:'scale(.64)'},{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(1.08)'}],340,delay);
+    }
+  }
+  setTimeout(() => { layer.remove(); ctx.finishCast(); }, duration);
+};

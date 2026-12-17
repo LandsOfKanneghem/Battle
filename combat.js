@@ -65,6 +65,11 @@ window.resolveStateSuppression = function(entity) {
   }
 };
 
+// Неснимаемая Тяжесть блокирует и состояние, и значок наложенного заклинания.
+function blocksWeightlessness(entity) {
+  return entity.states.some(state => state.id === 'heavy' && state.unremovable);
+}
+
 window.applyState = function(entity, stateOrId, duration, casterName) {
   // Поддерживаем объект состояния; форма с id удобна для ручной отладки.
   const input = typeof stateOrId === 'string' ? { id: stateOrId, duration, casterName } : stateOrId;
@@ -90,8 +95,7 @@ window.applyState = function(entity, stateOrId, duration, casterName) {
     return false;
   }
   if (input.id === 'light') {
-    // Новая Легкость не подавляет неснимаемую Тяжесть.
-    if (entity.states.some(state => state.id === 'heavy' && state.unremovable)) return false;
+    if (blocksWeightlessness(entity)) return false;
     // Поддерживаем постоянную Тяжесть, добавленную вручную без метки порядка.
     for (const state of entity.states) {
       if (state.id === 'heavy' && state.permanent && state.appliedOrder === undefined) state.appliedOrder = 0;
@@ -265,6 +269,7 @@ window.removeCasterEffects = function(casterId) {
 };
 
 window.applySpellOnEntity = function(entity, spellOnMe) {
+  if (spellOnMe.stateId === 'light' && blocksWeightlessness(entity)) return;
   const hadMpBonus = (entity.mpBonuses ?? []).some(bonus => bonus.turnsLeft > 0);
   // Каждый наложенный бафф имеет собственный срок и источник.
   // Его истечение не снимает состояние: оба таймера живут независимо.

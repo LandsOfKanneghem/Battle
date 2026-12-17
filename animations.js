@@ -296,9 +296,10 @@ window.playStateAnimation = function(cell, stateId) {
     return;
   }
   const animation = document.createElement('span');
-  animation.className = `state-animation ${stateId === 'speed' ? 'wind' : 'mud'}`;
+  const wind = stateId === 'speed' || stateId === 'light';
+  animation.className = `state-animation ${wind ? 'wind' : 'mud'}`;
   animation.setAttribute('aria-hidden', 'true');
-  animation.innerHTML = stateId === 'speed'
+  animation.innerHTML = wind
     ? `<svg viewBox="0 0 40 40"><path d="M1 10 H29 Q38 10 33 5 M4 21 H33 Q40 21 35 28 M1 32 H23 Q30 32 26 36" fill="none" stroke="#c3ffff" stroke-width="2" stroke-linecap="round"/></svg>`
     : `<svg viewBox="0 0 40 40"><ellipse cx="20" cy="25" rx="17" ry="10" fill="#86552c" fill-opacity=".6"/><g fill="none" stroke="#c6a06a" stroke-width="2"><ellipse cx="20" cy="25" rx="12" ry="7"/><ellipse cx="20" cy="25" rx="5" ry="3"/></g></svg>`;
   cell.appendChild(animation);

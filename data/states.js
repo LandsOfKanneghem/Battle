@@ -38,7 +38,7 @@ const HEAVY = {
   icon: `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M15 14 V10 Q15 4 20 4 Q25 4 25 10 V14" fill="none" stroke="#c5c9ce" stroke-width="4"/><path d="M11 14 H29 L35 35 H5 Z" fill="#57616e" stroke="#bbc4cf" stroke-width="2"/><path d="M20 18 V29 M15 24 L20 29 L25 24" fill="none" stroke="#e5e9ef" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`
 };
 const LIGHT = {
-  id: 'light', name: 'Легкость', duration: 2, mpBonus: 0, initiativeBonus: 0,
+  id: 'light', name: 'Невесомость', duration: 2, mpBonus: 0, initiativeBonus: 0,
   description: 'Временно снимает Тяжесть (перекрывает).', casterName: '', suppressed: false,
   overrides: ['heavy'], neutralizes: [], blocks: [], permanent: false, innate: false,
   icon: `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4 Q24 10 30 12 Q38 16 34 24 Q30 32 20 34 Q10 32 6 24 Q2 16 10 12 Q16 10 20 4 Z" fill="#d5edf6" stroke="#829ea9" stroke-width="2"/><path d="M14 20 Q20 16 26 20" fill="none" stroke="#fff" stroke-width="2"/></svg>`
@@ -231,7 +231,7 @@ const STATE_INTERACTION_NOTES = {
     'Под Тяжестью превращение и облик мыши сохраняются; запрещён только перелёт препятствий и воды.'],
   flight: ['Постоянное неснимаемое состояние. Под Тяжестью временно не действует, как Левитация.'],
   levitation: ['Под Тяжестью не действует, но её длительность продолжает отсчитываться.',
-    'Если Лёгкость перекрыла Тяжесть, Левитация снова действует.'],
+    'Если Невесомость перекрыла Тяжесть, Левитация снова действует.'],
   light: ['Нельзя наложить, если Тяжесть неснимаемая.', 'Перекрывая Тяжесть, позволяет снова использовать Прыжок и Левитацию.'],
   bleeding: ['Заморозка защищает от тиков урона.', 'Исцелить/ранить снимает один последний наложенный стак Кровотечения с союзника.'],
   'weak-poison': ['Заморозка защищает от тиков урона.', 'Любое лечение снимает Слабый яд, даже при полном здоровье.'],

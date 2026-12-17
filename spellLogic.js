@@ -704,6 +704,7 @@ const spellAnimationHandlers = {
     ctx.deps.playLightFlashAnimation(ctx.targetCell);
     ctx.setTimeout(ctx.finishCast, 400);
   },
+  'weightlessness': ctx => spellAnimationHandlers.haste(ctx),
   'haste': ctx => {
     ctx.deps.playStateAnimation(ctx.targetCell, ctx.spell.stateId);
     ctx.setTimeout(ctx.finishCast, 500);

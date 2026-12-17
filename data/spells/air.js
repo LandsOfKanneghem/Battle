@@ -85,4 +85,13 @@ SPELL_SCHOOLS.air = [{
   target: 'none', isCyclone: true, requiresEmptyCell: true, isAOE: true, aoeSize: 3,
   iconPath: 'assets/homm2/spells/spell-cyclone.png',
   svg: `<svg viewBox="0 0 64 64" aria-hidden="true"><image href="assets/homm2/spells/spell-cyclone.png" width="64" height="64"/></svg>`
+}, {
+  id: 'weightlessness', name: 'Наложить невесомость', abilityType: 'spell', level: 2, magicSchool: 'air',
+  description: 'Накладывает на цель Невесомость.',
+  stateId: 'light', durationBase: 2, durationPerInt: 0, stackable: false,
+  apCost: 2, maxUsesPerTurn: 1, maxCooldown: 3,
+  range: 5, minRange: 0, modifiable: false, noLOS: true, isAOE: false, aoeSize: 1,
+  target: 'any',
+  iconPath: 'assets/homm2/spells/spell-weightlessness.png',
+  svg: `<svg viewBox="0 0 64 64" aria-hidden="true"><image href="assets/homm2/spells/spell-weightlessness.png" width="64" height="64"/></svg>`
 }];

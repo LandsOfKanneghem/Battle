@@ -73,4 +73,13 @@ SPELL_SCHOOLS.fire = [{
   minRange: 1, range: 4, modifiable: false, noLOS: false,
   iconPath: 'assets/homm2/spells/spell-blazing-runes.png',
   svg: `<svg viewBox="0 0 64 64" aria-hidden="true"><image href="assets/homm2/spells/spell-blazing-runes.png" width="64" height="64"/></svg>`
+}, {
+  id: 'fire-wall', name: 'Стена огня', abilityType: 'spell', level: 2, magicSchool: 'fire',
+  description: 'Создаёт Стену огня на свободных клетках. Каждый раз, когда существо наступает на огонь, оно получает урон огнём и Горение на 2 хода. Дождь тушит Стену огня.',
+  isFireWall: true, isAOE: true, aoeSize: 3, target: 'none', isShot: false, stackable: false,
+  damageBase: 8, fixedDamage: true, damageType: 'fire', appliesBurning: true, burnDuration: 2,
+  durationBase: 2, durationPerInt: 0, apCost: 3, maxCooldown: 2, maxUsesPerTurn: 1,
+  minRange: 1, range: 4, modifiable: false, noLOS: false,
+  iconPath: 'assets/homm2/spells/spell-fire-wall.png',
+  svg: '<svg viewBox="0 0 64 64"><image href="assets/homm2/spells/spell-fire-wall.png" width="64" height="64"/></svg>'
 }];

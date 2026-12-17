@@ -43,7 +43,8 @@ window.BlazingRunes = (() => {
     if (unit.hp <= 0 || window.isRooted(unit) || !state.canStop(exit, unit)) return false;
     unit.position = { ...exit };
     window.Webs.sync(unit);
-    window.Cyclones.enter(unit);
+    window.FireWall?.enter(unit);
+    if (unit.hp > 0) window.Cyclones.enter(unit);
     window.playTeleportAnimation(cell(point));
     window.playTeleportAnimation(cell(exit));
     window.renderPosition();

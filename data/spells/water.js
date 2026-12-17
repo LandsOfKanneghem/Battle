@@ -27,7 +27,7 @@ SPELL_SCHOOLS.water = [{
   svg: `<svg viewBox="0 0 40 40" aria-hidden="true"><defs><radialGradient id="membrane-glow"><stop offset="0" stop-color="#e8ffff" stop-opacity=".25"/><stop offset=".75" stop-color="#70d4eb" stop-opacity=".5"/><stop offset="1" stop-color="#d3b4ff" stop-opacity=".8"/></radialGradient></defs><circle cx="20" cy="20" r="17" fill="url(#membrane-glow)" stroke="#a7f4ed" stroke-width="2"/><path d="M9 16 Q10 8 18 7 M24 33 Q32 31 33 24" fill="none" stroke="#ffdfae" stroke-width="2" stroke-linecap="round"/></svg>`
 }, {
   id: 'rain', name: 'Дождь', abilityType: 'spell', level: 1, magicSchool: 'water',
-  description: 'Накладывает на все цели в области действия Влагу.',
+  description: 'Накладывает на все цели в области действия Влагу. Тушит Стену огня в этой области.',
   stateId: 'wet', durationBase: 3, durationPerInt: 0, stackable: false,
   apCost: 3, maxUsesPerTurn: 1, maxCooldown: 3,
   range: 4, minRange: 0, modifiable: false, noLOS: true, isAOE: true, aoeSize: 3,

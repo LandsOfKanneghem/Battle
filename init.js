@@ -205,6 +205,7 @@
     window.battleLog?.reset();
     window.BlazingRunes.reset();
     window.Cyclones.clear();
+    window.FireWall.clear();
     window.Webs.reset(map.webs, terrainCanvas);
     window.renderPosition();
     window.renderSpellPanel();

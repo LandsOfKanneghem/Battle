@@ -171,7 +171,7 @@ window.showSpellTooltip = function(icon, spell) {
       const fencingFormula = window.getFencingDamageCoefficient(spell, caster) ? ' + 0.5*ATT' : '';
       const damageText = showFormula && spell.isShieldBash ? 'AC щита'
         : showFormula && spell.id === 'slashing-strike' ? `125% × (${spell.damageBase} + ${strCoefficient}*STR${fencingFormula})`
-        : showFormula && !spell.isRune && !spell.isCyclone ? (isNonSpell ? `${spell.damageBase} + ${strCoefficient}*STR${fencingFormula}`
+        : showFormula && !spell.fixedDamage && !spell.isRune && !spell.isCyclone ? (isNonSpell ? `${spell.damageBase} + ${strCoefficient}*STR${fencingFormula}`
         : spell.damagePerCha !== undefined ? `${spell.damageBase} + ${spell.damagePerCha}*CHA` : `${spell.damageBase} + ${spell.damagePerInt ?? 0}*INT`)
         : `${finalDamage} ${elements[spell.damageType] ?? spell.damageType}`;
       const isDamageModifiable = spell.damageBase !== undefined;
@@ -261,8 +261,8 @@ window.showSpellTooltip = function(icon, spell) {
     : spell.minRange === undefined || spell.minRange === finalRange ? finalRange : `${spell.minRange}–${finalRange}`;
   const rangeColor = window.shiftHeld || !spell.modifiable ? ''
     : finalRange > spell.range ? '#4ade80' : finalRange < spell.range ? '#ff4d4d' : '';
-  addLine('Дальность', `${range} [${spell.modifiable ? 'изменяемая' : 'неизменяемая'}]${spell.rangeShape === 'square' ? ' [включая диагональ]' : ''}${spell.isCharge || spell.isWaveStep ? ' [прямая линия]' : ''}`, rangeColor);
-  const areaLabel = spell.isCyclone || spell.summonType === 'gelatinous-cube' ? 'пустая клетка' : spell.isRune ? 'проходимая клетка' : spell.isRing ? `кольцо D${spell.aoeSize}` : spell.isWaveStep ? 'пустая клетка'
+  addLine('Дальность', `${range} [${spell.modifiable ? 'изменяемая' : 'неизменяемая'}]${spell.rangeShape === 'square' ? ' [включая диагональ]' : ''}${spell.isCharge || spell.isWaveStep || spell.isFireWall ? ' [прямая линия]' : ''}`, rangeColor);
+  const areaLabel = spell.isFireWall ? `перпендикулярная линия D${spell.aoeSize}` : spell.isCyclone || spell.summonType === 'gelatinous-cube' ? 'пустая клетка' : spell.isRune ? 'проходимая клетка' : spell.isRing ? `кольцо D${spell.aoeSize}` : spell.isWaveStep ? 'пустая клетка'
     : spell.isGlobal ? 'вся карта' : spell.isCone ? `конус D${spell.aoeSize}` : spell.isDiamond ? `ромб D${spell.aoeSize}` : spell.aoeSize === 1 ? '1 клетка' : `квадрат D${spell.aoeSize}`;
   addLine('АОЕ', areaLabel);
   addLine('Цель', spell.isWaveStep ? 'враги' : spell.id === 'lake-spirit' ? 'незанятая клетка суши'

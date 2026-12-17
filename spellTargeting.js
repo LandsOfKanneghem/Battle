@@ -139,6 +139,11 @@ window.getWavePath = function(caster, target, spell) {
 };
 
 window.canTarget = function(target, spell) {
+  if (spell?.isFireWall) {
+    const state = window.gameState, caster = state.activeEntity();
+    return window.inSpellReach(target, spell)
+      && window.FireWall.area(target, caster, state.entities.filter(unit => !state.isHiddenFrom(unit, caster))).length > 0;
+  }
   if (spell?.isEngulf || spell?.summonType === 'gelatinous-cube') {
     const state = window.gameState, caster = state.activeEntity();
     if (!window.inSpellReach(target, spell)) return false;
@@ -232,7 +237,7 @@ window.highlightSpellRange = function(center = null) {
 };
 
 window.showEffectPreview = function(area, spell, center = area[0]) {
-  if (!window.altHeld || spell.isRune) return;
+  if (!window.altHeld || spell.isRune || spell.isFireWall) return;
   // Бейдж нужен только для урона; дальность и зона подсвечиваются отдельно.
   if (spell.damageBase === undefined && !(spell.damage > 0)) return;
   const caster = window.gameState.activeEntity();

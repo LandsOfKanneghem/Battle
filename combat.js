@@ -205,6 +205,7 @@ window.tickTemporaryBonuses = function(entity, casterId) {
 window.tickCasterEffects = function(casterId) {
   window.GelatinousCube?.tickSummons(casterId);
   window.Webs?.tick(casterId);
+  window.FireWall?.tick(casterId);
   // Общая точка отсчёта: эффекты источника на всех целях и эффекты личного хода.
   for (const target of window.gameState.entities) {
     // Сначала тикают старые состояния. Новый откат не теряет ход в этом же проходе.
@@ -247,6 +248,7 @@ window.tickCasterEffects = function(casterId) {
 window.removeCasterEffects = function(casterId) {
   window.Webs?.tick(casterId, true);
   window.Cyclones.clear(casterId);
+  window.FireWall?.clear(casterId);
   for (const target of window.gameState.entities) {
     if (target.isSummon && target.ownerId === casterId && target.hp > 0) {
       window.battleLog?.markDisappearance(target);

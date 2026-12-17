@@ -130,6 +130,8 @@ window.Cyclones = (() => {
 
 // Resolve contact at the entry tile and, for linked runes, at the exit as well.
 window.enterSpellTile = function(unit) {
+  window.FireWall?.enter(unit);
+  if (unit.hp <= 0) return false;
   window.Cyclones.enter(unit);
   return window.BlazingRunes.enter(unit);
 };

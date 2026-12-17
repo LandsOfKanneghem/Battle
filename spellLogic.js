@@ -63,6 +63,7 @@ window.findSparkTargets = function(primaryTarget, radius, count, entities) {
 };
 
 window.affectedCells = function(center, spell, caster, entities, obstacles, terrain, keyOf, SIZE, HEIGHT = SIZE) {
+  if (spell.isFireWall) return window.FireWall.area(center, caster, entities);
   if (spell.isWaveStep) return window.getWavePath(caster, center, spell);
   if (spell.isSparks) {
     const primary = entities.find(entity => entity.hp > 0 && keyOf(entity.position) === keyOf(center));
@@ -199,6 +200,10 @@ window.applySpellEffect = function(spell, target, caster, deps, sparkTargets = n
   const duration = window.getSpellDuration(spell, caster);
   const effectArea = affectedCells(target, spell, caster, entities, obstacles, terrain, keyOf, SIZE, HEIGHT);
   if (spell.isWaveStep && (!effectArea.length || !window.gameState.canStop(target, caster))) return;
+  if (spell.isFireWall) {
+    window.FireWall.create(effectArea, caster, adjustedSpell, duration);
+    return;
+  }
   if (spell.isCyclone) {
     window.Cyclones.create(target, caster, adjustedSpell, duration);
     return;
@@ -385,8 +390,9 @@ window.applySpellEffect = function(spell, target, caster, deps, sparkTargets = n
     }
     renderPosition();
   } else if (spell.isRain) {
+    window.FireWall.extinguish(effectArea);
     // Влага действует на всех живых существ в квадрате, включая самого кастера.
-    const area = new Set(affectedCells(target, spell, caster, entities, obstacles, terrain, keyOf, SIZE, HEIGHT).map(keyOf));
+    const area = new Set(effectArea.map(keyOf));
     for (const victim of entities) {
       if (victim.hp > 0 && area.has(keyOf(victim.position))) applyState(victim, {
         id: spell.stateId, duration, casterId: caster.id, casterName: caster.name
@@ -878,7 +884,7 @@ window.castSpell = function(targetCell, deps) {
     caster.consumables[gameState.pendingConsumable.slot]=null;
     gameState.pendingConsumable=null;
   }
-  window.battleLog?.cast(caster, spell, spell.isRing ? null : entities.find(entity => entity.hp > 0 && keyOf(entity.position) === keyOf(target)));
+  window.battleLog?.cast(caster, spell, spell.isRing || spell.isFireWall ? null : entities.find(entity => entity.hp > 0 && keyOf(entity.position) === keyOf(target)));
   // Считаем оплаченные заклинания до лимита, включая провалы SFC; способности не учитываем.
   window.recordSpellAttempt(spell, caster, deps);
   spell.usesThisTurn++;
@@ -927,7 +933,7 @@ window.castSpell = function(targetCell, deps) {
   const handler = spellAnimationHandlers[spell.id];
   if (handler) {
     handler(ctx);
-  } else if (spell.isRaiseShield || spell.createsWeb || spell.isRune || spell.isCyclone) {
+  } else if (spell.isRaiseShield || spell.createsWeb || spell.isRune || spell.isFireWall || spell.isCyclone) {
     setTimeout(finishCast, 0);
   } else if (spell.consumableCast) {
     spellAnimationHandlers['fire-cube'](ctx);

@@ -24,6 +24,9 @@ window.renderNextRoundQueue = function() {
   const ids = state.roundNumber > 0 && document.getElementById('defeat-overlay')?.hidden !== false
     ? window.turnQueue.preview() : [];
   const entries = ids.map(id => {
+    const cube = window.GelatinousCube?.bound.get(id);
+    if (cube) return { id, name: cube.name, summon: cube.isSummon, automatic: true,
+      portrait: window.CREATURE_TEMPLATES[cube.type].appearance.portrait };
     const effect = window.turnQueue.effect(id);
     if (effect) return { id, name: effect.name, summon: true, portrait: effect.portrait, automatic: true };
     const entity = state.entities.find(entity => entity.id === id);
@@ -257,7 +260,7 @@ window.showSpellTooltip = function(icon, spell) {
   const rangeColor = window.shiftHeld || !spell.modifiable ? ''
     : finalRange > spell.range ? '#4ade80' : finalRange < spell.range ? '#ff4d4d' : '';
   addLine('Дальность', `${range} [${spell.modifiable ? 'изменяемая' : 'неизменяемая'}]${spell.rangeShape === 'square' ? ' [включая диагональ]' : ''}${spell.isCharge || spell.isWaveStep ? ' [прямая линия]' : ''}`, rangeColor);
-  const areaLabel = spell.isCyclone ? 'пустая клетка' : spell.isRune ? 'проходимая клетка' : spell.isRing ? `кольцо D${spell.aoeSize}` : spell.isWaveStep ? 'пустая клетка'
+  const areaLabel = spell.isCyclone || spell.summonType === 'gelatinous-cube' ? 'пустая клетка' : spell.isRune ? 'проходимая клетка' : spell.isRing ? `кольцо D${spell.aoeSize}` : spell.isWaveStep ? 'пустая клетка'
     : spell.isGlobal ? 'вся карта' : spell.isCone ? `конус D${spell.aoeSize}` : spell.isDiamond ? `ромб D${spell.aoeSize}` : spell.aoeSize === 1 ? '1 клетка' : `квадрат D${spell.aoeSize}`;
   addLine('АОЕ', areaLabel);
   addLine('Цель', spell.isWaveStep ? 'враги' : spell.id === 'lake-spirit' ? 'незанятая клетка суши'
@@ -540,7 +543,8 @@ window.updatePanel = function() {
   };
   window.renderEquipment?.(active?.tactics?.mode === 'gear' ? active : displayed);
   const facingArrow = {up:'↑', down:'↓', right:'→', left:'←'}[displayed?.facing] ?? '';
-  document.getElementById('character-name').textContent = displayed ? `${displayed.name} ${displayed.level} ур. ${facingArrow}` : (window.turnQueue.effect(window.gameState.activeEntityId)?.name ?? '—');
+  document.getElementById('character-name').textContent = displayed ? `${displayed.name} ${displayed.level} ур. ${facingArrow}` : (window.turnQueue.effect(window.gameState.activeEntityId)?.name
+    ?? window.GelatinousCube?.bound.get(window.gameState.activeEntityId)?.name ?? '—');
   // Максимумы сравниваем со стартовыми; текущие AP/MP сохраняют подсветку бонуса хода.
   for (const [stat, label, bonus] of [['hp', 'HP'], ['wp', 'WP'], ['ap', 'AP', 'bonusAP'], ['mp', 'MP', 'bonusMP']]) {
     const element = document.getElementById(stat);

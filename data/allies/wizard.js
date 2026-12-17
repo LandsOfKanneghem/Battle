@@ -43,6 +43,6 @@ window.CREATURE_TEMPLATES['wizard'] = {
     ['fire-shield', 'water-shield', 'earth-shield', 'air-shield', 'stone-skin',
       'fire-cube', 'lightning-bolt', 'clay-ball', 'frost-ring', 'wave-step',
       'blazing-runes', 'cyclone', 'weightlessness', 'stone-to-flesh', 'geyser',
-      null, null, null, null, null]
+      'summon-gelatinous-cube', null, null, null, null]
   ]
 };

@@ -16,7 +16,7 @@ window.hasActiveState = function(entity, id) {
 
 window.recalculateStateStats = function(entity) {
   const oldMaxAP = entity.maxAP;
-  entity.maxAP = Math.max(1, entity.baseAP + entity.states.filter(state => !state.suppressed)
+  entity.maxAP = entity.type === 'gelatinous-cube' ? 0 : Math.max(1, entity.baseAP + entity.states.filter(state => !state.suppressed)
     .reduce((sum, state) => sum + (state.apBonus ?? 0), 0)
     + Math.floor(window.getEffectiveStat(entity, 'wis') / 20) + window.getEquipmentBonus(entity,'maxAP'));
   // Изменяется именно остаток AP: потраченные действия не возвращаем; долг AP допустим.
@@ -203,6 +203,7 @@ window.tickTemporaryBonuses = function(entity, casterId) {
 };
 
 window.tickCasterEffects = function(casterId) {
+  window.GelatinousCube?.tickSummons(casterId);
   window.Webs?.tick(casterId);
   // Общая точка отсчёта: эффекты источника на всех целях и эффекты личного хода.
   for (const target of window.gameState.entities) {
@@ -379,9 +380,10 @@ window.getSpellDamage = function(spell, caster, movementCells = 0) {
 window.isRooted = entity => !!entity && (window.hasActiveState(entity, 'rooted') || !!window.Webs?.has(entity.position));
 window.isJumpBlocked = (spell, caster) => !!caster && !!spell && (
   (spell.isJump && window.hasActiveState(caster, 'heavy'))
-  || ((spell.isTeleport || spell.isWaveStep || spell.isCharge || spell.isJump) && window.isRooted(caster)));
+  || ((spell.isEngulf || spell.isTeleport || spell.isWaveStep || spell.isCharge || spell.isJump) && window.isRooted(caster)));
 
 window.getSpellDuration = function(spell, caster) {
+  if (spell.isEngulf && caster) return window.GelatinousCube.duration(caster);
   if (spell.durationBase !== undefined && caster) {
     return Math.floor(spell.durationBase + (spell.durationPerInt ?? 0) * window.getEffectiveStat(caster, 'int'));
   }
@@ -531,6 +533,11 @@ window.applyDamage = function(spell, entity, attacker = null) {
   if (isFrozen(entity)) return; // Не расходуем ни HP, ни ES, ни бонусы защиты.
   if (spell.damageType === 'water' && entity.states.some(state => state.id === 'water-entity' && !state.suppressed)) return;
   const wasAlive = entity.hp > 0;
+  if (wasAlive && attacker?.hp > 0 && spell.abilityType === 'weapon-strike' && !spell.isShot
+      && hasActiveState(entity, 'corrosive-gel') && window.gameState.isAlly(attacker) !== window.gameState.isAlly(entity)) {
+    // Each stack belongs to the attacker and outlives the cube.
+    window.applyState(attacker, { id: 'corrosion', duration: 2, casterId: attacker.id, casterName: entity.name });
+  }
   const firstLayer = wasAlive && window.armorBreakTarget(spell, entity);
   const reflectsMelee = entity.hp > 0 && attacker && attacker !== entity && attacker.hp > 0
     && spell.abilityType === 'weapon-strike' && !spell.isShot

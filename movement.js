@@ -133,7 +133,7 @@ window.beginTurn = function() {
   const entity = window.turnQueue.activate();
   window.gameState.maneuverBook = false;
   window.gameState.pendingConsumable = null;
-  if (entity && !entity.automatic) window.Maneuvers?.begin(entity);
+  if (entity && !entity.automatic && !entity.engulfed) window.Maneuvers?.begin(entity);
   const version = ++window.gameState.turnVersion;
   window.gameState.preparedSpellId = null;
   if (!entity) {
@@ -141,6 +141,20 @@ window.beginTurn = function() {
     window.renderSpellPanel();
     window.clearHighlight();
     window.updatePanel();
+    return;
+  }
+  if (entity.engulfed) {
+    const state = window.gameState;
+    state.activeEntityId = entity.id;
+    state.isSkippingTurn = true;
+    window.clearHighlight();
+    window.GelatinousCube.skip(entity);
+    window.updatePanel();
+    setTimeout(() => {
+      if (version !== state.turnVersion || state.activeEntityId !== entity.id) return;
+      window.GelatinousCube.finishSkip(entity);
+      window.endTurn();
+    }, 350);
     return;
   }
   if (entity.automatic) {
@@ -268,6 +282,7 @@ window.removeDefeatedEntities = function() {
     const entity = window.gameState.entities[i];
     if (entity.hp > 0) continue;
     const hidden = window.gameState.isHiddenFromPlayer?.(entity) ?? false;
+    window.GelatinousCube?.removeLinked(entity);
     window.battleLog?.removed(entity);
     window.stopCreatureAnimation?.(entity);
     window.removeCasterEffects(entity.id);

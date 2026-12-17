@@ -6,8 +6,10 @@
   let initiatives = new Map();
   let activeRootId = null;
   let activeId = null;
-  const alive = () => state().entities.filter(entity => entity.hp > 0);
-  const entityById = id => effects.get(id) ?? state().entities.find(entity => entity.id === id);
+  // Engulfing cubes keep their initiative without occupying or targeting a cell.
+  const participants = () => [...state().entities, ...(window.GelatinousCube?.bound.values() ?? [])];
+  const alive = () => participants().filter(entity => entity.hp > 0);
+  const entityById = id => effects.get(id) ?? participants().find(entity => entity.id === id);
   const initiative = entity => window.getEffectiveStat(entity, 'ini');
   const team = entity => state().isAlly(entity) ? 'ally' : 'enemy';
   const compareIds = (a, b) => a.id.localeCompare(b.id, 'en', { numeric: true })
@@ -127,6 +129,7 @@
   window.turnQueue = {
     reset() {
       effects.clear();
+      window.GelatinousCube?.reset();
       initiatives = new Map();
       activeRootId = null;
       activeId = null;

@@ -65,6 +65,7 @@
   }
 
   window.playCreatureDeath = function(entity, { hidden = false } = {}) {
+    if (entity.type === 'gelatinous-cube') return window.GelatinousCube.melt(entity, hidden);
     const config = window.CREATURE_TEMPLATES?.[entity.type]?.appearance?.death;
     if (!config || (!config.corpseSprites && config.mode !== 'dissolve' && config.mode !== 'animation')) return false;
     const position = { ...(entity.deathPosition ?? entity.position) };

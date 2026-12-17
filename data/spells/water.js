@@ -76,4 +76,12 @@ SPELL_SCHOOLS.water = [{
   isWaveStep: true, requiresEmptyCell: true, canCastOnAnyCell: true,
   iconPath: 'assets/homm2/spells/spell-wave-step.png',
   svg: `<svg viewBox="0 0 64 64" aria-hidden="true"><image href="assets/homm2/spells/spell-wave-step.png" width="64" height="64"/></svg>`
+}, {
+  id: 'summon-gelatinous-cube', name: 'Призвать желатиновый куб', abilityType: 'spell',
+  level: 2, magicSchool: 'water', description: 'Призывает Желатиновый куб.',
+  isShot: false, stackable: false, apCost: 4, maxCooldown: 5, maxUsesPerTurn: 1,
+  durationBase: 3, durationPerInt: 0, minRange: 1, range: 3, modifiable: false, noLOS: false,
+  isAOE: false, aoeSize: 1, target: 'none', isSummon: true, summonType: 'gelatinous-cube',
+  requiresEmptyCell: true, iconPath: 'assets/homm2/spells/spell-summon-gelatinous-cube.png',
+  svg: '<svg viewBox="0 0 64 64"><image href="assets/homm2/spells/spell-summon-gelatinous-cube.png" width="64" height="64"/></svg>'
 }];

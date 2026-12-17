@@ -154,6 +154,10 @@ window.applySpellEffect = function(spell, target, caster, deps, sparkTargets = n
     resolveStateSuppression, recalculateStateStats
   } = deps;
   let directTarget = entities.find(entity => entity.hp > 0 && keyOf(entity.position) === keyOf(target));
+  if (spell.isEngulf) {
+    window.GelatinousCube.engulf(caster, directTarget);
+    return;
+  }
   if (spell.isRaiseShield) {
     applySpellOnEntity(caster, {id: spell.id, name: spell.name, icon: spell.svg, duration: 1,
       casterId: caster.id, casterName: caster.name, description: spell.effectDescription });
@@ -504,6 +508,7 @@ window.applySpellEffect = function(spell, target, caster, deps, sparkTargets = n
 
 // Каждый id имеет явный обработчик; обработчики только запускают анимацию и завершают каст.
 const spellAnimationHandlers = {
+  engulf: ctx => window.GelatinousCube.roll(ctx.caster, ctx.caster.position, ctx.target, ctx.finishCast),
   'sword-strike': ctx => {
     window.playSwordStrikeAnimation(ctx.targetCell);
     ctx.setTimeout(ctx.finishCast, 400);

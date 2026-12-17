@@ -5,9 +5,9 @@ window.Webs = (() => {
   function sync(unit) {
     if (!unit || unit.hp <= 0) return;
     const rooted = unit.states.find(s => s.id === 'rooted');
-    if (has(unit.position)) {
+    if (has(unit.position) || window.GelatinousCube?.holds(unit)) {
       if (rooted) return;
-      // The surface owns the state, even when several different casters overlap.
+      // Webs and engulf share a single root until the last source disappears.
       const effect = { ...stateTypes.get('rooted'), appliedOrder: ++state.effectOrder };
       unit.states.push(effect);
       window.battleLog?.applied(unit, effect);

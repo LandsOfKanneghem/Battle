@@ -70,7 +70,13 @@
       aiCast(entity, invisibility, entity, version, () => runCombatAI(entity, version, turn));
       return;
     }
-    const action = window.planAIAction(entity);
+    const engulf = usableSpells(entity).find(spell => spell.isEngulf);
+    const victim = engulf && enemies().find(target => canAttackFrom(entity, engulf, target, entity.position));
+    if (victim) {
+      aiCast(entity, engulf, victim, version, () => finishAITurn(entity, version));
+      return;
+    }
+    const action = entity.type === 'gelatinous-cube' ? null : window.planAIAction(entity);
     if (action?.kind === 'move') {
       aiMove(entity, action.path, version, () => runCombatAI(entity, version, turn), false);
       return;
@@ -304,6 +310,8 @@
       window.battleLog?.failure(caster, spell);
       window.playFailureAnimation(cell);
       setTimeout(() => { if (current(caster, version)) onDone(); }, 0);
+    } else if (spell.isEngulf) {
+      window.GelatinousCube.roll(caster, caster.position, target.position, finish);
     } else if (spell.fearWPThreshold !== undefined) {
       setTimeout(() => { if (current(caster, version)) applyEffect(); }, 480);
       if (!window.playCreatureAttack?.(caster, target.position, finish, 'gaze')) setTimeout(finish, 960);

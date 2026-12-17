@@ -144,6 +144,7 @@
   }
 
   window.playCreatureWalk = function(entity, from, onDone) {
+    if (entity.type === 'gelatinous-cube') return window.GelatinousCube.roll(entity, from, entity.position, onDone);
     const state = play(entity, 'walk', from, entity.position, configFor(entity)?.stepDuration, onDone);
     if (!state) return false;
     const cells = window.gameState.cells, width = window.gameState.SIZE;

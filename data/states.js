@@ -193,6 +193,12 @@ stateTypes.set('all-around-vision', {
   icon: '<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="#192640" stroke="#efc673"/><path d="M3 16Q16 0 29 16Q16 32 3 16Z" fill="#f3e2be"/><circle cx="16" cy="16" r="6" fill="#229786"/><circle cx="16" cy="16" r="3"/></svg>'
 });
 
+stateTypes.set('petrification', {
+  id: 'petrification', name: 'Окаменение', description: 'Пропускает ход. Снимается заклинанием «Камень в плоть».',
+  duration: 1, mpBonus: 0, initiativeBonus: 0, overrides: [], neutralizes: [], blocks: [],
+  icon: '<svg viewBox="0 0 32 32"><path fill="#aca6ab" stroke="#483f48" d="M11 3L20 2L23 10L20 15L27 19L28 29H4L5 19L12 15L9 10Z"/><path stroke="#514b57" fill="none" d="M18 3L14 9L18 11L13 16M19 18L15 22L20 25L17 29"/></svg>'
+});
+
 // Состояние для «Привести в чувство». Источник сна задаётся отдельно.
 stateTypes.set('sleep', {
   id:'sleep', name:'Сон', tickOnTargetTurn:true, description:'Пропускает ход. Соседний союзник может привести в чувство.',

@@ -82,7 +82,7 @@ window.affectedCells = function(center, spell, caster, entities, obstacles, terr
   }
   const radius = Math.floor(spell.aoeSize / 2);
   if (spell.isDiamond) {
-    // D7: центр и клетки в манхэттенском радиусе 3, с обрезкой по краям поля.
+    // Ромб по манхэттенскому расстоянию. У D3 в зоне центр и четыре соседние клетки.
     for (let y = center.y - radius; y <= center.y + radius; y++) {
       for (let x = center.x - radius; x <= center.x + radius; x++) {
         if (Math.abs(x - center.x) + Math.abs(y - center.y) <= radius
@@ -445,6 +445,13 @@ window.applySpellEffect = function(spell, target, caster, deps, sparkTargets = n
         id: spell.stateId, duration, casterId: caster.id, casterName: caster.name
       });
     }
+  } else if (spell.removesState) {
+    if (directTarget && isAlly(directTarget) === isAlly(caster)) {
+      window.removeState(directTarget, spell.removesState);
+      if (!directTarget.states.some(s => s.id === spell.removesState)) {
+        directTarget.appliedEffects = directTarget.appliedEffects.filter(e => e.stateId !== spell.removesState);
+      }
+    }
   } else if (spell.stateId && !spell.appliesAreaState) {
     const recipient = entities.find(entity => entity.hp > 0 && keyOf(entity.position) === keyOf(target)
       && (spell.target !== 'ally' || isAlly(entity) === isAlly(caster)) && (spell.target !== 'enemy' || isAlly(entity) !== isAlly(caster)));
@@ -662,6 +669,8 @@ const spellAnimationHandlers = {
       () => ctx.setTimeout(ctx.finishCast, 0), ctx.spell);
     if (!window.playCreatureAttack?.(ctx.caster, ctx.target, release, 'throw')) release();
   },
+  'stone-to-flesh': ctx => window.playElementalCast(ctx),
+  'geyser': ctx => window.playElementalCast(ctx),
   'lightning-bolt': ctx => window.playElementalCast(ctx),
   'clay-ball': ctx => window.playElementalCast(ctx),
   'frost-ring': ctx => window.playElementalCast(ctx),

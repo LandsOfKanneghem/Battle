@@ -139,7 +139,8 @@
     damage(entity, amount, absorbed = 0, critical = false, parts = null) {
       const components = parts ?? [{ amount, damageType: 'other', kind: 'base' }];
       const base = components.find(part => part.kind === 'base') ?? components[0];
-      const terms = [base];
+      const terms = components.filter(part => part.kind === 'base');
+      if (!terms.length) terms.push(base);
       if (critical) terms.push({ amount: 0, damageType: base.damageType, kind: 'crit' });
       terms.push(...components.filter(part => part.kind === 'modifier'));
       const segments = [{ text: `${critical ? 'Критический удар!\n' : ''}${entity.name} получил урон: ` }];

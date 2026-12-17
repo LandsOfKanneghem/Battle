@@ -476,6 +476,26 @@ window.playElementalCast = function(ctx) {
       <path fill="#33ccff" d="M-34 18Q-6 8 -6 -9Q8 -33 22 -6Q3 -20 1 4L-8 12Z"/>
       <path fill="none" stroke="#dcffff" stroke-width="4" d="M-23 13Q-13 9 -7 -8T19 -10L13 -12L16 -4M-26 4L-20 1M-15 -12L-11 -17"/>
     </g>`, [{transform:travel(1)}, {transform:travel(0)}]);
+  } else if (spell.id === 'stone-to-flesh') {
+    for (let i = 0; i < 10; i++) {
+      const side = i % 2 ? 1 : -1;
+      sprite(`<path d="M${x + 7 * side} ${y - 14 + i * 3}l4 -3 4 5 -6 3Z" fill="#b9b1b2" stroke="#514d58"/>`,
+        [{transform:'translate(0,0)'}, {transform:`translate(${side*(12+i)}px,-10px)`,opacity:1},
+          {transform:`translate(${side*(23+i)}px,15px)`,opacity:0}]);
+    }
+  } else if (spell.id === 'geyser') {
+    duration = 540;
+    const { entities, obstacles, terrain, keyOf } = window.gameState;
+    const area = window.affectedCells(target, spell, caster, entities, obstacles, terrain, keyOf, SIZE, HEIGHT);
+    for (const p of area) {
+      const center = p.x === target.x && p.y === target.y;
+      sprite(`<g transform="translate(${p.x*48+24} ${p.y*48+33}) scale(${center ? 1 : .7})">
+        <path fill="#108cda" d="M-9 0Q-7 -32 -23 -25Q-17 -38 -6 -27Q-14 -55 0 -45Q12 -54 6 -29Q21 -43 23 -24Q10 -33 9 0Z"/>
+        <path fill="none" stroke="#bfffff" stroke-width="4" d="M0 0V-41M-4 -5Q-6 -33 -17 -29M4 -9Q8 -39 17 -31"/>
+        <path fill="#bd632f" stroke="#512718" d="M-20 -7l4 -10 6 4 -3 7ZM11 -20l4 -6 6 6 -8 3Z"/>
+      </g>`, [{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'translateY(0)'},{opacity:0,transform:'translateY(-9px)'}],
+        450, center ? 0 : 90);
+    }
   } else if (spell.id === 'lightning-bolt') {
     const bolt = 'M18 -164L-9 -101H6L-16 -57H4L-8 -21H3L0 0';
     sprite(`<g transform="translate(${x} ${y})" fill="none" stroke-linejoin="bevel">

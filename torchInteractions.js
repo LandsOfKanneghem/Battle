@@ -3,7 +3,7 @@ window.torchSpellState = function(spell, caster) {
   if (!spell || spell.isShot || spell.isSummon || spell.isTeleport) return null;
   if (spell.stateId === 'wet' || spell.isRain) return false;
   if (!(window.getSpellDamage(spell, caster) > 0)) return null;
-  if (spell.damageType === 'water') return false;
+  if (spell.damageType === 'water' || spell.pairedDamageType === 'water') return false;
   if (spell.damageType === 'fire') return true;
   return null;
 };

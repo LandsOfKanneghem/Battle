@@ -139,6 +139,11 @@ window.getWavePath = function(caster, target, spell) {
 };
 
 window.canTarget = function(target, spell) {
+  if (spell?.removesState) {
+    const state = window.gameState, caster = state.activeEntity();
+    return window.inSpellReach(target, spell) && state.entities.some(unit => unit.hp > 0
+      && state.isAlly(unit) === state.isAlly(caster) && state.keyOf(unit.position) === state.keyOf(target));
+  }
   if (spell?.isWaveStep) {
     const state = window.gameState, caster = state.activeEntity();
     return window.inSpellReach(target, spell) && state.canStop(target, caster, true)

@@ -173,7 +173,10 @@ window.showSpellTooltip = function(icon, spell) {
         : `${finalDamage} ${elements[spell.damageType] ?? spell.damageType}`;
       const isDamageModifiable = spell.damageBase !== undefined;
       const damageColor = showFormula || spell.fixedDamage ? '' : !isDamageModifiable ? '' : hasDebuff || isNonSpell && !window.getWeaponProficiency(spell,caster).strength ? '#ff4d4d' : '#4ade80';
-      addLine('Урон', damageText, damageColor);
+      if (spell.pairedDamageType) {
+        const amount = showFormula ? `(${damageText})` : finalDamage;
+        addLine('Урон', [spell.damageType, spell.pairedDamageType].map(type => `${amount} ${elements[type]}`).join(' + '), damageColor);
+      } else addLine('Урон', damageText, damageColor);
     }
   }
   if (spell.fearWPThreshold !== undefined) addLine('Эффект', `Страх на ${spell.durationBase} ход, если после урона WP < ${spell.fearWPThreshold}`);

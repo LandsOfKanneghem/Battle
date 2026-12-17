@@ -61,4 +61,21 @@ SPELL_SCHOOLS.earth = [{
   stateId: 'slowness', durationBase: 1, durationPerInt: 0, appliesAreaState: true,
   iconPath: 'assets/homm2/spells/spell-clay-ball.png',
   svg: `<svg viewBox="0 0 64 64" aria-hidden="true"><image href="assets/homm2/spells/spell-clay-ball.png" width="64" height="64"/></svg>`
+}, {
+  id: 'stone-to-flesh', name: 'Камень в плоть', abilityType: 'spell', level: 2, magicSchool: 'earth',
+  description: 'Снимает с союзной цели Окаменение.',
+  apCost: 3, maxCooldown: 4, maxUsesPerTurn: 1,
+  minRange: 1, range: 4, modifiable: false, noLOS: false,
+  target: 'ally', isAOE: false, aoeSize: 1, removesState: 'petrification',
+  iconPath: 'assets/homm2/spells/spell-stone-to-flesh.png',
+  svg: `<svg viewBox="0 0 64 64" aria-hidden="true"><image href="assets/homm2/spells/spell-stone-to-flesh.png" width="64" height="64"/></svg>`
+}, {
+  id: 'geyser', name: 'Гейзер', abilityType: 'spell', level: 2, magicSchool: 'earth',
+  description: 'Наносит урон землёй и водой всем целям в небольшой области.',
+  damageBase: 2, damagePerInt: 1, damageType: 'earth', pairedDamageType: 'water',
+  apCost: 3, maxCooldown: 2, maxUsesPerTurn: 1,
+  minRange: 1, range: 5, modifiable: false, noLOS: true,
+  target: 'any', isAOE: true, isDiamond: true, aoeSize: 3,
+  iconPath: 'assets/homm2/spells/spell-geyser.png',
+  svg: `<svg viewBox="0 0 64 64" aria-hidden="true"><image href="assets/homm2/spells/spell-geyser.png" width="64" height="64"/></svg>`
 }];

@@ -489,6 +489,8 @@ window.damageBreakdown = function(spell, entity, attacker = null, detailed = fal
   const hasModifier = spell.projectileType === 'sling-stone' && (attacker?.appliedEffects ?? [])
     .some(effect => effect.isEnchantStones && effect.duration > 0 && !effect.suppressed);
   const parts = [{ ...spell, kind: 'base' }, ...(spell.bonusDamage??[]).map(part=>({...part,kind:'modifier'}))];
+  // Обе стихии получают одну и ту же формулу до раздельного расчёта сопротивлений.
+  if (spell.pairedDamageType) parts.push({ damage: spell.damage, damageType: spell.pairedDamageType, kind: 'base' });
   if (hasModifier) parts.push({ damage: enchantment.damage, damageType: 'earth', kind: 'modifier' });
   const contributions = [];
   const defense = physicalDefense(spell, entity, attacker, block);

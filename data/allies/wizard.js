@@ -42,7 +42,7 @@ window.CREATURE_TEMPLATES['wizard'] = {
       'slow', 'dead-weight', 'enchant-stones', null, 'apply-old-age'],
     ['fire-shield', 'water-shield', 'earth-shield', 'air-shield', 'stone-skin',
       'fire-cube', 'lightning-bolt', 'clay-ball', 'frost-ring', 'wave-step',
-      'blazing-runes', 'cyclone', 'weightlessness', null, null,
+      'blazing-runes', 'cyclone', 'weightlessness', 'stone-to-flesh', 'geyser',
       null, null, null, null, null]
   ]
 };

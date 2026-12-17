@@ -102,6 +102,13 @@ svg, svg image, #creature-portrait { image-rendering: auto; }
 #battlefield img.obstacle { width: 48px; height: 48px; z-index: 2; image-rendering: pixelated; filter: none; }
 #battlefield svg.battle-creature, #battlefield img.obstacle { filter: brightness(var(--entity-lighting, 1)); }
 #battlefield svg.battle-creature:is(.entity-hover, .spell-target) { filter: brightness(var(--entity-lighting, 1)) url('#queue-entity-outline'); }
+/* The cube fills its tile. Its transparent core is not a hole in the silhouette. */
+#battlefield svg.battle-creature.gelatinous-cube:is(.entity-hover, .spell-target) {
+  filter: brightness(var(--entity-lighting, 1));
+  clip-path: none;
+  border-radius: 6px;
+  outline: 1px solid #ffff00;
+}
 #battlefield svg.battle-creature[data-animation='disappear'] { filter: brightness(var(--entity-lighting, 1)); }
 #battlefield svg.battle-creature.entity-dying { z-index: 2; filter: brightness(var(--entity-lighting, 1)); }
 #battlefield svg.battle-corpse {

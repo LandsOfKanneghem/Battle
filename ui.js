@@ -24,6 +24,8 @@ window.renderNextRoundQueue = function() {
   const ids = state.roundNumber > 0 && document.getElementById('defeat-overlay')?.hidden !== false
     ? window.turnQueue.preview() : [];
   const entries = ids.map(id => {
+    const effect = window.turnQueue.effect(id);
+    if (effect) return { id, name: effect.name, summon: true, portrait: effect.portrait, automatic: true };
     const entity = state.entities.find(entity => entity.id === id);
     return { id, name: entity.name, summon: entity.isSummon === true,
       portrait: window.CREATURE_TEMPLATES[entity.type].appearance.portrait };
@@ -44,6 +46,7 @@ window.renderNextRoundQueue = function() {
     portrait.alt = entry.name;
     portrait.draggable = false;
     slot.appendChild(portrait);
+    if (entry.automatic) return slot;
     slot.addEventListener('mouseenter', () => {
       nextRoundHoveredEntityId = entry.id;
       window.updatePanel();
@@ -534,7 +537,7 @@ window.updatePanel = function() {
   };
   window.renderEquipment?.(active?.tactics?.mode === 'gear' ? active : displayed);
   const facingArrow = {up:'↑', down:'↓', right:'→', left:'←'}[displayed?.facing] ?? '';
-  document.getElementById('character-name').textContent = displayed ? `${displayed.name} ${displayed.level} ур. ${facingArrow}` : '—';
+  document.getElementById('character-name').textContent = displayed ? `${displayed.name} ${displayed.level} ур. ${facingArrow}` : (window.turnQueue.effect(window.gameState.activeEntityId)?.name ?? '—');
   // Максимумы сравниваем со стартовыми; текущие AP/MP сохраняют подсветку бонуса хода.
   for (const [stat, label, bonus] of [['hp', 'HP'], ['wp', 'WP'], ['ap', 'AP', 'bonusAP'], ['mp', 'MP', 'bonusMP']]) {
     const element = document.getElementById(stat);

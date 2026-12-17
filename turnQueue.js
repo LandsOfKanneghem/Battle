@@ -1,11 +1,13 @@
 // Очередь текущего раунда. Призывы следуют за владельцем и не сравнивают свою INI.
 (() => {
   const state = () => window.gameState;
+  // Automatic effects share their owner's queue block, never the creature list.
+  const effects = new Map();
   let initiatives = new Map();
   let activeRootId = null;
   let activeId = null;
   const alive = () => state().entities.filter(entity => entity.hp > 0);
-  const entityById = id => state().entities.find(entity => entity.id === id);
+  const entityById = id => effects.get(id) ?? state().entities.find(entity => entity.id === id);
   const initiative = entity => window.getEffectiveStat(entity, 'ini');
   const team = entity => state().isAlly(entity) ? 'ally' : 'enemy';
   const compareIds = (a, b) => a.id.localeCompare(b.id, 'en', { numeric: true })
@@ -44,11 +46,12 @@
     });
   }
   function rootOf(entity) {
-    while (entity?.isSummon) entity = entityById(entity.ownerId);
+    while (entity?.isSummon || entity?.automatic) entity = entityById(entity.ownerId);
     return entity;
   }
   function block(root) {
-    return [root.id, ...alive().filter(entity => entity.isSummon && entity.ownerId === root.id)
+    const turns = [...effects.values()].filter(e => e.ownerId === root.id && e.remaining > 0);
+    return [root.id, ...turns.map(e => e.id), ...alive().filter(entity => entity.isSummon && entity.ownerId === root.id)
       .flatMap(entity => block(entity))];
   }
   function nextRoundIds() {
@@ -57,6 +60,7 @@
   }
   function prune() {
     const ids = new Set(alive().map(entity => entity.id));
+    for (const effect of effects.values()) if (ids.has(effect.ownerId)) ids.add(effect.id);
     state().turnOrderIds = state().turnOrderIds.filter(id => ids.has(id));
     if (!ids.has(activeId)) activeId = null;
   }
@@ -95,7 +99,7 @@
       // Сторону, которая раньше стояла в группе, определяем до любой перестановки.
       const previous = [...state().turnOrderIds];
       const locked = previous.slice(0, protectedLength());
-      const roots = previous.map(entityById).filter(entity => !entity.isSummon);
+      const roots = previous.map(entityById).filter(entity => !entity.isSummon && !entity.automatic);
       const blocks = new Map(roots.map(root => [root.id,
         previous.filter(id => rootOf(entityById(id))?.id === root.id)]));
       state().turnOrderIds = [...locked,
@@ -122,6 +126,7 @@
   }
   window.turnQueue = {
     reset() {
+      effects.clear();
       initiatives = new Map();
       activeRootId = null;
       activeId = null;
@@ -129,16 +134,52 @@
       state().turnOrderIds = [];
     },
     sync,
-    preview: nextRoundIds,
+    effect: id => effects.get(id),
+    preview() {
+      // The pending step this round already consumes one of the remaining moves.
+      return nextRoundIds().filter(id => !effects.has(id) ||
+        effects.get(id).remaining > Number(state().turnOrderIds.includes(id)));
+    },
+    addEffect(effect) {
+      effects.set(effect.id, effect);
+      const slot = document.createElement('div');
+      slot.className = 'turn-slot summon';
+      slot.title = effect.name;
+      slot.setAttribute('aria-label', effect.name);
+      slot.innerHTML = effect.icon;
+      state().turnSlots.set(effect.id, slot);
+      // Created during the owner's turn, before any of their summoned creatures.
+      let index = 0;
+      while (effects.get(state().turnOrderIds[index])?.ownerId === effect.ownerId) index++;
+      state().turnOrderIds.splice(index, 0, effect.id);
+      render();
+    },
+    removeEffect(id) {
+      effects.delete(id);
+      state().turnSlots.get(id)?.remove();
+      state().turnSlots.delete(id);
+      this.remove(id);
+    },
     activate() {
       const entity = next();
       if (entity) state().turnOrderIds.shift();
       activeId = entity?.id ?? null;
       activeRootId = rootOf(entity)?.id ?? null;
+      if (entity?.automatic) {
+        entity.remaining--;
+        const slot = state().turnSlots.get(entity.id);
+        slot.classList.add('active');
+        slot.setAttribute('aria-current', 'true');
+      }
       render();
       return entity;
     },
     finishTurn() {
+      if (effects.has(activeId)) {
+        const slot = state().turnSlots.get(activeId);
+        slot.classList.remove('active');
+        slot.setAttribute('aria-current', 'false');
+      }
       this.remove(state().activeEntityId);
     },
     remove(id) {

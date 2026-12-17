@@ -2,6 +2,7 @@
 window.Cyclones = (() => {
   const state = window.gameState;
   const storms = new Set();
+  let serial = 0;
 
   function draw(point) {
     const canvas = document.createElement('canvas');
@@ -84,12 +85,24 @@ window.Cyclones = (() => {
 
   function create(point, caster, spell, duration) {
     if (!canPlace(point, caster)) return;
-    const storm = { point: { ...point }, caster, spell, duration, hits: new Set(), sprite: draw(point) };
+    const storm = { point: { ...point }, caster, spell, hits: new Set(), sprite: draw(point) };
     storms.add(storm);
+    storm.turn = {
+      id: 'cyclone-' + (++serial), ownerId: caster.id, name: spell.name,
+      icon: spell.svg, portrait: spell.iconPath,
+      automatic: true, remaining: duration,
+      act() {
+        storm.point = nextStep(storm);
+        storm.sprite.move(storm.point);
+        for (const unit of state.entities) touch(storm, unit);
+      }
+    };
+    window.turnQueue.addEffect(storm.turn);
     for (const unit of state.entities) touch(storm, unit);
   }
 
   function remove(storm) {
+    window.turnQueue.removeEffect(storm.turn.id);
     storm.sprite.remove();
     storms.delete(storm);
   }
@@ -97,14 +110,12 @@ window.Cyclones = (() => {
   function tick(casterId) {
     for (const storm of storms) {
       if (storm.caster.id !== casterId) continue;
-      if (--storm.duration <= 0 || storm.caster.hp <= 0) {
+      if (storm.turn.remaining <= 0 || storm.caster.hp <= 0) {
         remove(storm);
         continue;
       }
-      storm.point = nextStep(storm);
-      storm.sprite.move(storm.point);
+      // Contacts reset with the caster, not on the automatic step after casting.
       storm.hits.clear();
-      for (const unit of state.entities) touch(storm, unit);
     }
   }
 

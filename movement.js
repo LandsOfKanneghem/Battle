@@ -133,7 +133,7 @@ window.beginTurn = function() {
   const entity = window.turnQueue.activate();
   window.gameState.maneuverBook = false;
   window.gameState.pendingConsumable = null;
-  if (entity) window.Maneuvers?.begin(entity);
+  if (entity && !entity.automatic) window.Maneuvers?.begin(entity);
   const version = ++window.gameState.turnVersion;
   window.gameState.preparedSpellId = null;
   if (!entity) {
@@ -141,6 +141,22 @@ window.beginTurn = function() {
     window.renderSpellPanel();
     window.clearHighlight();
     window.updatePanel();
+    return;
+  }
+  if (entity.automatic) {
+    const state = window.gameState;
+    state.activeEntityId = entity.id;
+    state.isSkippingTurn = true;
+    window.clearHighlight();
+    window.battleLog?.beginTurn(entity);
+    entity.act();
+    window.battleLog?.finishTurnStart();
+    if (state.entities.some(unit => unit.hp <= 0)) window.removeDefeatedEntities();
+    window.updatePanel();
+    // Keep the active portrait visible through the slide, even if its owner dies.
+    setTimeout(() => {
+      if (version === state.turnVersion && state.activeEntityId === entity.id) window.endTurn();
+    }, 450);
     return;
   }
   // Периодический урон Горения и Слабого яда срабатывает у цели, без отсчёта длительности.

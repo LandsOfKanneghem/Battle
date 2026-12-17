@@ -179,6 +179,13 @@ const FEAR = {
 };
 const stateTypes = new Map([[POLYMORPH_BAT.id, POLYMORPH_BAT], [FEAR.id, FEAR], [PHOTOPHOBIA.id, PHOTOPHOBIA], [SHADOW_INVISIBILITY.id, SHADOW_INVISIBILITY], [FLIGHT.id, FLIGHT], [DISARMED.id, DISARMED], [MAIMED.id, MAIMED], [WEAK_POISON.id, WEAK_POISON], [INVISIBILITY.id, INVISIBILITY], [SHARP_SHELL.id, SHARP_SHELL], [OLD_AGE.id, OLD_AGE], [LEVITATION.id, LEVITATION], [WATER_ENTITY.id, WATER_ENTITY], [SPEED.id, SPEED], [SLOWNESS.id, SLOWNESS], [FREEZE.id, FREEZE], [BURNING.id, BURNING], [WET.id, WET], [HEAVY.id, HEAVY], [LIGHT.id, LIGHT], [CHILL.id, CHILL], [ADRENALINE.id, ADRENALINE], [ADRENALINE_CRASH.id, ADRENALINE_CRASH], [WEAKNESS.id, WEAKNESS], [EXHAUSTION.id, EXHAUSTION], [VIGOR.id, VIGOR], [BLEEDING.id, BLEEDING]]);
 
+stateTypes.set('rooted', {
+  id: 'rooted', name: 'Путы', permanent: true, unremovable: true, blocksMovement: true,
+  description: 'Пока под ногами Паутина, нельзя тратить ОП, перемещаться или быть перемещённым.',
+  duration: 0, mpBonus: 0, initiativeBonus: 0, suppressed: false, overrides: [], neutralizes: [], blocks: [],
+  icon: '<svg viewBox="0 0 64 64"><image href="assets/homm2/states/state-rooted.png" width="64" height="64"/></svg>'
+});
+
 stateTypes.set('all-around-vision', {
   id: 'all-around-vision', name: 'Круговой обзор', permanent: true, innate: true, duration: 0,
   description: 'Защищает от атак со спины и затрудняет обход со всех четырёх сторон. Не действует при беспомощности.',
@@ -195,6 +202,7 @@ stateTypes.set('sleep', {
 
 // Дополнительные связи, заданные специальными правилами боя, а не массивами overrides/blocks.
 const STATE_INTERACTION_NOTES = {
+  rooted: ['Путы спадают, когда Паутина исчезает. Урон огнём сжигает её в задетой клетке.'],
   disarmed: ['Запрещает атаки надетым оружием, Рывок, Калечащий удар и Обезоруживание. Смена оружия не снимает запрет.',
     'Приостанавливает эффекты Фехтования. Не блокирует врождённые атаки и заклинания.'],
   adrenaline: [

@@ -199,6 +199,7 @@ window.tickTemporaryBonuses = function(entity, casterId) {
 };
 
 window.tickCasterEffects = function(casterId) {
+  window.Webs?.tick(casterId);
   // Общая точка отсчёта: эффекты источника на всех целях и эффекты личного хода.
   for (const target of window.gameState.entities) {
     // Сначала тикают старые состояния. Новый откат не теряет ход в этом же проходе.
@@ -239,6 +240,7 @@ window.tickCasterEffects = function(casterId) {
 };
 
 window.removeCasterEffects = function(casterId) {
+  window.Webs?.tick(casterId, true);
   for (const target of window.gameState.entities) {
     if (target.isSummon && target.ownerId === casterId && target.hp > 0) {
       window.battleLog?.markDisappearance(target);
@@ -368,7 +370,10 @@ window.getSpellDamage = function(spell, caster, movementCells = 0) {
   return spell.id === 'slashing-strike' ? Math.floor(damage * 1.25) : damage;
 };
 
-window.isJumpBlocked = (spell, caster) => !!spell?.isJump && !!caster && window.hasActiveState(caster, 'heavy');
+window.isRooted = entity => !!entity && (window.hasActiveState(entity, 'rooted') || !!window.Webs?.has(entity.position));
+window.isJumpBlocked = (spell, caster) => !!caster && !!spell && (
+  (spell.isJump && window.hasActiveState(caster, 'heavy'))
+  || ((spell.isTeleport || spell.isCharge || spell.isJump) && window.isRooted(caster)));
 
 window.getSpellDuration = function(spell, caster) {
   if (spell.durationBase !== undefined && caster) {
@@ -514,6 +519,7 @@ window.spellDamage = function(spell, entity, attacker = null) {
 };
 
 window.applyDamage = function(spell, entity, attacker = null) {
+  window.Webs?.burn(spell, [entity.position]);
   if (isFrozen(entity)) return; // Не расходуем ни HP, ни ES, ни бонусы защиты.
   if (spell.damageType === 'water' && entity.states.some(state => state.id === 'water-entity' && !state.suppressed)) return;
   const wasAlive = entity.hp > 0;

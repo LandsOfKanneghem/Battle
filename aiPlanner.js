@@ -22,7 +22,7 @@
   const los = (from, to, world) => window.checkLOS(from, to, world.actor.id, occupants(world));
   const land = (point, world) => !world.map.isWater(world.map.terrain.get(world.map.keyOf(point)));
   const landing = (point, world) => land(point, world) && free(point, world);
-  const traversable = (point, world) => free(point, world) || (world.map.isFlying(world.actor)
+  const traversable = (point, world) => free(point, world) || (!window.Webs?.has(point) && world.map.isFlying(world.actor)
     && point.x >= 0 && point.x < world.map.SIZE && point.y >= 0 && point.y < world.map.HEIGHT
     && Number.isFinite(world.map.entryCost(point, world.actor)));
   function canAttack(world, spell) {
@@ -66,6 +66,7 @@
       const node = open.shift();
       if (nodes.get(key(node)) !== node) continue;
       if (landing(node.point, world)) results.push(node);
+      if (window.isRooted(actor) || window.Webs?.has(node.point)) continue;
       for (const [dx, dy] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) {
         const point = { x: node.point.x + dx, y: node.point.y + dy };
         if (!traversable(point, world)) continue;

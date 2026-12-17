@@ -8,6 +8,8 @@ window.gameState = {
   corpses: [],
   cells: [],
   terrain: new Map(),
+  webs: new Map(),
+  terrainCanvas: null,
   mapType: 'surface',
   lighting: null,
   battleMap: null,
@@ -86,7 +88,7 @@ window.gameState = {
       && other.position.x === x && other.position.y === y),
   // Flight bypasses occupants, never terrain walls, void or map bounds.
   canTraverse(point, entity = gameState.activeEntity(), ignoreHidden = false) {
-    return gameState.isFree(point, entity, ignoreHidden) || (gameState.isFlying(entity)
+    return gameState.isFree(point, entity, ignoreHidden) || (!gameState.webs.has(gameState.keyOf(point)) && gameState.isFlying(entity)
       && point.x >= 0 && point.x < gameState.SIZE && point.y >= 0 && point.y < gameState.HEIGHT
       && Number.isFinite(gameState.entryCost(point, entity)));
   },

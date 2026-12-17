@@ -10,7 +10,7 @@ window.scheduleBattleStep = function() {
 };
 
 window.buildPath = function(start, target, entity = window.gameState.activeEntity()) {
-  if (!window.gameState.canTraverse(start, entity, true) || !window.gameState.canStop(target, entity, true)) return null;
+  if (window.isRooted(entity) || !window.gameState.canTraverse(start, entity, true) || !window.gameState.canStop(target, entity, true)) return null;
   const heuristic = (point) => Math.abs(point.x - target.x) + Math.abs(point.y - target.y);
   const open = [{ ...start, g: 0, h: heuristic(start), parent: null, axis: null, turn: 0 }];
   const bestCost = new Map([[window.gameState.keyOf(start), 0]]);
@@ -99,6 +99,8 @@ window.takeStep = function() {
   if (!window.CREATURE_TEMPLATES[mover.type]?.appearance?.animations) window.facePoint(mover, next);
   mover.position = window.gameState.stepQueue.shift();
   mover.mp -= stepCost;
+  window.Webs?.sync(mover);
+  if (window.isRooted(mover)) window.gameState.stepQueue = [];
   if (mover.tactics) mover.tactics.spentMP = true;
   window.renderPosition();
   function finishStep(animated) {

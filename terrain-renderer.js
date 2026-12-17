@@ -149,6 +149,24 @@
     const lit = litCanvas.getContext('2d');
     lit.imageSmoothingEnabled = false;
     const paintedBrightness = Array(COLUMNS * ROWS).fill(null);
+    let webs;
+    let covered = new Set();
+    litCanvas.setWebs = (cells, currentLighting) => {
+      // On removal, keep the existing strands in neighbouring cells in place.
+      const next = new Set(cells.keys());
+      if ([...next].some(key => !covered.has(key))) {
+        webs = window.WebLayer.render(cells, COLUMNS, ROWS, TILE_SIZE);
+        paintedBrightness.fill(null);
+      } else {
+        for (const key of covered) if (!next.has(key)) {
+          const [x, y] = key.split(',').map(Number);
+          paintedBrightness[y * COLUMNS + x] = null;
+        }
+        if (!next.size) webs = null;
+      }
+      covered = next;
+      litCanvas.repaintLighting(currentLighting);
+    };
     litCanvas.repaintLighting = currentLighting => {
       for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLUMNS; x++) {
         const index = y * COLUMNS + x;
@@ -159,6 +177,8 @@
         lit.clearRect(x * TILE_SIZE, y * TILE_SIZE, TILE_SIZE, TILE_SIZE);
         lit.filter = brightness === 1 ? 'none' : `brightness(${brightness})`;
         lit.drawImage(canvas, x * TILE_SIZE, y * TILE_SIZE, TILE_SIZE, TILE_SIZE,
+          x * TILE_SIZE, y * TILE_SIZE, TILE_SIZE, TILE_SIZE);
+        if (webs && covered.has(`${x},${y}`)) lit.drawImage(webs, x * TILE_SIZE, y * TILE_SIZE, TILE_SIZE, TILE_SIZE,
           x * TILE_SIZE, y * TILE_SIZE, TILE_SIZE, TILE_SIZE);
         paintedBrightness[index] = brightness;
       }

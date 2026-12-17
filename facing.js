@@ -26,6 +26,7 @@
 
   // Only walking sideways from a cardinally adjacent, controlled cell costs extra.
   window.gameState.stepCost = function(from, to, mover, units = this.entities) {
+    if (window.Webs?.has(from) || window.isRooted(mover)) return Infinity;
     const terrain = this.entryCost(to, mover);
     const controlled = units.some(enemy => {
       const dx = from.x - enemy.position.x, dy = from.y - enemy.position.y;

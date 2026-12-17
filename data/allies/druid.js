@@ -26,7 +26,7 @@ window.CREATURE_TEMPLATES.druid = {
   spells: SPELL_SCHOOLS.nature,
   spellPages: [
     ['summon-wolf', null, null, null, null,
-      'summon-black-wolf', null, null, null, null,
+      'summon-black-wolf', 'create-web', null, null, null,
       'summon-bear', null, null, null, null,
       null, null, null, null, null]
   ]

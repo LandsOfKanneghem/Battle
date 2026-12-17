@@ -89,6 +89,7 @@ window.inSpellReach = function(target, spell) {
     && window.gameState.terrain.get(window.gameState.keyOf(target)) !== 'void'
     // Даже без LOS ящик в самой целевой клетке остаётся недопустимым.
     && (spell.isHeal || !window.gameState.obstacles.has(window.gameState.keyOf(target)))
+    && (!spell.createsWeb || window.WebLayer.isGround(window.gameState.terrain.get(window.gameState.keyOf(target))))
     && !((spell.isSummon || spell.isTeleport) && window.gameState.isWater(window.gameState.terrain.get(window.gameState.keyOf(target))))
     && distance >= (spell.isHeal ? 0 : (spell.minRange ?? 1)) && distance <= window.effectiveSpellRange(spell, caster)
     && (distance === 0 || spell.noLOS === true || (spell.isShot && window.hasSkyShotBuff(caster)) || window.checkLOS(caster.position, target));
@@ -98,6 +99,7 @@ window.inSpellReach = function(target, spell) {
 // entities позволяет превью и ИИ работать без знания о невидимых противниках.
 window.getChargeRoute = function(caster, target, entities = window.gameState.entities) {
   const state = window.gameState;
+  if (window.isRooted(caster)) return null;
   const dx = target.x - caster.position.x, dy = target.y - caster.position.y;
   if ((!dx && !dy) || (dx && dy)) return null;
   const sx = Math.sign(dx), sy = Math.sign(dy), path = [];
@@ -111,6 +113,7 @@ window.getChargeRoute = function(caster, target, entities = window.gameState.ent
       return { path, blocked: true };
     }
     path.push(point);
+    if (window.Webs?.has(point) && step < Math.abs(dx) + Math.abs(dy) - 1) return { path, blocked: true };
   }
   const end = path.at(-1) ?? caster.position;
   return { path, blocked: state.isWater(state.terrain.get(state.keyOf(end))) };

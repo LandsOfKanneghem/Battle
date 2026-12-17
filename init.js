@@ -8,7 +8,7 @@
 
   window.validateBattleMap = function(data) {
     const state = window.gameState;
-    if (data?.format !== 'kanneghem-map' || ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].includes(data.version)) {
+    if (data?.format !== 'kanneghem-map' || ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13].includes(data.version)) {
       throw new Error('Неподдерживаемый формат или версия карты.');
     }
     if (data.width !== state.SIZE || data.height !== state.HEIGHT) throw new Error('Размер карты должен быть 12×12.');
@@ -72,7 +72,9 @@
     if (normalizedObjects.some(object => !window.MapObjects.TYPES[object.type].blocking)) {
       lighting.torchCells = window.MapObjects.illuminated({ mapType, tiles: content.tiles, objects: normalizedObjects });
     }
-    return { mapType, wallStyles, lighting, tiles: content.tiles.map(row => [...row]), mobs: normalizedMobs, objects: normalizedObjects };
+    const webs = content.webs === undefined ? new Set()
+      : window.WebLayer.read(content.webs, content.tiles, normalizedObjects, window.MapObjects.TYPES);
+    return { mapType, wallStyles, lighting, webs, tiles: content.tiles.map(row => [...row]), mobs: normalizedMobs, objects: normalizedObjects };
   };
 
   function createTurnSlot(entity) {
@@ -201,6 +203,7 @@
     }
     window.preparePartyOrder(state.entities);
     window.battleLog?.reset();
+    window.Webs.reset(map.webs, terrainCanvas);
     window.renderPosition();
     window.renderSpellPanel();
     window.updatePanel();

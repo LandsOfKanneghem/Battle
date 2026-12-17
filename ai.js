@@ -82,7 +82,7 @@
       positionSpectralCaster(entity, version, turn);
       return;
     }
-    if (entity.mp <= 0) { finishAITurn(entity, version); return; }
+    if (entity.mp <= 0 || window.isRooted(entity)) { finishAITurn(entity, version); return; }
     const sorted = enemies().sort((a, b) => manhattan(entity.position, a.position) - manhattan(entity.position, b.position));
     // Планируем по всей доступной области, даже если обход займёт несколько ходов.
     const reachable = reachablePositions(entity);
@@ -116,7 +116,7 @@
     const strike = entity.availableSpells.find(spell => spell.id === 'spectral-strike');
     const targets = enemies().sort((a, b) => manhattan(entity.position, a.position) - manhattan(entity.position, b.position)
       || a.id.localeCompare(b.id));
-    if (entity.mp <= 0) { finishAITurn(entity, version); return; }
+    if (entity.mp <= 0 || window.isRooted(entity)) { finishAITurn(entity, version); return; }
     // Позицию для следующей атаки выбираем и после исчерпания ОД/лимита кастов.
     const reachable = reachablePositions(entity);
     const shade = reachable.filter(node => node.cost <= entity.mp && !state().isFullyLit(node.point));
@@ -182,7 +182,7 @@
     while (open.length) {
       open.sort((a, b) => a.cost - b.cost);
       const node = open.shift();
-      if (nodes.get(keyOfNode(node)) !== node) continue;
+      if (nodes.get(keyOfNode(node)) !== node || window.Webs?.has(node.point)) continue;
       for (const [dx, dy] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) {
         const point = { x: node.point.x + dx, y: node.point.y + dy };
         if (!state().canTraverse(point, entity, true)) continue;
@@ -236,6 +236,7 @@
       if (!window.CREATURE_TEMPLATES[entity.type]?.appearance?.animations) window.facePoint(entity, next);
       entity.position = { ...next };
       entity.mp -= cost;
+      window.Webs?.sync(entity);
       index++;
       window.renderPosition();
       window.updatePanel();
@@ -246,7 +247,7 @@
         if (!current(entity,version)) return;
         // Дальнобойное существо останавливается, как только появляется доступная атака.
         const onLand = state().canStop(next, entity);
-        if (index >= path.length || (stopForAttack && onLand && availablePairs(entity).length)) finishMove(onDone);
+        if (window.isRooted(entity) || index >= path.length || (stopForAttack && onLand && availablePairs(entity).length)) finishMove(onDone);
         else if (animated) step();
         else setTimeout(step, state().STEP_MS);
       }

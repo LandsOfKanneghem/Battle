@@ -41,6 +41,7 @@
       respond(victim,attacker);
   }
   function entered(mover) {
+    window.Webs?.sync(mover);
     for (const e of state.entities) {
       if (mover.hp <= 0) break;
       const r = e.tactics?.reaction;
@@ -51,7 +52,7 @@
   function displace(unit,landing) {
     // Forced moves are straight, or a single diagonal step. Resolve each crossed tile.
     const dx = Math.sign(landing.x-unit.position.x), dy = Math.sign(landing.y-unit.position.y);
-    while (unit.hp > 0 && state.keyOf(landing) !== state.keyOf(unit.position)) {
+    while (unit.hp > 0 && !window.isRooted(unit) && state.keyOf(landing) !== state.keyOf(unit.position)) {
       unit.position = {x:unit.position.x + (unit.position.x === landing.x ? 0 : dx),
         y:unit.position.y + (unit.position.y === landing.y ? 0 : dy)};
       entered(unit);

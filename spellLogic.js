@@ -95,13 +95,14 @@ window.affectedCells = function(center, spell, caster, entities, obstacles, terr
       if (x >= 0 && x < SIZE && y >= 0 && y < HEIGHT) points.push({ x, y });
     }
   }
-  return points;
+  return spell.createsWeb ? points.filter(p => window.WebLayer.isGround(terrain.get(keyOf(p)))
+    && !obstacles.has(keyOf(p))) : points;
 };
 
 // Shield Bash has immutable cardinal range 1; stop before every solid obstacle.
 window.getShieldBashDestination = function(caster, target, entities = window.gameState.entities) {
   const state = window.gameState;
-  if (window.hasActiveState(target, 'heavy')) return { ...target.position };
+  if (window.isRooted(target) || window.hasActiveState(target, 'heavy')) return { ...target.position };
   const dx = target.position.x - caster.position.x, dy = target.position.y - caster.position.y;
   if (Math.abs(dx) + Math.abs(dy) !== 1) return { ...target.position };
   const next = { x: target.position.x + dx, y: target.position.y + dy }, key = state.keyOf(next);
@@ -113,7 +114,7 @@ window.getShieldBashDestination = function(caster, target, entities = window.gam
 
 // Ось фиксируется по исходному положению; диагональ сдвигается на одну клетку.
 window.getTonguePullDestination = function(caster, target, entities = window.gameState.entities) {
-  if (window.hasActiveState(target, 'heavy')) return { ...target.position };
+  if (window.isRooted(target) || window.hasActiveState(target, 'heavy')) return { ...target.position };
   const state = window.gameState;
   const dx = caster.position.x - target.position.x;
   const dy = caster.position.y - target.position.y;
@@ -134,6 +135,7 @@ window.getTonguePullDestination = function(caster, target, entities = window.gam
     // Диагональный шаг допускает обход одного препятствия, но не проход между двумя.
     if (diagonal && blocked({ x: next.x, y: point.y }) && blocked({ x: point.x, y: next.y })) break;
     point = next;
+    if (window.Webs?.has(point)) break;
   }
   return point;
 };
@@ -190,8 +192,9 @@ window.applySpellEffect = function(spell, target, caster, deps, sparkTargets = n
   // Фиксируем срок один раз до эффектов: собственный бафф INT от Часа силы его не меняет.
   const duration = window.getSpellDuration(spell, caster);
   const effectArea = affectedCells(target, spell, caster, entities, obstacles, terrain, keyOf, SIZE, HEIGHT);
-  // Без существа выстрел действует только на факелы; броска уклонения нет.
+  // На пустой клетке учитываем поверхность и факелы без броска уклонения.
   if (spell.isShot && !directTarget) {
+    window.Webs?.burn(adjustedSpell, effectArea);
     window.applyTorchSpell?.(effectArea, spell, caster);
     return;
   }
@@ -207,6 +210,7 @@ window.applySpellEffect = function(spell, target, caster, deps, sparkTargets = n
     return;
   }
   window.applyTorchSpell?.(effectArea, spell, caster);
+  window.Webs?.burn(adjustedSpell, effectArea);
   if (spell.fearWPThreshold !== undefined) {
     if (directTarget && isAlly(directTarget) !== isAlly(caster)) {
       applyDamage(adjustedSpell, directTarget, caster);
@@ -217,7 +221,9 @@ window.applySpellEffect = function(spell, target, caster, deps, sparkTargets = n
     window.ManeuverReactions?.counter(directTarget,caster,spell);
     return;
   }
-  if (spell.isSummon) {
+  if (spell.createsWeb) {
+    window.Webs.create(effectArea, caster.id, duration);
+  } else if (spell.isSummon) {
     const creature = window.createCreature(spell.summonType ?? 'lake-spirit', target);
     // Призыв управляется владельцем и наследует его сторону.
     creature.isSummon = true;
@@ -228,6 +234,7 @@ window.applySpellEffect = function(spell, target, caster, deps, sparkTargets = n
     creature.summonDuration = creature.permanentSummon ? null : duration;
     entities.push(creature);
     window.battleLog?.summoned(caster, creature);
+    window.Webs?.sync(creature);
     const gameState = window.gameState;
     const slot = document.createElement('div');
     slot.className = 'turn-slot';
@@ -258,6 +265,7 @@ window.applySpellEffect = function(spell, target, caster, deps, sparkTargets = n
   } else if (spell.isTeleport) {
     if (caster) {
       caster.position = { x: target.x, y: target.y };
+      window.Webs?.sync(caster);
       if (spell.isJump) window.ManeuverReactions?.entered(caster);
       renderPosition(); // Мгновенное перемещение без шагов и расхода MP.
     }
@@ -350,7 +358,7 @@ window.applySpellEffect = function(spell, target, caster, deps, sparkTargets = n
       const destination = { x: target.x + 2 * direction.x, y: target.y + 2 * direction.y };
       const victim = entities.find(entity => entity.hp > 0 && keyOf(entity.position) === keyOf(source));
       // Тяжесть блокирует только толчок: обычная ходьба остаётся доступной.
-      if (!victim || victim.states.some(state => state.id === 'heavy' && !state.suppressed
+      if (!victim || window.isRooted(victim) || victim.states.some(state => state.id === 'heavy' && !state.suppressed
         && (state.duration > 0 || state.permanent || state.innate)) || destination.x < 0 || destination.x >= SIZE || destination.y < 0 || destination.y >= HEIGHT
         || obstacles.has(keyOf(destination)) || terrain.get(keyOf(destination)) === 'void'
         || gameState.isWater(terrain.get(keyOf(destination)))
@@ -868,7 +876,7 @@ window.castSpell = function(targetCell, deps) {
   const handler = spellAnimationHandlers[spell.id];
   if (handler) {
     handler(ctx);
-  } else if (spell.isRaiseShield) {
+  } else if (spell.isRaiseShield || spell.createsWeb) {
     setTimeout(finishCast, 0);
   } else if (spell.consumableCast) {
     spellAnimationHandlers['fire-cube'](ctx);

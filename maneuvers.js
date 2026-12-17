@@ -55,6 +55,8 @@
     if (e.maneuverPoints < m.om) return 'Недостаточно очков манёвров';
     if (m.ap === 'all' && (t.spentAP || e.ap <= 0)) return 'Нужны все ОД';
     if (e.ap < cost(e,m)) return 'Недостаточно ОД';
+    if (window.isRooted(e) && (m.id === 'leap' || m.id === 'swap')) return 'Путы не дают перемещаться';
+    if (e.mp > 0 && window.isRooted(e) && (stance(m.id) || m.id === 'gear')) return 'Путы не дают тратить ОП';
     if (stance(m.id) && t.spentMP) return 'В этом ходу уже потрачены ОП';
     if (m.id === 'leap' && window.hasActiveState(e,'heavy')) return 'Нельзя прыгать';
     if (m.id === 'swap' && !canSwap(e)) return 'Перемещение невозможно';
@@ -76,7 +78,7 @@
     if (!e || p.x < 0 || p.y < 0 || p.x >= state.SIZE || p.y >= state.HEIGHT) return false;
     const d = distance(e.position,p), unit = at(p);
     if (m.id === 'leap') {
-      if (d < m.minRange || d > m.range || !state.canStop(p,e,true)) return false;
+      if (window.isRooted(e) || d < m.minRange || d > m.range || !state.canStop(p,e,true)) return false;
       if (d === 1) return true;
       return intermediate(e.position,p).some(q => state.isFree(q,e,true));
     }
@@ -146,7 +148,7 @@
         // Do not disclose invisible occupants while highlighting possible destinations.
         if (!state.canStop(p,e) || distance(e.position,p) === 2 && !intermediate(e.position,p).some(q => state.isFree(q,e)))
           window.battleLog.blocked();
-        else { e.position = {...p}; window.renderPosition(); }
+        else { e.position = {...p}; window.Webs?.sync(e); window.renderPosition(); }
         break;
       case 'swap':
         [e.position,target.position] = [target.position,e.position];

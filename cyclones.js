@@ -47,7 +47,7 @@ window.Cyclones = (() => {
 
   function canPlace(p, caster, ignoreHidden = false) {
     const key = state.keyOf(p);
-    return passable(p) && !window.BlazingRunes.has(p)
+    return passable(p)
       && !state.entities.some(e => e.hp > 0 && state.keyOf(e.position) === key
         && !(ignoreHidden && state.isHiddenFrom(e, caster)));
   }

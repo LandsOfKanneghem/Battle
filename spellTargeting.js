@@ -89,6 +89,7 @@ window.inSpellReach = function(target, spell) {
     && window.gameState.terrain.get(window.gameState.keyOf(target)) !== 'void'
     // Даже без LOS ящик в самой целевой клетке остаётся недопустимым.
     && (spell.isHeal || !window.gameState.obstacles.has(window.gameState.keyOf(target)))
+    && (!spell.isRune || window.BlazingRunes.canPlace(target))
     && (!spell.createsWeb || window.WebLayer.isGround(window.gameState.terrain.get(window.gameState.keyOf(target))))
     && !((spell.isSummon || spell.isTeleport) && window.gameState.isWater(window.gameState.terrain.get(window.gameState.keyOf(target))))
     && distance >= (spell.isHeal ? 0 : (spell.minRange ?? 1)) && distance <= window.effectiveSpellRange(spell, caster)
@@ -211,13 +212,13 @@ window.highlightSpellRange = function(center = null) {
         entity.svg?.classList?.add('spell-target');
       }
     }
-    window.highlightTorchChanges?.(area, spell, window.gameState.activeEntity());
+    if (!spell.isRune) window.highlightTorchChanges?.(area, spell, window.gameState.activeEntity());
     window.showEffectPreview(area, spell, center);
   }
 };
 
 window.showEffectPreview = function(area, spell, center = area[0]) {
-  if (!window.altHeld) return;
+  if (!window.altHeld || spell.isRune) return;
   // Бейдж нужен только для урона; дальность и зона подсвечиваются отдельно.
   if (spell.damageBase === undefined && !(spell.damage > 0)) return;
   const caster = window.gameState.activeEntity();

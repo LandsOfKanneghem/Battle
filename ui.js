@@ -165,7 +165,7 @@ window.showSpellTooltip = function(icon, spell) {
       const fencingFormula = window.getFencingDamageCoefficient(spell, caster) ? ' + 0.5*ATT' : '';
       const damageText = showFormula && spell.isShieldBash ? 'AC щита'
         : showFormula && spell.id === 'slashing-strike' ? `125% × (${spell.damageBase} + ${strCoefficient}*STR${fencingFormula})`
-        : showFormula ? (isNonSpell ? `${spell.damageBase} + ${strCoefficient}*STR${fencingFormula}`
+        : showFormula && !spell.isRune ? (isNonSpell ? `${spell.damageBase} + ${strCoefficient}*STR${fencingFormula}`
         : spell.damagePerCha !== undefined ? `${spell.damageBase} + ${spell.damagePerCha}*CHA` : `${spell.damageBase} + ${spell.damagePerInt ?? 0}*INT`)
         : `${finalDamage} ${elements[spell.damageType] ?? spell.damageType}`;
       const isDamageModifiable = spell.damageBase !== undefined;
@@ -234,7 +234,10 @@ window.showSpellTooltip = function(icon, spell) {
     } else if (spell.bleedDuration !== undefined) addLine('Длительность', spellTurnLabel(spell.bleedDuration));
   }
   addLine('КД', spell.maxCooldown === 0 ? 'отсутствует' : spellTurnLabel(spell.maxCooldown));
-  if (spell.maxUsesPerBattle !== undefined) {
+  if (spell.isRune) {
+    addLine('Раз в ход', spell.maxUsesPerTurn);
+    addLine('Запас', `${spell.maxUsesPerBattle} руны`);
+  } else if (spell.maxUsesPerBattle !== undefined) {
     addLine('Раз за бой', spell.maxUsesPerBattle);
   } else if (spell.maxUsesPerTurn > 1) {
     addLine('Раз в ход', spell.maxUsesPerTurn);
@@ -248,7 +251,7 @@ window.showSpellTooltip = function(icon, spell) {
   const rangeColor = window.shiftHeld || !spell.modifiable ? ''
     : finalRange > spell.range ? '#4ade80' : finalRange < spell.range ? '#ff4d4d' : '';
   addLine('Дальность', `${range} [${spell.modifiable ? 'изменяемая' : 'неизменяемая'}]${spell.rangeShape === 'square' ? ' [включая диагональ]' : ''}${spell.isCharge || spell.isWaveStep ? ' [прямая линия]' : ''}`, rangeColor);
-  const areaLabel = spell.isRing ? `кольцо D${spell.aoeSize}` : spell.isWaveStep ? 'пустая клетка'
+  const areaLabel = spell.isRune ? 'проходимая клетка' : spell.isRing ? `кольцо D${spell.aoeSize}` : spell.isWaveStep ? 'пустая клетка'
     : spell.isGlobal ? 'вся карта' : spell.isCone ? `конус D${spell.aoeSize}` : spell.isDiamond ? `ромб D${spell.aoeSize}` : spell.aoeSize === 1 ? '1 клетка' : `квадрат D${spell.aoeSize}`;
   addLine('АОЕ', areaLabel);
   addLine('Цель', spell.isWaveStep ? 'враги' : spell.id === 'lake-spirit' ? 'незанятая клетка суши'

@@ -65,4 +65,12 @@ SPELL_SCHOOLS.fire = [{
   expert: { maxCooldown: 1, range: 5, shieldAmount: 5 },
   isElementalShield: true, target: 'ally', shieldAmount: 2, effectValuePerLvl: 0.25,
   svg: `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M7 19 Q1 10 12 2 L16 11 L25 1 L28 12 L36 7 Q41 25 26 35 H13 Z" fill="#f65a25"/><path d="M9 15 L20 10 L31 15 L29 28 Q26 34 20 37 Q14 34 11 28 Z" fill="#6d3f27" stroke="#ffce68" stroke-width="2"/><path d="M20 15 L17 23 H23 L20 31" fill="none" stroke="#ffe3a0" stroke-width="2"/></svg>`
+}, {
+  id: 'blazing-runes', name: 'Пылающие руны', abilityType: 'spell', level: 2, magicSchool: 'fire',
+  description: '', isRune: true, target: 'none', isAOE: false, aoeSize: 1,
+  damageBase: 8, fixedDamage: true, damageType: 'fire',
+  apCost: 2, maxCooldown: 1, maxUsesPerTurn: 1, maxUsesPerBattle: 2,
+  minRange: 1, range: 4, modifiable: false, noLOS: false,
+  iconPath: 'assets/homm2/spells/spell-blazing-runes.png',
+  svg: `<svg viewBox="0 0 64 64" aria-hidden="true"><image href="assets/homm2/spells/spell-blazing-runes.png" width="64" height="64"/></svg>`
 }];

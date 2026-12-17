@@ -167,7 +167,7 @@ window.applySpellEffect = function(spell, target, caster, deps, sparkTargets = n
     if (chargeRoute.path.length) {
       for (const point of chargeRoute.path) {
         caster.position = {...point};
-        window.ManeuverReactions?.entered(caster);
+        if (window.ManeuverReactions?.entered(caster)) return;
         if (caster.hp <= 0) return;
       }
       renderPosition();
@@ -195,6 +195,10 @@ window.applySpellEffect = function(spell, target, caster, deps, sparkTargets = n
   const duration = window.getSpellDuration(spell, caster);
   const effectArea = affectedCells(target, spell, caster, entities, obstacles, terrain, keyOf, SIZE, HEIGHT);
   if (spell.isWaveStep && (!effectArea.length || !window.gameState.canStop(target, caster))) return;
+  if (spell.isRune) {
+    window.BlazingRunes.place(target, caster, adjustedSpell);
+    return;
+  }
   // На пустой клетке учитываем поверхность и факелы без броска уклонения.
   if (spell.isShot && !directTarget) {
     window.Webs?.burn(adjustedSpell, effectArea);
@@ -258,6 +262,7 @@ window.applySpellEffect = function(spell, target, caster, deps, sparkTargets = n
     });
     gameState.turnSlots.set(creature.id, slot);
     window.turnQueue.addSummon(creature);
+    window.BlazingRunes.enter(creature);
     renderPosition();
     if (!creature.permanentSummon) applySpellOnEntity(creature, {
       id: 'summon-time', sourceId: 'summon-time', name: 'Время жизни',
@@ -270,6 +275,7 @@ window.applySpellEffect = function(spell, target, caster, deps, sparkTargets = n
       caster.position = { x: target.x, y: target.y };
       window.Webs?.sync(caster);
       if (spell.isJump) window.ManeuverReactions?.entered(caster);
+      else window.BlazingRunes.enter(caster);
       renderPosition(); // Мгновенное перемещение без шагов и расхода MP.
     }
   } else if (spell.isTonguePull) {
@@ -846,7 +852,7 @@ window.castSpell = function(targetCell, deps) {
   // Считаем оплаченные заклинания до лимита, включая провалы SFC; способности не учитываем.
   window.recordSpellAttempt(spell, caster, deps);
   spell.usesThisTurn++;
-  if (spell.maxUsesPerBattle !== undefined) spell.usesTotal++;
+  if (spell.maxUsesPerBattle !== undefined && !(spell.isRune && failed)) spell.usesTotal++;
   spell.cooldown = spell.maxCooldown;
   window.recordHitAttempt(spell, caster, deps);
   spell = window.Maneuvers?.spend(caster,spell) ?? spell;
@@ -891,7 +897,7 @@ window.castSpell = function(targetCell, deps) {
   const handler = spellAnimationHandlers[spell.id];
   if (handler) {
     handler(ctx);
-  } else if (spell.isRaiseShield || spell.createsWeb) {
+  } else if (spell.isRaiseShield || spell.createsWeb || spell.isRune) {
     setTimeout(finishCast, 0);
   } else if (spell.consumableCast) {
     spellAnimationHandlers['fire-cube'](ctx);

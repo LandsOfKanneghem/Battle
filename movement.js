@@ -104,6 +104,11 @@ window.takeStep = function() {
   if (mover.tactics) mover.tactics.spentMP = true;
   window.renderPosition();
   function finishStep(animated) {
+    if (window.BlazingRunes.enter(mover)) window.gameState.stepQueue = [];
+    if (mover.hp <= 0) {
+      window.removeDefeatedEntities();
+      return;
+    }
     if (window.gameState.stepQueue.length > 0) {
       if (animated) window.takeStep();
       else window.scheduleBattleStep();

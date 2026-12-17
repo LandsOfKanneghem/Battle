@@ -242,12 +242,12 @@
       window.updatePanel();
       function finishStep(animated) {
         if (!current(entity, version)) return;
-        window.ManeuverReactions?.entered(entity);
+        const transported = window.ManeuverReactions?.entered(entity);
         if (state().entities.some(e => e.hp <= 0)) window.removeDefeatedEntities();
         if (!current(entity,version)) return;
         // Дальнобойное существо останавливается, как только появляется доступная атака.
         const onLand = state().canStop(next, entity);
-        if (window.isRooted(entity) || index >= path.length || (stopForAttack && onLand && availablePairs(entity).length)) finishMove(onDone);
+        if (transported || window.isRooted(entity) || index >= path.length || (stopForAttack && onLand && availablePairs(entity).length)) finishMove(onDone);
         else if (animated) step();
         else setTimeout(step, state().STEP_MS);
       }

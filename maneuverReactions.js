@@ -42,12 +42,14 @@
   }
   function entered(mover) {
     window.Webs?.sync(mover);
+    const transported = window.BlazingRunes.enter(mover);
     for (const e of state.entities) {
       if (mover.hp <= 0) break;
       const r = e.tactics?.reaction;
       if (r?.id === 'watch' && r.key === state.keyOf(mover.position) && state.isAlly(e) !== state.isAlly(mover))
         respond(e,mover);
     }
+    return transported;
   }
   function displace(unit,landing) {
     // Forced moves are straight, or a single diagonal step. Resolve each crossed tile.
@@ -55,7 +57,7 @@
     while (unit.hp > 0 && !window.isRooted(unit) && state.keyOf(landing) !== state.keyOf(unit.position)) {
       unit.position = {x:unit.position.x + (unit.position.x === landing.x ? 0 : dx),
         y:unit.position.y + (unit.position.y === landing.y ? 0 : dy)};
-      entered(unit);
+      if (entered(unit)) break;
     }
   }
   window.ManeuverReactions = {intercept,counter,entered,displace};

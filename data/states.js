@@ -44,8 +44,8 @@ const LIGHT = {
   icon: `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4 Q24 10 30 12 Q38 16 34 24 Q30 32 20 34 Q10 32 6 24 Q2 16 10 12 Q16 10 20 4 Z" fill="#d5edf6" stroke="#829ea9" stroke-width="2"/><path d="M14 20 Q20 16 26 20" fill="none" stroke="#fff" stroke-width="2"/></svg>`
 };
 const CHILL = {
-  id: 'chill', name: 'Охлаждение', mpBonus: 0, initiativeBonus: 0,
-  description: 'Охлаждение — пока без дополнительных эффектов', duration: 2, casterName: '', suppressed: false,
+  id: 'chill', name: 'Охлаждение', stackable: true, mpBonus: 0, initiativeBonus: 0,
+  description: 'Охлаждение складывается. У каждого наложения свой срок действия.', duration: 2, casterName: '', suppressed: false,
   overrides: [], neutralizes: [], blocks: [], permanent: false, innate: false,
   icon: `<svg viewBox="0 0 40 40" aria-hidden="true"><g fill="none" stroke="#def7ff" stroke-width="2" stroke-linecap="round"><path d="M20 5 V35 M7 12 L33 28 M7 28 L33 12 M15 8 L20 13 L25 8 M15 32 L20 27 L25 32 M9 18 L14 17 L13 11 M27 29 L26 23 L32 22 M9 22 L14 23 L13 29 M27 11 L26 17 L32 18"/></g><circle cx="20" cy="20" r="3" fill="#bfe8ff"/></svg>`
 };

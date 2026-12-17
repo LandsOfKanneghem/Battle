@@ -212,10 +212,12 @@ window.showSpellTooltip = function(icon, spell) {
   else if (spell.effectDescription) effects.push(spell.effectDescription);
   else if (spell.stateId) effects.push(stateTypes.get(spell.stateId)?.name ?? spell.stateId);
   if (spell.appliesBurning) effects.push(stateTypes.get('burning').name);
-  if (spell.isElementalShield) {
+  if (spell.isElementalShield || spell.id === 'ice-armor') {
     const shieldAmount = Math.floor(spell.shieldAmount + (spell.effectValuePerLvl ?? 0) * (caster?.level ?? 1));
     const shieldText = window.shiftHeld ? `${spell.shieldAmount} + ${spell.effectValuePerLvl ?? 0}*LVL` : shieldAmount;
-    effects.push(spell.damageType === 'physical' ? `Блокирует ${shieldText} ед. физического урона` : `Блокирует ${shieldText} ед. урона ${{ fire: 'огнём', water: 'водой', earth: 'землёй', air: 'воздухом' }[spell.damageType]}`);
+    if (spell.id === 'ice-armor') {
+      effects.push(`+${shieldText} к физическому сопротивлению`, `+${shieldText} к сопротивлению воде`);
+    } else effects.push(spell.damageType === 'physical' ? `Блокирует ${shieldText} ед. физического урона` : `Блокирует ${shieldText} ед. урона ${{ fire: 'огнём', water: 'водой', earth: 'землёй', air: 'воздухом' }[spell.damageType]}`);
     if (!window.shiftHeld && shieldAmount > spell.shieldAmount) effectColor = '#4ade80';
   }
   if (spell.isMembrane) {

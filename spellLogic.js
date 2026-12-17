@@ -392,6 +392,16 @@ window.applySpellEffect = function(spell, target, caster, deps, sparkTargets = n
         id: spell.stateId, duration, casterId: caster.id, casterName: caster.name
       });
     }
+  } else if (spell.id === 'ice-armor') {
+    if (directTarget && isAlly(directTarget) === isAlly(caster)) {
+      const amount = Math.floor(spell.shieldAmount + spell.effectValuePerLvl * caster.level);
+      applySpellOnEntity(directTarget, {
+        id: spell.id, name: spell.name, icon: spell.svg, stackable: false,
+        duration, casterId: caster.id, casterName: caster.name, chillDuration: spell.chillDuration,
+        modifiers: { physical: amount, water: amount },
+        description: `+${amount} к физическому сопротивлению и сопротивлению воде. Враг при попадании в ближнем бою получает Охлаждение на ${spell.chillDuration} хода.`
+      });
+    }
   } else if (spell.isMembrane) {
     if (directTarget && isAlly(directTarget)) {
       const esAmount = Math.floor(spell.esAmount + (spell.effectValuePerLvl ?? 0) * (caster?.level ?? 1));
@@ -781,6 +791,7 @@ const spellAnimationHandlers = {
     ctx.deps.playElementalShieldAnimation(ctx.targetCell, ctx.spell);
     ctx.setTimeout(ctx.finishCast, 500);
   },
+  'ice-armor': ctx => spellAnimationHandlers['water-shield'](ctx),
   'stone-skin': ctx => {
     ctx.deps.playElementalShieldAnimation(ctx.targetCell, ctx.spell);
     ctx.setTimeout(ctx.finishCast, 500);

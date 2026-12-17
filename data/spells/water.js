@@ -39,7 +39,7 @@ SPELL_SCHOOLS.water = [{
   id: 'ice-arrow', name: 'Ледяная стрела', abilityType: 'spell', level: 1, magicSchool: 'water', isShot: true,
   description: 'Наносит водой по одиночной цели и накладывает на нее Охлаждение.',
   damageBase: 2, damagePerInt: 1, damageType: 'water', baseAccuracy: 80, baseCritChance: 10,
-  stateId: 'chill', durationBase: 2, durationPerInt: 0, stackable: false,
+  stateId: 'chill', durationBase: 2, durationPerInt: 0, stackable: true,
   apCost: 3, maxUsesPerTurn: 2, maxCooldown: 0,
   range: 5, minRange: 1, modifiable: true, noLOS: false, isAOE: false, aoeSize: 1,
   expert: { damageBase: 4, range: 6 },
@@ -59,7 +59,7 @@ SPELL_SCHOOLS.water = [{
 }, {
   id: 'frost-ring', name: 'Кольцо Холода', abilityType: 'spell', level: 2, magicSchool: 'water', isShot: false,
   description: 'Наносит урон водой в кольце и накладывает Охлаждение.',
-  damageBase: 4, damagePerInt: 1, damageType: 'water', stackable: false,
+  damageBase: 4, damagePerInt: 1, damageType: 'water', stackable: true,
   apCost: 3, maxUsesPerTurn: 1, maxCooldown: 1,
   range: 5, minRange: 0, modifiable: true, noLOS: true,
   isAOE: true, aoeSize: 3, target: 'any', isRing: true, canCastOnAnyCell: true,
@@ -84,4 +84,12 @@ SPELL_SCHOOLS.water = [{
   isAOE: false, aoeSize: 1, target: 'none', isSummon: true, summonType: 'gelatinous-cube',
   requiresEmptyCell: true, iconPath: 'assets/homm2/spells/spell-summon-gelatinous-cube.png',
   svg: '<svg viewBox="0 0 64 64"><image href="assets/homm2/spells/spell-summon-gelatinous-cube.png" width="64" height="64"/></svg>'
+}, {
+  id: 'ice-armor', name: 'Ледяная броня', abilityType: 'spell', level: 2, magicSchool: 'water',
+  description: 'Повышает сопротивление союзника физическому урону и воде. При попадании в ближнем бою враг получает 1 стак Охлаждения на 2 хода.',
+  apCost: 3, maxCooldown: 2, maxUsesPerTurn: 1, durationBase: 3, durationPerInt: 0, stackable: false,
+  range: 4, minRange: 1, modifiable: true, noLOS: false, target: 'ally', isShot: false, isAOE: false, aoeSize: 1,
+  shieldAmount: 2, effectValuePerLvl: 0.25, chillDuration: 2,
+  iconPath: 'assets/homm2/spells/spell-ice-armor.png',
+  svg: '<svg viewBox="0 0 64 64"><image href="assets/homm2/spells/spell-ice-armor.png" width="64" height="64"/></svg>'
 }];

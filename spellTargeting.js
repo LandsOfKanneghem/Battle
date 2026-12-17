@@ -147,7 +147,7 @@ window.canTarget = function(target, spell) {
       && state.isAlly(unit) !== state.isAlly(caster) && !state.isHiddenFrom(unit, caster)
       && state.keyOf(unit.position) === state.keyOf(target));
   }
-  if (spell?.removesState) {
+  if (spell?.removesState || spell?.id === 'ice-armor') {
     const state = window.gameState, caster = state.activeEntity();
     return window.inSpellReach(target, spell) && state.entities.some(unit => unit.hp > 0
       && state.isAlly(unit) === state.isAlly(caster) && state.keyOf(unit.position) === state.keyOf(target));

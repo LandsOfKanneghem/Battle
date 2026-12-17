@@ -34,7 +34,8 @@
     if (spell.isCharge) {
       const route = window.getChargeRoute({ ...entity, position: from }, target.position,
         state().entities.filter(unit => !state().isHiddenFrom(unit, entity)));
-      if (!route || route.blocked) return false;
+      if (!route || route.blocked || route.path.some(p =>
+        window.BlazingRunes?.preview(p, entity, exit => state().canStop(exit, entity, true)))) return false;
     }
     const distance = window.spellDistance(spell, from, target.position);
     const range = spell.modifiable ? window.effectiveSpellRange(spell, entity) : spell.range;
@@ -56,6 +57,9 @@
     }
     return pairs;
   }
+
+  // Prefer a route without rune damage when both cost the same MP.
+  const routeOrder = (a, b) => a.cost - b.cost || a.runes - b.runes;
 
   function runCombatAI(entity, version, turn) {
     if (!current(entity, version)) return;
@@ -89,13 +93,13 @@
     const spells = usableSpells(entity);
     for (const target of sorted) {
       const firingPosition = reachable.filter(node => spells.some(spell => canAttackFrom(entity, spell, target, node.point)))
-        .sort((a, b) => a.cost - b.cost || manhattan(a.point, target.position) - manhattan(b.point, target.position))[0];
+        .sort((a, b) => routeOrder(a, b) || manhattan(a.point, target.position) - manhattan(b.point, target.position))[0];
       if (firingPosition) { advanceTowards(entity, firingPosition, version, turn); return; }
     }
     // Если атаки сейчас потрачены, продолжаем обычное сближение до соседней клетки.
     for (const target of sorted) {
       const adjacent = reachable.filter(node => manhattan(node.point, target.position) === 1)
-        .sort((a, b) => a.cost - b.cost)[0];
+        .sort(routeOrder)[0];
       if (adjacent) { advanceTowards(entity, adjacent, version, turn); return; }
     }
     // Цель может быть на отдельном острове: выбираем ближайший берег во ВСЕЙ области.
@@ -103,7 +107,7 @@
     for (const target of sorted) {
       for (const node of reachable) {
         const distance = manhattan(node.point, target.position);
-        if (!best || distance < best.distance || (distance === best.distance && node.cost < best.node.cost)) {
+        if (!best || distance < best.distance || (distance === best.distance && routeOrder(node, best.node) < 0)) {
           best = { node, distance };
         }
       }
@@ -175,12 +179,12 @@
 
   function reachablePositions(entity) {
     // Дейкстра учитывает цену песка/болота, препятствия, существ и Левитацию.
-    const start = { point: { ...entity.position }, cost: 0, waterCost: 0, parent: null };
+    const start = { point: { ...entity.position }, cost: 0, waterCost: 0, runes: 0, parent: null };
     const keyOfNode = node => `${state().keyOf(node.point)}:${node.waterCost}`;
     const nodes = new Map([[keyOfNode(start), start]]);
     const open = [start];
     while (open.length) {
-      open.sort((a, b) => a.cost - b.cost);
+      open.sort(routeOrder);
       const node = open.shift();
       if (nodes.get(keyOfNode(node)) !== node || window.Webs?.has(node.point)) continue;
       for (const [dx, dy] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) {
@@ -193,9 +197,14 @@
         // Шаг или переправа должны помещаться в один ход; на воде ждать нельзя.
         const turnCost = water || node.waterCost > 0 ? crossingCost : stepCost;
         if (turnCost > (entity.maxMP ?? entity.mp) && cost > entity.mp) continue;
-        const next = { point, cost, waterCost: water ? crossingCost : 0, parent: node };
+        // Pay for the entry tile, but expand the search from the actual exit.
+        const after = window.BlazingRunes?.preview(point, node.snapshot ?? entity,
+          exit => state().canStop(exit, entity, true));
+        if (after && after.hp <= 0) continue;
+        const next = { point: after?.position ?? point, entry: point, snapshot: after ?? node.snapshot,
+          cost, runes: node.runes + Number(!!after), waterCost: water && !after ? crossingCost : 0, parent: node };
         const key = keyOfNode(next);
-        if (cost >= (nodes.get(key)?.cost ?? Infinity)) continue;
+        if (nodes.has(key) && routeOrder(next, nodes.get(key)) >= 0) continue;
         nodes.set(key, next);
         open.push(next);
       }
@@ -205,7 +214,11 @@
 
   function advanceTowards(entity, destination, version, turn) {
     const path = [];
-    for (let node = destination; node.parent; node = node.parent) path.push(node.point);
+    // Execution replans on teleport. Send only adjacent steps up to the first portal.
+    for (let node = destination; node.parent; node = node.parent) {
+      if (node.entry !== node.point) path.length = 0;
+      path.push(node.entry);
+    }
     path.reverse();
     let cost = 0, steps = 0;
     for (let i = 0; i < path.length; i++) {

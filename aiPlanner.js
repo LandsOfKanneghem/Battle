@@ -25,11 +25,13 @@
   const traversable = (point, world) => free(point, world) || (!window.Webs?.has(point) && world.map.isFlying(world.actor)
     && point.x >= 0 && point.x < world.map.SIZE && point.y >= 0 && point.y < world.map.HEIGHT
     && Number.isFinite(world.map.entryCost(point, world.actor)));
+  const runeAt = (point, world, actor = world.actor) =>
+    window.BlazingRunes?.preview(point, actor, exit => landing(exit, world));
   function canAttack(world, spell) {
     const range = window.effectiveSpellRange(spell, world.actor);
     const d = window.spellDistance(spell, world.actor.position, world.target.position);
     const charge = spell.isCharge ? window.getChargeRoute(world.actor, world.target.position, occupants(world)) : null;
-    if (spell.isCharge && (!charge || charge.blocked)) return false;
+    if (spell.isCharge && (!charge || charge.blocked || charge.path.some(p => runeAt(p, world)))) return false;
     if (spell.id === 'backstab' && !window.isExposedAttack(spell, world.actor, world.target)) return false;
     return world.actor.hp > 0 && world.target.hp > 0 && usable(world.actor, spell)
       && spell.target !== 'none' && spell.target !== 'ally' && window.getSpellDamage(spell, world.actor) > 0
@@ -55,10 +57,19 @@
     const jumps = actor.availableSpells.filter(s => s.isTeleport && s.target === 'none' && usable(actor, s));
     const first = { point: actor.position, cost: 0, water: 0, jump: null, commands: [] };
     const nodes = new Map(), open = [first], results = [];
-    const key = n => `${n.point.x},${n.point.y}:${n.jump?.id ?? ''}:${n.water}`;
+    const key = n => `${n.point.x},${n.point.y}:${n.jump?.id ?? ''}:${n.water}`
+      + (n.snapshot ? `:${n.snapshot.hp}:${window.getCurrentES(n.snapshot)}` : '');
     nodes.set(key(first), first);
     function add(n) {
-      if (n.cost > Math.max(0, actor.mp) || n.cost >= (nodes.get(key(n))?.cost ?? Infinity)) return;
+      if (n.cost > Math.max(0, actor.mp)) return;
+      const after = runeAt(n.point, world, n.snapshot ?? actor);
+      if (after) {
+        if (after.hp <= 0) return;
+        n.point = after.position;
+        n.snapshot = after;
+        n.water = 0;
+      }
+      if (n.cost >= (nodes.get(key(n))?.cost ?? Infinity)) return;
       nodes.set(key(n), n); open.push(n);
     }
     while (open.length) {
@@ -84,7 +95,7 @@
             const point = { x, y }, d = distance(point, node.point);
             if (d < (jump.minRange ?? 1) || d > range || !free(point, world) || !land(point, world)
               || (!jump.noLOS && !los(node.point, point, world))) continue;
-            add({ point, cost: node.cost, water: 0, jump,
+            add({ point, cost: node.cost, water: 0, jump, snapshot: node.snapshot,
               commands: [...node.commands, { kind: 'jump', spellId: jump.id, point }] });
           }
         }
@@ -94,12 +105,19 @@
   }
   function relocate(world, commands) {
     const next = copy(world);
+    function arrive(point) {
+      const after = runeAt(point, next);
+      if (after) next.actor = after;
+      else next.actor.position = { ...point };
+      return next.actor.hp > 0;
+    }
     for (const command of commands) {
       if (command.kind === 'move') {
         for (const point of command.path) {
           const cost = next.map.stepCost(next.actor.position, point, next.actor, occupants(next));
-          if (!traversable(point, next) || next.actor.mp < cost) return null;
-          next.actor.mp -= cost; next.actor.position = { ...point };
+          if (distance(next.actor.position, point) !== 1 || !traversable(point, next) || next.actor.mp < cost) return null;
+          next.actor.mp -= cost;
+          if (!arrive(point)) return null;
         }
       } else {
         const spell = next.actor.availableSpells.find(s => s.id === command.spellId);
@@ -107,7 +125,8 @@
         if (!usable(next.actor, spell) || !free(command.point, next) || !land(command.point, next)
           || d < (spell.minRange ?? 1) || d > window.effectiveSpellRange(spell, next.actor)
           || (!spell.noLOS && !los(next.actor.position, command.point, next))) return null;
-        spend(next.actor, spell); next.actor.position = { ...command.point };
+        spend(next.actor, spell);
+        if (!arrive(command.point)) return null;
       }
     }
     return landing(next.actor.position, next) ? next : null;
@@ -245,6 +264,7 @@
           if (!sample) continue;
           for (const position of mobility(sample)) {
             const moved = relocate(sample, position.commands);
+            if (!moved) continue;
             for (const spell of moved.actor.availableSpells) {
               if (!canAttack(moved, spell)) continue;
               const outcomes = node.outcomes.flatMap(w => {

@@ -24,7 +24,7 @@
   }
   for (const state of stateTypes.values()) {
     if (['corrosive-gel', 'corrosion'].includes(state.id) || state.id === 'petrification' || state.id === 'sleep' || state.id === 'all-around-vision') continue;
-    state.icon = icon(`${artRoot}states/state-${state.id}.png?v=20261207-black`);
+    state.icon = icon(`${artRoot}states/state-${state.id}.png?v=${state.id === 'rooted' ? 'thorn-vine-1' : '20261207-black'}`);
   }
 
   const createSvg = window.createCreatureSvg;

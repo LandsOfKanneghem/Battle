@@ -144,7 +144,7 @@ window.canTarget = function(target, spell) {
     return window.inSpellReach(target, spell)
       && window.FireWall.area(target, caster, state.entities.filter(unit => !state.isHiddenFrom(unit, caster))).length > 0;
   }
-  if (spell?.isEngulf || spell?.summonType === 'gelatinous-cube') {
+  if (spell?.isEngulf || ['gelatinous-cube', 'ifrit'].includes(spell?.summonType)) {
     const state = window.gameState, caster = state.activeEntity();
     if (!window.inSpellReach(target, spell)) return false;
     if (!spell.isEngulf) return state.canStop(target, caster, true);

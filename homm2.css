@@ -422,3 +422,9 @@ button:focus-visible { outline: 2px solid #ffe8a0; outline-offset: 2px; }
 
 #battlefield svg.battle-creature.entity-flying:not(.entity-dying) { z-index: 4; }
 #backpack-notice { padding: 3px 4px 7px; color: #efd292; font: 14px Georgia, serif; }
+
+/* Move the body inside its frame, independently of travel and facing. */
+@keyframes ifrit-hover { to { translate: 0 -3px; } }
+#battlefield svg.ifrit:not(.entity-dying) [data-animation-direction] > svg {
+  animation: ifrit-hover 850ms ease-in-out infinite alternate;
+}

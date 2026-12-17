@@ -82,4 +82,12 @@ SPELL_SCHOOLS.fire = [{
   minRange: 1, range: 4, modifiable: false, noLOS: false,
   iconPath: 'assets/homm2/spells/spell-fire-wall.png',
   svg: '<svg viewBox="0 0 64 64"><image href="assets/homm2/spells/spell-fire-wall.png" width="64" height="64"/></svg>'
+}, {
+  id: 'summon-ifrit', name: 'Призыв ифрита', abilityType: 'spell', level: 2, magicSchool: 'fire',
+  description: 'Призывает Ифрита.', isShot: false, stackable: false,
+  apCost: 5, maxCooldown: 6, maxUsesPerTurn: 1, durationBase: 5, durationPerInt: 0,
+  minRange: 1, range: 2, modifiable: false, noLOS: false,
+  isAOE: false, aoeSize: 1, target: 'none', isSummon: true, summonType: 'ifrit', requiresEmptyCell: true,
+  iconPath: 'assets/homm2/spells/spell-summon-ifrit.png',
+  svg: '<svg viewBox="0 0 64 64"><image href="assets/homm2/spells/spell-summon-ifrit.png" width="64" height="64"/></svg>'
 }];

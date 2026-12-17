@@ -310,6 +310,11 @@
       window.battleLog?.failure(caster, spell);
       window.playFailureAnimation(cell);
       setTimeout(() => { if (current(caster, version)) onDone(); }, 0);
+    } else if (spell.id === 'burning-hands') {
+      window.playBurningHandsAnimation(state().cells[caster.position.y * state().SIZE + caster.position.x], {
+        x: target.position.x - caster.position.x, y: target.position.y - caster.position.y
+      });
+      setTimeout(finish, 500);
     } else if (spell.isEngulf) {
       window.GelatinousCube.roll(caster, caster.position, target.position, finish);
     } else if (spell.fearWPThreshold !== undefined) {

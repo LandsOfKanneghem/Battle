@@ -503,7 +503,8 @@ window.damageBreakdown = function(spell, entity, attacker = null, detailed = fal
     const { armor, blockReduction } = part.damageType === 'physical'
       ? defense.absorb(Math.max(0, part.damage)) : { armor: 0, blockReduction: 0 };
     const damageAfterBlock = part.damage - blockReduction;
-    const immune=part.damageType==='water'&&hasActiveState(entity,'water-entity');
+    const immune = (part.damageType === 'water' && hasActiveState(entity, 'water-entity'))
+      || (part.damageType === 'fire' && hasActiveState(entity, 'fire-entity'));
     const resistance = immune ? damageAfterBlock : getEffectiveStat(entity, part.damageType) + armor;
     const receivedMultiplier = part.damageType === 'light' && hasActiveState(entity, 'photophobia') ? 1.5 : 1;
     const resisted = Math.max(0, damageAfterBlock - resistance);

@@ -241,6 +241,7 @@ window.tickCasterEffects = function(casterId) {
 
 window.removeCasterEffects = function(casterId) {
   window.Webs?.tick(casterId, true);
+  window.Cyclones.clear(casterId);
   for (const target of window.gameState.entities) {
     if (target.isSummon && target.ownerId === casterId && target.hp > 0) {
       window.battleLog?.markDisappearance(target);

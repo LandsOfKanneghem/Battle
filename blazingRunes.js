@@ -43,6 +43,7 @@ window.BlazingRunes = (() => {
     if (unit.hp <= 0 || window.isRooted(unit) || !state.canStop(exit, unit)) return false;
     unit.position = { ...exit };
     window.Webs.sync(unit);
+    window.Cyclones.enter(unit);
     window.playTeleportAnimation(cell(point));
     window.playTeleportAnimation(cell(exit));
     window.renderPosition();
@@ -64,5 +65,5 @@ window.BlazingRunes = (() => {
     const occupant = state.entities.find(e => e.hp > 0 && state.keyOf(e.position) === state.keyOf(point));
     if (occupant) enter(occupant);
   }
-  return { canPlace, place, enter, preview, reset: () => tiles.clear() };
+  return { has: p => tiles.has(state.keyOf(p)), canPlace, place, enter, preview, reset: () => tiles.clear() };
 })();

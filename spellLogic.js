@@ -195,6 +195,10 @@ window.applySpellEffect = function(spell, target, caster, deps, sparkTargets = n
   const duration = window.getSpellDuration(spell, caster);
   const effectArea = affectedCells(target, spell, caster, entities, obstacles, terrain, keyOf, SIZE, HEIGHT);
   if (spell.isWaveStep && (!effectArea.length || !window.gameState.canStop(target, caster))) return;
+  if (spell.isCyclone) {
+    window.Cyclones.create(target, caster, adjustedSpell, duration);
+    return;
+  }
   if (spell.isRune) {
     window.BlazingRunes.place(target, caster, adjustedSpell);
     return;
@@ -262,7 +266,7 @@ window.applySpellEffect = function(spell, target, caster, deps, sparkTargets = n
     });
     gameState.turnSlots.set(creature.id, slot);
     window.turnQueue.addSummon(creature);
-    window.BlazingRunes.enter(creature);
+    window.enterSpellTile(creature);
     renderPosition();
     if (!creature.permanentSummon) applySpellOnEntity(creature, {
       id: 'summon-time', sourceId: 'summon-time', name: 'Время жизни',
@@ -275,7 +279,7 @@ window.applySpellEffect = function(spell, target, caster, deps, sparkTargets = n
       caster.position = { x: target.x, y: target.y };
       window.Webs?.sync(caster);
       if (spell.isJump) window.ManeuverReactions?.entered(caster);
-      else window.BlazingRunes.enter(caster);
+      else window.enterSpellTile(caster);
       renderPosition(); // Мгновенное перемещение без шагов и расхода MP.
     }
   } else if (spell.isTonguePull) {
@@ -897,7 +901,7 @@ window.castSpell = function(targetCell, deps) {
   const handler = spellAnimationHandlers[spell.id];
   if (handler) {
     handler(ctx);
-  } else if (spell.isRaiseShield || spell.createsWeb || spell.isRune) {
+  } else if (spell.isRaiseShield || spell.createsWeb || spell.isRune || spell.isCyclone) {
     setTimeout(finishCast, 0);
   } else if (spell.consumableCast) {
     spellAnimationHandlers['fire-cube'](ctx);

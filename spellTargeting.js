@@ -89,6 +89,7 @@ window.inSpellReach = function(target, spell) {
     && window.gameState.terrain.get(window.gameState.keyOf(target)) !== 'void'
     // Даже без LOS ящик в самой целевой клетке остаётся недопустимым.
     && (spell.isHeal || !window.gameState.obstacles.has(window.gameState.keyOf(target)))
+    && (!spell.isCyclone || window.Cyclones.canPlace(target, caster, true))
     && (!spell.isRune || window.BlazingRunes.canPlace(target))
     && (!spell.createsWeb || window.WebLayer.isGround(window.gameState.terrain.get(window.gameState.keyOf(target))))
     && !((spell.isSummon || spell.isTeleport) && window.gameState.isWater(window.gameState.terrain.get(window.gameState.keyOf(target))))
@@ -174,7 +175,7 @@ window.canTarget = function(target, spell) {
 window.isSpellPreviewTarget = function(entity, spell, caster, center) {
   const state = window.gameState;
   if (!entity || entity.hp <= 0 || !caster || state.isHiddenFromPlayer(entity)
-    || spell.isSummon || spell.isTeleport || spell.target === 'none') return false;
+    || spell.isSummon || spell.isTeleport || (spell.target === 'none' && !spell.isCyclone)) return false;
   const sameTeam = state.isAlly(entity) === state.isAlly(caster);
   if ((spell.target === 'ally' && !sameTeam) || (spell.target === 'enemy' && sameTeam)) return false;
   if (spell.isWindRose && Math.abs(entity.position.x - center.x) + Math.abs(entity.position.y - center.y) !== 1) return false;

@@ -148,12 +148,12 @@
         // Do not disclose invisible occupants while highlighting possible destinations.
         if (!state.canStop(p,e) || distance(e.position,p) === 2 && !intermediate(e.position,p).some(q => state.isFree(q,e)))
           window.battleLog.blocked();
-        else { e.position = {...p}; window.Webs?.sync(e); window.BlazingRunes.enter(e); window.renderPosition(); }
+        else { e.position = {...p}; window.Webs?.sync(e); window.enterSpellTile(e); window.renderPosition(); }
         break;
       case 'swap':
         [e.position,target.position] = [target.position,e.position];
-        window.BlazingRunes.enter(e);
-        window.BlazingRunes.enter(target);
+        window.enterSpellTile(e);
+        window.enterSpellTile(target);
         window.renderPosition();
         break;
       case 'watch': case 'counter':

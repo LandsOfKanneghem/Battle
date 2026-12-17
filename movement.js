@@ -104,7 +104,7 @@ window.takeStep = function() {
   if (mover.tactics) mover.tactics.spentMP = true;
   window.renderPosition();
   function finishStep(animated) {
-    if (window.BlazingRunes.enter(mover)) window.gameState.stepQueue = [];
+    if (window.enterSpellTile(mover)) window.gameState.stepQueue = [];
     if (mover.hp <= 0) {
       window.removeDefeatedEntities();
       return;
@@ -176,6 +176,7 @@ window.beginTurn = function() {
   window.gameState.isSkippingTurn = window.mustSkipTurn(entity);
   // Обычно тикают эффекты источника; Страх истекает в личный ход цели.
   window.tickCasterEffects(entity.id);
+  window.Cyclones.tick(entity.id);
   if (window.gameState.entities.some(target => target.hp <= 0)) {
     window.removeDefeatedEntities();
     // Если ход сменился, beginTurn уже вызван удалением. Живой владелец продолжает без повторного тика.

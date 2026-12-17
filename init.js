@@ -204,6 +204,7 @@
     window.preparePartyOrder(state.entities);
     window.battleLog?.reset();
     window.BlazingRunes.reset();
+    window.Cyclones.clear();
     window.Webs.reset(map.webs, terrainCanvas);
     window.renderPosition();
     window.renderSpellPanel();

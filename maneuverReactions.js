@@ -42,7 +42,7 @@
   }
   function entered(mover) {
     window.Webs?.sync(mover);
-    const transported = window.BlazingRunes.enter(mover);
+    const transported = window.enterSpellTile(mover);
     for (const e of state.entities) {
       if (mover.hp <= 0) break;
       const r = e.tactics?.reaction;

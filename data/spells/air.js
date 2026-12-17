@@ -75,4 +75,14 @@ SPELL_SCHOOLS.air = [{
   isAOE: false, aoeSize: 1, target: 'any',
   iconPath: 'assets/homm2/spells/spell-lightning-bolt.png',
   svg: `<svg viewBox="0 0 64 64" aria-hidden="true"><image href="assets/homm2/spells/spell-lightning-bolt.png" width="64" height="64"/></svg>`
+}, {
+  id: 'cyclone', name: 'Циклон', abilityType: 'spell', level: 2, magicSchool: 'air',
+  description: 'Создаёт вихрь, который медленно движется к ближайшему врагу, поражает все цели в радиусе 1 клетки и снижает их точность.',
+  damageBase: 8, fixedDamage: true, damageType: 'air', accuracyPenalty: -20,
+  effectDescription: '−20% к точности на 1 ход', durationBase: 3, durationPerInt: 0,
+  apCost: 4, maxUsesPerTurn: 1, maxCooldown: 5,
+  minRange: 2, range: 4, modifiable: false, noLOS: true,
+  target: 'none', isCyclone: true, requiresEmptyCell: true, isAOE: true, aoeSize: 3,
+  iconPath: 'assets/homm2/spells/spell-cyclone.png',
+  svg: `<svg viewBox="0 0 64 64" aria-hidden="true"><image href="assets/homm2/spells/spell-cyclone.png" width="64" height="64"/></svg>`
 }];

@@ -29,8 +29,8 @@ SPELL_SCHOOLS.water = [{
 }, {
   surfaceAction: 'puddle',
   id: 'rain', name: 'Дождь', abilityType: 'spell', level: 1, magicSchool: 'water',
-  description: 'Накладывает на все цели в области действия Влагу. Тушит Стену огня в этой области.',
-  stateId: 'wet', durationBase: 3, durationPerInt: 0, stackable: false,
+  description: 'Накладывает на все цели в области действия Влагу. Создает Водную поверхность.',
+  stateId: 'wet', durationBase: 2, durationPerInt: 0, stackable: false,
   apCost: 3, maxUsesPerTurn: 1, maxCooldown: 3,
   range: 4, minRange: 0, modifiable: false, noLOS: true, isAOE: true, aoeSize: 3,
   expert: { apCost: 2, range: 6 },

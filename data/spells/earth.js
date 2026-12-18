@@ -72,7 +72,7 @@ SPELL_SCHOOLS.earth = [{
 }, {
   surfaceAction: 'puddle',
   id: 'geyser', name: 'Гейзер', abilityType: 'spell', level: 2, magicSchool: 'earth',
-  description: 'Наносит урон землёй и водой всем целям в небольшой области.',
+  description: 'Наносит урон землёй и водой всем целям в небольшой области, создает Водную поверхность.',
   damageBase: 2, damagePerInt: 1, damageType: 'earth', pairedDamageType: 'water',
   apCost: 3, maxCooldown: 2, maxUsesPerTurn: 1,
   minRange: 1, range: 5, modifiable: false, noLOS: true,

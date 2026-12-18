@@ -20,7 +20,7 @@ const FREEZE = {
 const BURNING = {
   id: 'burning', name: 'Горение', mpBonus: 0, initiativeBonus: 0, tickDamage: 1, damageType: 'fire',
   description: '1 урон огнём в начале хода', duration: 2, casterName: '', suppressed: false,
-  overrides: [], neutralizes: ['freeze', 'wet'], blocks: [], permanent: false, innate: false,
+  overrides: [], neutralizes: ['freeze', 'wet', 'chill'], blocks: [], permanent: false, innate: false,
   icon: `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 2 Q24 14 32 17 Q40 29 28 36 Q10 43 6 29 Q3 20 13 12 L12 24 Q22 19 20 2" fill="#f65a25"/><path d="M22 17 Q35 34 21 35 Q11 34 15 25 L19 28 Z" fill="#ffdc36"/></svg>`
 };
 const WET = {
@@ -244,10 +244,8 @@ const STATE_INTERACTION_NOTES = {
   weakness: ['Адреналин и Бодрость снимают временную Слабость, но только подавляют перманентную. Пока бафф активен, временная Слабость не накладывается.'],
   exhaustion: ['Адреналин снимает временное Истощение, но только подавляет перманентное. Пока Адреналин активен, временное Истощение не накладывается.'],
   freeze: ['Защищает от урона Горения, Кровотечения, Слабого яда и отражения Острого панциря.',
-    'Опаляющие руки снимают Заморозку после попытки нанести урон.'],
-  burning: ['Заморозка защищает от тиков урона.', 'Опаляющие руки снимают Влагу, Охлаждение и Заморозку перед наложением Горения.'],
-  wet: ['Опаляющие руки снимают Влагу после нанесения урона.'],
-  chill: ['Опаляющие руки снимают Охлаждение после нанесения урона.'],
+    'При нейтрализации Заморозка защищает от урона текущего удара.'],
+  burning: ['Заморозка защищает от тиков урона.'],
   heavy: ['Подавляет Левитацию, Полёт и Полиморф - Летучая мышь, но не снимает их. После снятия Тяжести они возобновляются, если ещё действуют.',
     'Блокирует притягивание языком и отталкивание, но не телепортацию.'],
   'polymorph-bat': ['Перманентное неснимаемое состояние. Под Тяжестью временно не действует; после её снятия полёт возобновляется.',
@@ -280,10 +278,14 @@ window.getStateInteractionNotes = function(id) {
   if (overrides.length) notes.push(`Перекрывает: ${names(overrides)}.`);
   const overriddenBy = reverse('overrides').filter(key => !mutual.includes(key));
   if (overriddenBy.length) notes.push(`Перекрывается: ${names(overriddenBy)}.`);
-  const neutralizes = state.neutralizes ?? [];
+  const neutralizes = (state.neutralizes ?? []).filter(key => !stateTypes.get(key)?.stackable);
+  for (const key of state.neutralizes ?? []) {
+    if (stateTypes.get(key)?.stackable) notes.push(`Снимает один последний стак состояния ${names([key])}. Само при этом не появляется.`);
+  }
   if (neutralizes.length) notes.push(`При наложении снимает ${names(neutralizes)}; само при этом не появляется.`);
   const removedBy = reverse('neutralizes');
-  if (removedBy.length) notes.push(`Снимается при наложении ${names(removedBy)}; новое состояние при этом не появляется.`);
+  if (removedBy.length && state.stackable) notes.push(`При наложении ${names(removedBy)} снимается только последний стак. Новое состояние не появляется.`);
+  else if (removedBy.length) notes.push(`Снимается при наложении ${names(removedBy)}; новое состояние при этом не появляется.`);
   if (state.blocks?.length) notes.push(`Не позволяет наложить: ${names(state.blocks)}.`);
   const blockedBy = reverse('blocks');
   if (blockedBy.length) notes.push(`Нельзя наложить, пока активно: ${names(blockedBy)}.`);

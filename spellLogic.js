@@ -505,14 +505,6 @@ window.applySpellEffect = function(spell, target, caster, deps, sparkTargets = n
         if (spell.appliesAreaState && victim.hp > 0) applyState(victim, {
           id: spell.stateId, duration, casterId: caster.id, casterName: caster.name
         });
-        if (spell.id === 'burning-hands') {
-          // Сначала урон: Влага и Заморозка ещё защищают от текущего удара.
-          // Затем прямое снятие у всех задетых целей, даже при поглощении/иммунитете.
-          // Заблокированные клетки сюда не попадают; нейтрализацию не вызываем.
-          victim.states = victim.states.filter(state => !['wet', 'chill', 'freeze'].includes(state.id));
-          resolveStateSuppression(victim);
-          recalculateStateStats(victim);
-        }
         // Горение использует общий срок заклинания (например, у Огненного куба).
         if (spell.appliesBurning && victim.hp > 0) applyState(victim, {
           id: 'burning', duration, casterId: caster.id, casterName: caster.name

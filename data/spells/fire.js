@@ -23,7 +23,7 @@ SPELL_SCHOOLS.fire = [{
 }, {
   surfaceAction: 'heat',
   id: 'fire-cube', name: 'Огненный куб', abilityType: 'spell', level: 2, magicSchool: 'fire',
-  description: 'Наносит урон огнем по области. Снимает Влагу, Охлаждение и Заморозку. Нагревает поверхность.',
+  description: 'Наносит урон огнем по области. Накладывает Горение на 2 хода. Нагревает поверхность.',
   damageBase: 8, damagePerInt: 2, damageType: 'fire',
   durationBase: 2, durationPerInt: 0, stackable: false,
   apCost: 4, maxUsesPerTurn: 1, maxCooldown: 2,
@@ -42,13 +42,13 @@ SPELL_SCHOOLS.fire = [{
 }, {
   surfaceAction: 'heat',
   id: 'burning-hands', name: 'Опаляющие руки', abilityType: 'spell', level: 1, magicSchool: 'fire',
-  description: 'Наносит урон огнем в конусном АОЕ на близкой дистанции. Снимает Влагу, Охлаждение и Заморозку. Нагревает поверхность.',
+  description: 'Наносит урон огнем в конусном АОЕ на близкой дистанции. Накладывает Горение на 2 хода. Нагревает поверхность.',
   damageBase: 4, damagePerInt: 1.5, damageType: 'fire',
   stackable: false,
   apCost: 3, maxUsesPerTurn: 1, maxCooldown: 1,
   range: 1, minRange: 1, modifiable: false, noLOS: false, isAOE: true, aoeSize: 3,
   expert: { damageBase: 8 },
-  isCone: true, target: 'any',
+  isCone: true, target: 'any', appliesBurning: true, durationBase: 2, durationPerInt: 0,
   svg: `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 23 Q1 14 10 3 L14 13 L20 1 L25 13 L33 5 Q42 25 30 34 H11 Z" fill="#fa642b"/><path d="M12 34 L9 23 Q9 19 12 21 L16 25 V13 Q16 10 19 12 V22 V10 Q21 7 23 11 V23 V14 Q26 11 27 15 V25 L30 21 Q34 20 32 26 L28 35 Z" fill="#ffd18b" stroke="#a95429"/><path d="M16 38 H28" stroke="#ffe4ac" stroke-width="2"/></svg>`
 }, {
   id: 'reckless', name: 'Сорвиголова', abilityType: 'spell', level: 1, magicSchool: 'fire',

@@ -72,6 +72,12 @@ function blocksWeightlessness(entity) {
   return entity.states.some(state => state.id === 'heavy' && state.unremovable);
 }
 
+function removeLatestStack(entity, stateId) {
+  const latest = entity.states.filter(state => state.id === stateId && !state.unremovable && !state.permanent && !state.innate)
+    .reduce((last, state) => !last || state.appliedOrder > last.appliedOrder ? state : last, null);
+  entity.states = entity.states.filter(state => state !== latest);
+}
+
 window.applyState = function(entity, stateOrId, duration, casterName) {
   // Поддерживаем объект состояния; форма с id удобна для ручной отладки.
   const input = typeof stateOrId === 'string' ? { id: stateOrId, duration, casterName } : stateOrId;
@@ -90,7 +96,10 @@ window.applyState = function(entity, stateOrId, duration, casterName) {
   const neutralizes = input.neutralizes ?? template.neutralizes;
   if (entity.states.some(state => neutralizes.includes(state.id))) {
     // A нейтрализует B: снимаем B, но A не появляется. Урон уже прошёл раньше.
-    entity.states = entity.states.filter(state => !neutralizes.includes(state.id));
+    for (const id of neutralizes) {
+      if (stateTypes.get(id)?.stackable) removeLatestStack(entity, id);
+      else entity.states = entity.states.filter(state => state.id !== id);
+    }
     resolveStateSuppression(entity);
     recalculateStateStats(entity);
     window.updatePanel?.();
@@ -144,9 +153,7 @@ window.applyState = function(entity, stateOrId, duration, casterName) {
 
 window.removeState = function(entity, stateId) {
   if (stateTypes.get(stateId)?.stackable === true) {
-    const latest = entity.states.filter(state => state.id === stateId && !state.unremovable && !state.permanent && !state.innate)
-      .reduce((last, state) => !last || state.appliedOrder > last.appliedOrder ? state : last, null);
-    entity.states = entity.states.filter(state => state !== latest);
+    removeLatestStack(entity, stateId);
   } else {
     entity.states = entity.states.filter(state => state.id !== stateId || state.unremovable || state.permanent || state.innate);
   }

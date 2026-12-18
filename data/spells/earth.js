@@ -79,4 +79,14 @@ SPELL_SCHOOLS.earth = [{
   target: 'any', isAOE: true, isDiamond: true, aoeSize: 3,
   iconPath: 'assets/homm2/spells/spell-geyser.png',
   svg: `<svg viewBox="0 0 64 64" aria-hidden="true"><image href="assets/homm2/spells/spell-geyser.png" width="64" height="64"/></svg>`
+}, {
+  id: 'turn-to-mud', name: 'Обратить в грязь', abilityType: 'spell', level: 2, magicSchool: 'earth',
+  description: 'Превращает в выбранной области Водную, Ледяную и Ядовитую поверхности в Грязевую поверхность.',
+  surfaceAction: 'convert-to-mire', surfaceOnly: true,
+  durationBase: 2, durationPerInt: 0, stackable: false,
+  apCost: 4, maxCooldown: 4, maxUsesPerTurn: 1,
+  minRange: 0, range: 6, modifiable: false, noLOS: true,
+  target: 'none', isAOE: true, aoeSize: 3, canCastOnAnyCell: true,
+  iconPath: 'assets/homm2/spells/spell-turn-to-mud.png',
+  svg: '<svg viewBox="0 0 64 64" aria-hidden="true"><image href="assets/homm2/spells/spell-turn-to-mud.png" width="64" height="64"/></svg>'
 }];

@@ -216,6 +216,8 @@ window.applySpellEffect = function(spell, target, caster, deps, sparkTargets = n
   const targetsCreature = !!(spell.isShot && directTarget && spell.surfaceAction);
   if (spell.surfaceAction && !spell.createsWeb && !targetsCreature) {
     window.Surfaces?.react(spell.surfaceAction, effectArea, caster.id);
+    // Occupants only experience the resulting terrain, never a direct attack.
+    if (spell.surfaceOnly) return;
   }
   // На пустой клетке учитываем поверхность и факелы без броска уклонения.
   if (spell.isShot && !directTarget) {
@@ -698,6 +700,7 @@ const spellAnimationHandlers = {
   'geyser': ctx => window.playElementalCast(ctx),
   'lightning-bolt': ctx => window.playElementalCast(ctx),
   'clay-ball': ctx => window.playElementalCast(ctx),
+  'turn-to-mud': ctx => window.playElementalCast(ctx),
   'frost-ring': ctx => window.playElementalCast(ctx),
   'wave-step': ctx => window.playElementalCast(ctx),
   'ice-arrow': ctx => {
@@ -888,7 +891,7 @@ window.castSpell = function(targetCell, deps) {
     caster.consumables[gameState.pendingConsumable.slot]=null;
     gameState.pendingConsumable=null;
   }
-  window.battleLog?.cast(caster, spell, spell.isRing || spell.isFireWall ? null : entities.find(entity => entity.hp > 0 && keyOf(entity.position) === keyOf(target)));
+  window.battleLog?.cast(caster, spell, spell.isRing || spell.isFireWall || spell.surfaceOnly ? null : entities.find(entity => entity.hp > 0 && keyOf(entity.position) === keyOf(target)));
   // Считаем оплаченные заклинания до лимита, включая провалы SFC; способности не учитываем.
   window.recordSpellAttempt(spell, caster, deps);
   spell.usesThisTurn++;

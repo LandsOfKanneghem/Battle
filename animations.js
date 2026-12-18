@@ -483,6 +483,20 @@ window.playElementalCast = function(ctx) {
         [{transform:'translate(0,0)'}, {transform:`translate(${side*(12+i)}px,-10px)`,opacity:1},
           {transform:`translate(${side*(23+i)}px,15px)`,opacity:0}]);
     }
+  } else if (spell.id === 'turn-to-mud') {
+    const { entities, obstacles, terrain, keyOf, surfaces } = window.gameState;
+    const area = window.affectedCells(target, spell, caster, entities, obstacles, terrain, keyOf, SIZE, HEIGHT);
+    const splash = area.filter(p => window.Surfaces.result(surfaces.get(keyOf(p)), spell.surfaceAction) === 'mire');
+    duration = splash.length ? 390 : 160;
+    for (const p of splash) {
+      const delay = 40 * (Math.abs(p.x - target.x) + Math.abs(p.y - target.y));
+      sprite(`<g transform="translate(${p.x * 48 + 24} ${p.y * 48 + 30})">
+        <ellipse rx="19" ry="7" fill="#623219" stroke="#d59149" stroke-width="2"/>
+        <path d="M-12 1Q-12 -5 -19 -12Q-12 -12 -6 -6L-3 -19L3 -6Q8 -12 16 -9L10 1Z" fill="#99522a" stroke="#512718" stroke-width="2"/>
+        <path d="M-10 1Q0 5 10 0M-5 -8L-3 -14M-14 -15v-3M12 -13v-4" fill="none" stroke="#ffb55c" stroke-width="3"/>
+      </g>`, [{opacity:0,transform:'translateY(8px)'}, {opacity:1,transform:'translateY(-3px)'},
+        {opacity:0,transform:'translateY(6px)'}], 310, delay);
+    }
   } else if (spell.id === 'geyser') {
     duration = 540;
     const { entities, obstacles, terrain, keyOf } = window.gameState;

@@ -18,7 +18,7 @@
     wall: 'Стена огня (2 хода)'
   };
   function describe(spell) {
-    const hint = hints[spell.surfaceAction];
+    const hint = hints[spell.surfaceAction === 'convert-to-mire' ? 'mire' : spell.surfaceAction];
     return hint && (spell.isShot ? hint + '. Только на клетке без существа' : hint);
   }
 

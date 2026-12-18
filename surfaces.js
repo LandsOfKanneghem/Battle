@@ -66,6 +66,7 @@ window.Surfaces = (() => {
     switch (action) {
       case 'puddle': return type === 'ice' ? undefined : 'puddle';
       case 'mire': case 'poison': return action;
+      case 'convert-to-mire': return ['puddle', 'ice', 'poison'].includes(type) ? 'mire' : undefined;
       case 'frost': return type === 'puddle' || type === 'mire' ? 'ice' : undefined;
       case 'heat': return type === 'ice' ? 'puddle' : type === 'puddle' ? null : undefined;
       case 'wall': return type === 'mire' || type === 'poison' ? null : undefined;
@@ -169,6 +170,6 @@ window.Surfaces = (() => {
     window.consumeES(copy, damage.absorbed);
     return copy;
   }
-  return { reset, track, advance, react, layersAt, poisonDamage,
+  return { reset, track, advance, result, react, layersAt, poisonDamage,
     sync, enter, penalty, pathCost, slide, checkSlide, previewPoison };
 })();

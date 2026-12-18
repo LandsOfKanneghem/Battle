@@ -126,7 +126,7 @@
     state.mapType = map.mapType;
     state.battleMap = map;
     state.maneuverBook = false;
-    state.surfaces = map.surfaces ?? new Map();
+    state.surfaces = new Map(map.surfaces);
     state.mapObjects = map.objects;
     state.lighting = map.lighting;
     state.obstacles.clear();

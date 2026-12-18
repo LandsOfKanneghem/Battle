@@ -110,6 +110,7 @@
     render();
   }
   function startRound() {
+    window.Surfaces?.advance(null);
     const roots = alive().filter(entity => !entity.isSummon);
     activeRootId = null;
     activeId = null;
@@ -128,6 +129,7 @@
   }
   window.turnQueue = {
     reset() {
+      window.Surfaces?.reset();
       effects.clear();
       window.GelatinousCube?.reset();
       initiatives = new Map();
@@ -166,6 +168,7 @@
     activate() {
       const entity = next();
       if (entity) state().turnOrderIds.shift();
+      if (entity) window.Surfaces?.advance(entity.id);
       activeId = entity?.id ?? null;
       activeRootId = rootOf(entity)?.id ?? null;
       if (entity?.automatic) {

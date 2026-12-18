@@ -1,4 +1,4 @@
-// One passable fire hazard per cell. Rain can remove individual segments.
+// Segments replace eligible ground cover independently, including at the edges of a cast.
 window.FireWall = (() => {
   const state = window.gameState;
   const tiles = new Map();
@@ -14,6 +14,7 @@ window.FireWall = (() => {
       const key = state.keyOf(p);
       return p.x >= 0 && p.x < state.SIZE && p.y >= 0 && p.y < state.HEIGHT
         && window.WebLayer.isGround(state.terrain.get(key))
+        && !['puddle', 'ice'].includes(state.surfaces.get(key))
         && !state.obstacles.has(key) && !tiles.has(key)
         && !state.mapObjects.some(obj => state.keyOf(obj) === key)
         && !entities.some(unit => unit.hp > 0 && state.keyOf(unit.position) === key);
@@ -54,6 +55,7 @@ window.FireWall = (() => {
       tiles.set(state.keyOf(p), { p, ctx: canvas.getContext('2d'), caster, spell, duration,
         horizontal: caster.position.y !== p.y });
     }
+    window.Surfaces.react('wall', points, caster.id);
     draw();
     timer ??= setInterval(draw, 95);
   }
@@ -64,7 +66,8 @@ window.FireWall = (() => {
     const { spell, caster } = wall;
     window.applyDamage(spell, unit, caster);
     if (unit.hp > 0) window.applyState(unit, {
-      id: 'burning', duration: spell.burnDuration, casterId: caster.id, casterName: caster.name
+      id: 'burning', duration: spell.burnDuration, casterId: caster.id, casterName: caster.name,
+      tickOnTargetTurn: !state.entities.includes(caster)
     });
   }
 
@@ -80,11 +83,8 @@ window.FireWall = (() => {
   function tick(casterId) {
     for (const [key, wall] of tiles) if (wall.caster.id === casterId && --wall.duration <= 0) remove(key);
   }
-  function clear(casterId) {
-    for (const [key, wall] of tiles) if (casterId === undefined || wall.caster.id === casterId) remove(key);
+  function clear() {
+    for (const key of tiles.keys()) remove(key);
   }
-  function extinguish(points) {
-    for (const p of points) remove(state.keyOf(p));
-  }
-  return { area, create, enter, tick, clear, extinguish };
+  return { area, create, enter, tick, clear, remove, remaining: key => tiles.get(key)?.duration };
 })();

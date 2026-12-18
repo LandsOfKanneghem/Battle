@@ -19,6 +19,7 @@ window.Webs = (() => {
     state.previewKey = null;
     state.terrainCanvas?.setWebs(state.webs, state.lighting);
     for (const entity of state.entities) sync(entity);
+    window.Surfaces?.updateTitles();
   }
   function reset(permanent, terrainCanvas) {
     state.terrainCanvas = terrainCanvas;
@@ -29,19 +30,20 @@ window.Webs = (() => {
   function create(area, casterId, duration) {
     for (const point of area) {
       const key = state.keyOf(point);
-      if (!window.WebLayer.isGround(state.terrain.get(key)) || state.obstacles.has(key)) continue;
+      if (!window.WebLayer.isGround(state.terrain.get(key)) || state.obstacles.has(key) || window.FireWall?.remaining(key)) continue;
       const web = state.webs.get(key) ?? { permanent: false, turns: new Map() };
       web.turns.set(casterId, Math.max(duration, web.turns.get(casterId) ?? 0));
       state.webs.set(key, web);
     }
+    if (area.length) window.Surfaces.track(casterId);
     refresh();
   }
-  function tick(casterId, remove = false) {
+  function tick(casterId) {
     let changed = false;
     for (const [key, web] of state.webs) {
       if (!web.turns.has(casterId)) continue;
       const remaining = web.turns.get(casterId) - 1;
-      if (remaining > 0 && !remove) web.turns.set(casterId, remaining);
+      if (remaining > 0) web.turns.set(casterId, remaining);
       else web.turns.delete(casterId);
       if (!web.permanent && !web.turns.size) {
         state.webs.delete(key);

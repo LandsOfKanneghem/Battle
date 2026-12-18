@@ -99,7 +99,7 @@ window.affectedCells = function(center, spell, caster, entities, obstacles, terr
     }
   }
   return spell.createsWeb ? points.filter(p => window.WebLayer.isGround(terrain.get(keyOf(p)))
-    && !obstacles.has(keyOf(p))) : points;
+    && !obstacles.has(keyOf(p)) && !window.FireWall?.remaining(keyOf(p))) : points;
 };
 
 // Shield Bash has immutable cardinal range 1; stop before every solid obstacle.
@@ -212,6 +212,11 @@ window.applySpellEffect = function(spell, target, caster, deps, sparkTargets = n
     window.BlazingRunes.place(target, caster, adjustedSpell);
     return;
   }
+  // Real occupancy, including hidden targets, takes priority even on a miss.
+  const targetsCreature = !!(spell.isShot && directTarget && spell.surfaceAction);
+  if (spell.surfaceAction && !spell.createsWeb && !targetsCreature) {
+    window.Surfaces?.react(spell.surfaceAction, effectArea, caster.id);
+  }
   // На пустой клетке учитываем поверхность и факелы без броска уклонения.
   if (spell.isShot && !directTarget) {
     window.Webs?.burn(adjustedSpell, effectArea);
@@ -230,7 +235,7 @@ window.applySpellEffect = function(spell, target, caster, deps, sparkTargets = n
     return;
   }
   window.applyTorchSpell?.(effectArea, spell, caster);
-  window.Webs?.burn(adjustedSpell, effectArea);
+  if (!targetsCreature) window.Webs?.burn(adjustedSpell, effectArea);
   if (spell.fearWPThreshold !== undefined) {
     if (directTarget && isAlly(directTarget) !== isAlly(caster)) {
       applyDamage(adjustedSpell, directTarget, caster);
@@ -390,7 +395,6 @@ window.applySpellEffect = function(spell, target, caster, deps, sparkTargets = n
     }
     renderPosition();
   } else if (spell.isRain) {
-    window.FireWall.extinguish(effectArea);
     // Влага действует на всех живых существ в квадрате, включая самого кастера.
     const area = new Set(effectArea.map(keyOf));
     for (const victim of entities) {

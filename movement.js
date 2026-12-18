@@ -191,6 +191,11 @@ window.beginTurn = function() {
   // Активируем получателя хода заранее, чтобы его смерть сразу передала ход после него.
   window.gameState.activeEntityId = entity.id;
   window.battleLog?.beginTurn(entity);
+  window.Surfaces?.poisonDamage(entity);
+  if (entity.hp <= 0) {
+    window.removeDefeatedEntities();
+    return;
+  }
   for (const id of ['burning', 'weak-poison']) {
     const damageState = entity.states.find(state => state.id === id && !state.suppressed
       && (state.duration > 0 || state.permanent || state.innate));

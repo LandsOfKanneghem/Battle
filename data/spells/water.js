@@ -9,6 +9,7 @@ SPELL_SCHOOLS.water = [{
   isSummon: true, requiresEmptyCell: true, target: 'none',
   svg: `<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="22" r="12" fill="#2a7fff" stroke="#a0d4ff" stroke-width="2"/><ellipse cx="15" cy="17" rx="3" ry="2" fill="#d0f4ff" opacity=".7"/><path d="M8 14 Q14 8 22 10" fill="none" stroke="#a0d4ff" stroke-width="1.5" opacity=".6"/><path d="M20 6 V2 M14 4 L20 2 L26 4" fill="none" stroke="#c3ffff" stroke-width="2" stroke-linecap="round"/></svg>`
 }, {
+  surfaceAction: 'frost',
   id: 'deep-freeze', name: 'Глубокая заморозка', abilityType: 'spell', level: 3, magicSchool: 'water',
   stateId: 'freeze', durationBase: 2, durationPerInt: 0, stackable: false,
   apCost: 4, maxUsesPerTurn: 1, maxCooldown: 4,
@@ -26,6 +27,7 @@ SPELL_SCHOOLS.water = [{
   isMembrane: true, target: 'ally', esAmount: 4, effectValuePerLvl: 0.25, evaAmount: 10,
   svg: `<svg viewBox="0 0 40 40" aria-hidden="true"><defs><radialGradient id="membrane-glow"><stop offset="0" stop-color="#e8ffff" stop-opacity=".25"/><stop offset=".75" stop-color="#70d4eb" stop-opacity=".5"/><stop offset="1" stop-color="#d3b4ff" stop-opacity=".8"/></radialGradient></defs><circle cx="20" cy="20" r="17" fill="url(#membrane-glow)" stroke="#a7f4ed" stroke-width="2"/><path d="M9 16 Q10 8 18 7 M24 33 Q32 31 33 24" fill="none" stroke="#ffdfae" stroke-width="2" stroke-linecap="round"/></svg>`
 }, {
+  surfaceAction: 'puddle',
   id: 'rain', name: 'Дождь', abilityType: 'spell', level: 1, magicSchool: 'water',
   description: 'Накладывает на все цели в области действия Влагу. Тушит Стену огня в этой области.',
   stateId: 'wet', durationBase: 3, durationPerInt: 0, stackable: false,
@@ -36,6 +38,7 @@ SPELL_SCHOOLS.water = [{
   effectDescription: 'Влага',
   svg: `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M9 22 Q1 21 4 14 Q6 9 12 11 Q13 2 22 5 Q29 4 31 12 Q39 11 37 19 Q36 23 30 22 Z" fill="#427fb6" stroke="#a0d4ff" stroke-width="2"/><path d="M11 27 L8 33 M21 27 L18 36 M31 27 L28 33" fill="none" stroke="#58b5ff" stroke-width="3" stroke-linecap="round"/></svg>`
 }, {
+  surfaceAction: 'frost',
   id: 'ice-arrow', name: 'Ледяная стрела', abilityType: 'spell', level: 1, magicSchool: 'water', isShot: true,
   description: 'Наносит водой по одиночной цели и накладывает на нее Охлаждение.',
   damageBase: 2, damagePerInt: 1, damageType: 'water', baseAccuracy: 80, baseCritChance: 10,
@@ -57,6 +60,7 @@ SPELL_SCHOOLS.water = [{
   isElementalShield: true, target: 'ally', shieldAmount: 2, effectValuePerLvl: 0.25,
   svg: `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M7 10 L20 3 L33 10 L31 27 Q28 34 20 38 Q12 34 9 27 Z" fill="#2465a5" stroke="#90ddff" stroke-width="2"/><path d="M20 12 Q10 25 16 28 Q20 32 24 28 Q30 25 20 12 Z" fill="#9ce7ff"/></svg>`
 }, {
+  surfaceAction: 'frost',
   id: 'frost-ring', name: 'Кольцо Холода', abilityType: 'spell', level: 2, magicSchool: 'water', isShot: false,
   description: 'Наносит урон водой в кольце и накладывает Охлаждение.',
   damageBase: 4, damagePerInt: 1, damageType: 'water', stackable: true,

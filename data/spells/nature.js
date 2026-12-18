@@ -20,9 +20,10 @@ SPELL_SCHOOLS.nature = [{
   iconPath: 'assets/homm2/spells/spell-summon-black-wolf.png',
   svg: '<svg viewBox="0 0 64 64" aria-hidden="true"><image href="assets/homm2/spells/spell-summon-black-wolf.png" width="64" height="64"/></svg>'
 }, {
+  surfaceAction: 'web',
   id: 'create-web', name: 'Создать Паутину', abilityType: 'spell', level: 2, magicSchool: 'nature', isShot: false,
   description: 'Создает Паутину в выбранной области.',
-  effectDescription: 'Путы, пока цель в Паутине. Урон огнём уничтожает Паутину.',
+  effectDescription: 'Путы, пока цель в Паутине. Огонь сжигает Паутину, кроме прямого выстрела по существу.',
   durationBase: 2, durationPerInt: 0, stackable: false,
   apCost: 4, maxUsesPerTurn: 1, maxCooldown: 5,
   range: 6, minRange: 0, modifiable: false, noLOS: false, isAOE: true, aoeSize: 3,

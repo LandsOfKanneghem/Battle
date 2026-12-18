@@ -144,7 +144,7 @@
 
 
     for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLUMNS; x++) drawCell(x, y);
-    if (surfaces?.size) context.drawImage(window.SurfaceLayer.render(surfaces, COLUMNS, ROWS, TILE_SIZE), 0, 0);
+    let groundCover = window.SurfaceLayer.render(surfaces, COLUMNS, ROWS, TILE_SIZE);
     // Apply light once to the completed original tile, as in MapEditor.
     const litCanvas = canvas.cloneNode();
     const lit = litCanvas.getContext('2d');
@@ -152,6 +152,11 @@
     const paintedBrightness = Array(COLUMNS * ROWS).fill(null);
     let webs;
     let covered = new Set();
+    litCanvas.setSurfaces = (cells, currentLighting) => {
+      groundCover = window.SurfaceLayer.render(cells, COLUMNS, ROWS, TILE_SIZE);
+      paintedBrightness.fill(null);
+      litCanvas.repaintLighting(currentLighting);
+    };
     litCanvas.setWebs = (cells, currentLighting) => {
       // On removal, keep the existing strands in neighbouring cells in place.
       const next = new Set(cells.keys());
@@ -178,6 +183,8 @@
         lit.clearRect(x * TILE_SIZE, y * TILE_SIZE, TILE_SIZE, TILE_SIZE);
         lit.filter = brightness === 1 ? 'none' : `brightness(${brightness})`;
         lit.drawImage(canvas, x * TILE_SIZE, y * TILE_SIZE, TILE_SIZE, TILE_SIZE,
+          x * TILE_SIZE, y * TILE_SIZE, TILE_SIZE, TILE_SIZE);
+        if (groundCover) lit.drawImage(groundCover, x * TILE_SIZE, y * TILE_SIZE, TILE_SIZE, TILE_SIZE,
           x * TILE_SIZE, y * TILE_SIZE, TILE_SIZE, TILE_SIZE);
         if (webs && covered.has(`${x},${y}`)) lit.drawImage(webs, x * TILE_SIZE, y * TILE_SIZE, TILE_SIZE, TILE_SIZE,
           x * TILE_SIZE, y * TILE_SIZE, TILE_SIZE, TILE_SIZE);

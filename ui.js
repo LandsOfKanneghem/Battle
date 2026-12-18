@@ -232,6 +232,10 @@ window.showSpellTooltip = function(icon, spell) {
       if (index === 0) addLine('Эффекты', effect, effectColor);
       else { const line = document.createElement('p'); line.textContent = effect; tooltip.appendChild(line); }
     });
+  }
+  const surface = window.Surfaces?.describe(spell);
+  if (surface) addLine('Поверхность', surface);
+  if (effects.length) {
     const duration = window.getSpellDuration(spell, caster);
     if (spell.isHealHarm) addLine('Длительность', `${spell.bleedDuration} [враг]`);
     else if (spell.isSkyShot) addLine('Длительность', '1 ход или до первого применения');
@@ -241,7 +245,7 @@ window.showSpellTooltip = function(icon, spell) {
         : spellTurnLabel(duration);
       const baseDuration = spell.durationBase;
       const durationColor = window.shiftHeld ? '' : duration > baseDuration ? '#4ade80' : duration < baseDuration ? '#ff4d4d' : '';
-      addLine('Длительность', durationText, durationColor);
+      addLine(surface ? 'Длительность эффекта' : 'Длительность', durationText, durationColor);
     } else if (spell.bleedDuration !== undefined) addLine('Длительность', spellTurnLabel(spell.bleedDuration));
   }
   addLine('КД', spell.maxCooldown === 0 ? 'отсутствует' : spellTurnLabel(spell.maxCooldown));

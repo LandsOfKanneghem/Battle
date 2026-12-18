@@ -38,6 +38,6 @@ Object.assign(window.EQUIPMENT_ITEMS, {
     "itemType": "Расходник",
     "allowedSlots": ["consumables"],
     "iconPath": "assets/equipment/volatile-mixture.png",
-    "consumable": {"apCost": 2, "spell": {"id": "volatile-mixture-throw", "name": "Гремучая смесь", "abilityType": "ability", "damageBase": 6, "damageType": "fire", "fixedDamage": true, "noCrit": true, "apCost": 2, "maxUsesPerTurn": 1, "maxCooldown": 0, "range": 5, "minRange": 1, "modifiable": false, "noLOS": false, "isAOE": true, "aoeSize": 3, "target": "any", "appliesBurning": true, "durationBase": 2, "durationPerInt": 0, "canCastOnAnyCell": true, "iconPath": "assets/equipment/volatile-mixture.png", "svg": "<svg viewBox=\"0 0 64 64\"><image href=\"assets/equipment/volatile-mixture.png\" width=\"64\" height=\"64\"/></svg>"}},
+    "consumable": {"apCost": 2, "spell": {"id": "volatile-mixture-throw", "surfaceAction": "heat", "name": "Гремучая смесь", "abilityType": "ability", "damageBase": 6, "damageType": "fire", "fixedDamage": true, "noCrit": true, "apCost": 2, "maxUsesPerTurn": 1, "maxCooldown": 0, "range": 5, "minRange": 1, "modifiable": false, "noLOS": false, "isAOE": true, "aoeSize": 3, "target": "any", "appliesBurning": true, "durationBase": 2, "durationPerInt": 0, "canCastOnAnyCell": true, "iconPath": "assets/equipment/volatile-mixture.png", "svg": "<svg viewBox=\"0 0 64 64\"><image href=\"assets/equipment/volatile-mixture.png\" width=\"64\" height=\"64\"/></svg>"}},
   },
 });

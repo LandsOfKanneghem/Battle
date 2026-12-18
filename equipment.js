@@ -46,7 +46,10 @@
       if(use.cleansePoison)line('Эффект','Снимает яд');
       if(use.removeBleedingStacks)line('Эффект','Снимает 1 стак Кровотечения');
       if(use.torchDuration){line('Эффект','Освещает область в радиусе 2 клеток вокруг владельца');line('Длительность',`${use.torchDuration} хода`);}
-      if(use.spell){line('Урон','6 огонь');line('Дальность','1–5 [неизменяемая]');line('АОЕ','Квадрат 3×3');line('LOS','Требует');line('Эффект','Горение на 2 хода');}
+      if(use.spell){line('Урон','6 огонь');line('Дальность','1–5 [неизменяемая]');line('АОЕ','Квадрат 3×3');line('LOS','Требует');line('Эффект','Горение на 2 хода');
+        const surface = window.Surfaces?.describe(use.spell);
+        if (surface) line('Поверхность', surface);
+      }
       line('Применение',`${window.HeroSkillRules.consumableCost(entity,item)} ОД`);
     }
     if(item?.consumableSlots!==undefined)line('Количество слотов',item.consumableSlots);

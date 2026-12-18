@@ -97,6 +97,6 @@ SPELL_SCHOOLS.earth = [{
   apCost: 2, maxUsesPerTurn: 1, maxCooldown: 3,
   range: 5, minRange: 1, modifiable: false, noLOS: false, isAOE: false, aoeSize: 1,
   target: 'enemy',
-  iconPath: 'assets/homm2/spells/spell-armor-corrosion.png?v=2',
-  svg: '<svg viewBox="0 0 64 64" aria-hidden="true"><image href="assets/homm2/spells/spell-armor-corrosion.png?v=2" width="64" height="64"/></svg>'
+  iconPath: 'assets/homm2/spells/spell-armor-corrosion.png?v=3',
+  svg: '<svg viewBox="0 0 64 64" aria-hidden="true"><image href="assets/homm2/spells/spell-armor-corrosion.png?v=3" width="64" height="64"/></svg>'
 }];

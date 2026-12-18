@@ -55,9 +55,16 @@
     // Forced moves are straight, or a single diagonal step. Resolve each crossed tile.
     const dx = Math.sign(landing.x-unit.position.x), dy = Math.sign(landing.y-unit.position.y);
     while (unit.hp > 0 && !window.isRooted(unit) && state.keyOf(landing) !== state.keyOf(unit.position)) {
+      const from = unit.position;
       unit.position = {x:unit.position.x + (unit.position.x === landing.x ? 0 : dx),
         y:unit.position.y + (unit.position.y === landing.y ? 0 : dy)};
-      if (entered(unit)) break;
+      if (entered(unit) || unit.hp <= 0) break;
+      const slide = window.Surfaces?.slide(unit, from, unit.position);
+      if (slide) {
+        unit.position = { x: slide.x, y: slide.y };
+        entered(unit);
+        break;
+      }
     }
   }
   window.ManeuverReactions = {intercept,counter,entered,displace};

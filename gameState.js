@@ -9,6 +9,7 @@ window.gameState = {
   cells: [],
   terrain: new Map(),
   webs: new Map(),
+  surfaces: new Map(),
   terrainCanvas: null,
   mapType: 'surface',
   lighting: null,
@@ -63,7 +64,7 @@ window.gameState = {
     }
     return { grass: 1, dirt: 1, 'monastery-floor': 1, 'cave-earth': 1, 'wooden-floor': 1, sand: 2, swamp: 2 }[terrain] ?? Infinity;
   },
-  pathCost: (path, entity = gameState.activeEntity()) => path.reduce((cost, point, index) =>
+  pathCost: (path, entity = gameState.activeEntity()) => window.Surfaces?.pathCost(path, entity) ?? path.reduce((cost, point, index) =>
     cost + gameState.stepCost(path[index - 1] ?? entity.position, point, entity), 0),
   isFullyLit(point) {
     return (window.BattleLighting?.at(gameState.lighting, point.x, point.y) ?? 1) >= 1;

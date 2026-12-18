@@ -8,7 +8,7 @@
 
   window.validateBattleMap = function(data) {
     const state = window.gameState;
-    if (data?.format !== 'kanneghem-map' || ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13].includes(data.version)) {
+    if (data?.format !== 'kanneghem-map' || ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14].includes(data.version)) {
       throw new Error('Неподдерживаемый формат или версия карты.');
     }
     if (data.width !== state.SIZE || data.height !== state.HEIGHT) throw new Error('Размер карты должен быть 12×12.');
@@ -74,7 +74,8 @@
     }
     const webs = content.webs === undefined ? new Set()
       : window.WebLayer.read(content.webs, content.tiles, normalizedObjects, window.MapObjects.TYPES);
-    return { mapType, wallStyles, lighting, webs, tiles: content.tiles.map(row => [...row]), mobs: normalizedMobs, objects: normalizedObjects };
+    const surfaces = window.SurfaceLayer.read(content.surfaces, content.tiles, normalizedObjects, window.MapObjects.TYPES);
+    return { mapType, wallStyles, lighting, webs, surfaces, tiles: content.tiles.map(row => [...row]), mobs: normalizedMobs, objects: normalizedObjects };
   };
 
   function createTurnSlot(entity) {
@@ -104,7 +105,7 @@
     await Promise.all([...new Set(map.mobs.map(mob => mob.type))].flatMap(kind => [
       window.preloadCreatureDeath?.(kind), window.preloadCreatureProjectile?.(kind)
     ]));
-    const terrainCanvas = await window.createBattleTerrain(map.tiles, map.mapType, map.wallStyles, map.lighting);
+    const terrainCanvas = await window.createBattleTerrain(map.tiles, map.mapType, map.wallStyles, map.lighting, map.surfaces);
     const state = window.gameState;
     // ИИ/заморозка проверяют turnVersion, касты/шаги — battleVersion.
     state.turnVersion++;
@@ -125,6 +126,7 @@
     state.mapType = map.mapType;
     state.battleMap = map;
     state.maneuverBook = false;
+    state.surfaces = map.surfaces ?? new Map();
     state.mapObjects = map.objects;
     state.lighting = map.lighting;
     state.obstacles.clear();

@@ -11,34 +11,45 @@ window.scheduleBattleStep = function() {
 
 window.buildPath = function(start, target, entity = window.gameState.activeEntity()) {
   if (window.isRooted(entity) || !window.gameState.canTraverse(start, entity, true) || !window.gameState.canStop(target, entity, true)) return null;
-  const heuristic = (point) => Math.abs(point.x - target.x) + Math.abs(point.y - target.y);
-  const open = [{ ...start, g: 0, h: heuristic(start), parent: null, axis: null, turn: 0 }];
-  const bestCost = new Map([[window.gameState.keyOf(start), 0]]);
+  const hasIce = window.gameState.surfaces?.size && [...window.gameState.surfaces.values()].includes('ice');
+  const heuristic = point => Math.ceil((Math.abs(point.x - target.x) + Math.abs(point.y - target.y)) / (hasIce ? 2 : 1));
+  const penalty = p => window.Surfaces?.penalty(entity, p) ?? 0;
+  const initialPenalty = penalty(start);
+  const open = [{ ...start, g: 0, required: 0, h: heuristic(start), parent: null, axis: null, turn: 0 }];
+  const best = new Map([[window.gameState.keyOf(start), open[0]]]);
   const directions = [[1, 0], [0, 1], [-1, 0], [0, -1]];
 
-  // A*: g учитывает вход на поверхность, h — Манхэттен (минимальная цена шага 1).
+  // A*: g учитывает вход на поверхность, на льду за 1 ОП можно пройти две клетки.
   // Чередование осей влияет только на выбор среди равных оценок,
   // поэтому не мешает находить кратчайшие обходные маршруты.
   while (open.length > 0) {
-    open.sort((a, b) => (a.g + a.h) - (b.g + b.h) || a.h - b.h || a.turn - b.turn);
+    open.sort((a, b) => Math.max(a.g + a.h - initialPenalty, a.required)
+      - Math.max(b.g + b.h - initialPenalty, b.required) || a.h - b.h || a.turn - b.turn);
     const current = open.shift();
-    if (current.g !== bestCost.get(window.gameState.keyOf(current))) continue;
+    if (current !== best.get(window.gameState.keyOf(current))) continue;
     if (current.x === target.x && current.y === target.y) {
       const path = [];
       for (let node = current; node.parent; node = node.parent) {
-        path.push({ x: node.x, y: node.y });
+        if (node.slide) path.push(node.slide);
+        path.push(node.entry);
       }
       return path.reverse();
     }
     for (const [dx, dy] of directions) {
-      const next = { x: current.x + dx, y: current.y + dy };
-      if (!window.gameState.canTraverse(next, entity, true)) continue;
-      const g = current.g + window.gameState.stepCost(current, next, entity);
-      if (g >= (bestCost.get(window.gameState.keyOf(next)) ?? Infinity)) continue;
-      bestCost.set(window.gameState.keyOf(next), g);
+      const entry = { x: current.x + dx, y: current.y + dy };
+      if (!window.gameState.canTraverse(entry, entity, true)) continue;
+      const slide = window.Surfaces?.slide(entity, current, entry, p => window.gameState.canStop(p, entity, true));
+      // Clicking an ice tile requests entry there, including its forced landing.
+      const next = slide && (entry.x !== target.x || entry.y !== target.y) ? slide : entry;
+      const g = current.g + window.gameState.stepCost(current, entry, entity);
+      const required = Math.max(current.required, g + penalty(current) - initialPenalty);
+      const key = window.gameState.keyOf(next), previous = best.get(key);
+      if (previous && (previous.g < g || (previous.g === g && previous.required <= required))) continue;
       const axis = dx ? 'x' : 'y';
-      open.push({ ...next, g, h: heuristic(next), parent: current, axis,
-        turn: axis === current.axis ? 1 : 0 });
+      const node = { ...next, entry, slide, g, required, h: heuristic(next), parent: current, axis,
+        turn: axis === current.axis ? 1 : 0 };
+      best.set(key, node);
+      open.push(node);
     }
   }
   return null; // Свободная цель может быть отрезана препятствиями.
@@ -86,7 +97,7 @@ window.takeStep = function() {
     return;
   }
   const stepCost = window.gameState.stepCost(mover.position, next, mover);
-  if (stepCost > mover.mp) {
+  if (!next.freeSlide && stepCost > mover.mp) {
     window.gameState.stepQueue = [];
     finishMovement();
     return;
@@ -97,7 +108,8 @@ window.takeStep = function() {
   }
   const previous = { ...mover.position };
   if (!window.CREATURE_TEMPLATES[mover.type]?.appearance?.animations) window.facePoint(mover, next);
-  mover.position = window.gameState.stepQueue.shift();
+  window.gameState.stepQueue.shift();
+  mover.position = { x: next.x, y: next.y };
   mover.mp -= stepCost;
   window.Webs?.sync(mover);
   if (window.isRooted(mover)) window.gameState.stepQueue = [];
@@ -105,6 +117,7 @@ window.takeStep = function() {
   window.renderPosition();
   function finishStep(animated) {
     if (window.enterSpellTile(mover)) window.gameState.stepQueue = [];
+    else if (mover.hp > 0) window.Surfaces?.checkSlide(mover, previous, next, window.gameState.stepQueue, 0);
     if (mover.hp <= 0) {
       window.removeDefeatedEntities();
       return;
@@ -316,11 +329,10 @@ window.removeDefeatedEntities = function() {
 
 window.highlightPath = function(path, mp, entity = window.gameState.activeEntity()) {
   window.clearHighlight();
-  let cost = 0;
-  path.forEach((point, index) => {
-    cost += window.gameState.stepCost(path[index - 1] ?? entity.position, point, entity);
+  window.Surfaces.pathCost(path, entity, (point, cost) => {
     const cell = window.gameState.cells[point.y * window.gameState.SIZE + point.x];
     cell.classList.add(cost <= mp ? 'path-reachable' : 'path-over-budget');
+    if (point.freeSlide) cell.classList.add('path-slide');
     window.gameState.highlightedCells.push(cell);
   });
 };
@@ -333,7 +345,7 @@ window.clearHighlight = function() {
   for (const badge of window.gameState.effectBadges) badge.remove();
   window.gameState.effectBadges = [];
   for (const cell of window.gameState.highlightedCells) {
-    cell.classList.remove('path-reachable', 'path-over-budget', 'spell-aoe');
+    cell.classList.remove('path-reachable', 'path-over-budget', 'path-slide', 'spell-aoe');
   }
   window.gameState.highlightedCells = [];
   for (const cell of window.gameState.rangeHighlightedCells) cell.classList.remove('spell-range');

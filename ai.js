@@ -204,11 +204,21 @@
         const turnCost = water || node.waterCost > 0 ? crossingCost : stepCost;
         if (turnCost > (entity.maxMP ?? entity.mp) && cost > entity.mp) continue;
         // Pay for the entry tile, but expand the search from the actual exit.
-        const after = window.BlazingRunes?.preview(point, node.snapshot ?? entity,
+        const slide = window.Surfaces?.slide(entity, node.point, point, p => state().canStop(p, entity, true));
+        const entryRune = slide && window.BlazingRunes?.preview(point, node.snapshot ?? entity,
+          exit => state().canStop(exit, entity, true));
+        const landing = entryRune ? point : (slide ?? point);
+        const poisoned = window.Surfaces?.previewPoison(node.snapshot ?? entity, landing);
+        if (poisoned?.hp <= 0) continue;
+        const after = entryRune || window.BlazingRunes?.preview(landing, poisoned ?? node.snapshot ?? entity,
           exit => state().canStop(exit, entity, true));
         if (after && after.hp <= 0) continue;
-        const next = { point: after?.position ?? point, entry: point, snapshot: after ?? node.snapshot,
-          cost, runes: node.runes + Number(!!after), waterCost: water && !after ? crossingCost : 0, parent: node };
+        const snapshot = after && after.position !== landing
+          ? window.Surfaces?.previewPoison(after, after.position) ?? after
+          : after ?? poisoned ?? node.snapshot;
+        if (snapshot?.hp <= 0) continue;
+        const next = { point: after?.position ?? landing, entry: point, slide: entryRune ? null : slide, snapshot,
+          cost, runes: node.runes + Number(!!after || !!poisoned), waterCost: water && !after ? crossingCost : 0, parent: node };
         const key = keyOfNode(next);
         if (nodes.has(key) && routeOrder(next, nodes.get(key)) >= 0) continue;
         nodes.set(key, next);
@@ -222,14 +232,17 @@
     const path = [];
     // Execution replans on teleport. Send only adjacent steps up to the first portal.
     for (let node = destination; node.parent; node = node.parent) {
-      if (node.entry !== node.point) path.length = 0;
+      if ((node.slide || node.entry) !== node.point) path.length = 0;
+      if (node.slide) path.push(node.slide);
       path.push(node.entry);
     }
     path.reverse();
     let cost = 0, steps = 0;
     for (let i = 0; i < path.length; i++) {
       cost += state().stepCost(path[i-1] ?? entity.position, path[i], entity);
-      if (cost > entity.mp) break;
+      const penalty = window.Surfaces?.penalty;
+      const extra = penalty ? penalty(entity, path[i-1] ?? entity.position) - penalty(entity, entity.position) : 0;
+      if (cost + extra > entity.mp) break;
       // Даже с Левитацией промежуточная остановка должна быть на суше.
       if (state().canStop(path[i], entity, true)) steps = i + 1;
     }
@@ -253,7 +266,7 @@
       if (window.playCreatureTravelStart?.(entity, next, step)) return;
       const previous = { ...entity.position };
       if (!window.CREATURE_TEMPLATES[entity.type]?.appearance?.animations) window.facePoint(entity, next);
-      entity.position = { ...next };
+      entity.position = { x: next.x, y: next.y };
       entity.mp -= cost;
       window.Webs?.sync(entity);
       index++;
@@ -265,8 +278,9 @@
         if (state().entities.some(e => e.hp <= 0)) window.removeDefeatedEntities();
         if (!current(entity,version)) return;
         // Дальнобойное существо останавливается, как только появляется доступная атака.
+        if (!transported) window.Surfaces?.checkSlide(entity, previous, next, path, index);
         const onLand = state().canStop(next, entity);
-        if (transported || window.isRooted(entity) || index >= path.length || (stopForAttack && onLand && availablePairs(entity).length)) finishMove(onDone);
+        if (transported || window.isRooted(entity) || index >= path.length || (stopForAttack && !path[index]?.freeSlide && onLand && availablePairs(entity).length)) finishMove(onDone);
         else if (animated) step();
         else setTimeout(step, state().STEP_MS);
       }

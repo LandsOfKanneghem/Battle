@@ -61,12 +61,15 @@
       + (n.snapshot ? `:${n.snapshot.hp}:${window.getCurrentES(n.snapshot)}` : '');
     nodes.set(key(first), first);
     function add(n) {
-      if (n.cost > Math.max(0, actor.mp)) return;
+      const poisoned = window.Surfaces?.previewPoison(n.snapshot ?? actor, n.point);
+      if (poisoned?.hp <= 0) return;
+      if (poisoned) n.snapshot = poisoned;
       const after = runeAt(n.point, world, n.snapshot ?? actor);
       if (after) {
         if (after.hp <= 0) return;
+        n.snapshot = after.position === n.point ? after : window.Surfaces?.previewPoison(after, after.position) ?? after;
         n.point = after.position;
-        n.snapshot = after;
+        if (n.snapshot.hp <= 0) return;
         n.water = 0;
       }
       if (n.cost >= (nodes.get(key(n))?.cost ?? Infinity)) return;
@@ -82,10 +85,16 @@
         const point = { x: node.point.x + dx, y: node.point.y + dy };
         if (!traversable(point, world)) continue;
         const step = world.map.stepCost(node.point, point, actor, occupants(world)), water = !landing(point, world);
+        const penalty = window.Surfaces?.penalty;
+        const extra = penalty ? penalty(actor, node.point) - penalty(actor, actor.position) : 0;
+        if (node.cost + step + extra > actor.mp) continue;
+        let slide = window.Surfaces?.slide(actor, node.point, point, p => landing(p, world));
+        if (slide && runeAt(point, world, node.snapshot ?? actor)) slide = null;
+        const steps = slide ? [point, slide] : [point];
         const commands = node.commands.slice(), last = commands.at(-1);
-        if (last?.kind === 'move') commands[commands.length - 1] = { kind: 'move', path: [...last.path, point] };
-        else commands.push({ kind: 'move', path: [point] });
-        add({ ...node, point, cost: node.cost + step, water: water ? node.water + step : 0, commands });
+        if (last?.kind === 'move') commands[commands.length - 1] = { kind: 'move', path: [...last.path, ...steps] };
+        else commands.push({ kind: 'move', path: steps });
+        add({ ...node, point: slide || point, cost: node.cost + step, water: water ? node.water + step : 0, commands });
       }
       if (node.jump || !landing(node.point, world)) continue;
       for (const jump of jumps) {
@@ -106,9 +115,13 @@
   function relocate(world, commands) {
     const next = copy(world);
     function arrive(point) {
+      const from = next.actor.position;
+      next.actor = window.Surfaces?.previewPoison(next.actor, point) ?? next.actor;
       const after = runeAt(point, next);
-      if (after) next.actor = after;
-      else next.actor.position = { ...point };
+      if (after) next.actor = after.position === point ? after : window.Surfaces?.previewPoison(after, after.position) ?? after;
+      else next.actor.position = { x: point.x, y: point.y };
+      if (window.Surfaces) next.actor.mp += window.Surfaces.penalty(next.actor, from)
+        - window.Surfaces.penalty(next.actor, next.actor.position);
       return next.actor.hp > 0;
     }
     for (const command of commands) {

@@ -361,6 +361,7 @@
     .cell.spell-range::after, .cell.path-reachable::after {
       background-image: linear-gradient(rgba(80, 220, 120, 0.35), rgba(80, 220, 120, 0.35));
     }
+    .cell.path-slide::after { outline: 2px solid #97efff; outline-offset: -4px; }
     .cell.path-over-budget::after {
       background-image: linear-gradient(rgba(220, 80, 80, 0.35), rgba(220, 80, 80, 0.35));
     }

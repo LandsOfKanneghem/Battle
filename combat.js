@@ -482,11 +482,17 @@ window.getStoneEnchantment = function(spell, caster) {
   return result;
 };
 
+// Immunity is independent of numeric resistance and applies per damage component.
+window.isDamageImmune = (entity, type) => !!entity && (
+  (type === 'water' && window.hasActiveState(entity, 'water-entity'))
+  || (type === 'fire' && window.hasActiveState(entity, 'fire-entity'))
+);
+
 window.damageBreakdown = function(spell, entity, attacker = null, detailed = false,
   block = window.getBlockChance(spell, attacker, entity) === 100) {
   // Здесь damage уже вычислен вызывающим кодом: INT и штрафы повторно не применяем.
   if (isFrozen(entity)) return { absorbed: 0, hpDamage: 0 };
-  if (spell.damageType === 'water' && entity.states.some(state => state.id === 'water-entity' && !state.suppressed)) {
+  if (spell.damageType === 'water' && window.isDamageImmune(entity, spell.damageType) && !spell.pairedDamageType && !spell.bonusDamage?.length) {
     return { absorbed: 0, hpDamage: 0 }; // Иммунитет сохраняет и HP, и ES.
   }
   const enchantment = window.getStoneEnchantment(spell, attacker);
@@ -503,8 +509,7 @@ window.damageBreakdown = function(spell, entity, attacker = null, detailed = fal
     const { armor, blockReduction } = part.damageType === 'physical'
       ? defense.absorb(Math.max(0, part.damage)) : { armor: 0, blockReduction: 0 };
     const damageAfterBlock = part.damage - blockReduction;
-    const immune = (part.damageType === 'water' && hasActiveState(entity, 'water-entity'))
-      || (part.damageType === 'fire' && hasActiveState(entity, 'fire-entity'));
+    const immune = window.isDamageImmune(entity, part.damageType);
     const resistance = immune ? damageAfterBlock : getEffectiveStat(entity, part.damageType) + armor;
     const receivedMultiplier = part.damageType === 'light' && hasActiveState(entity, 'photophobia') ? 1.5 : 1;
     const resisted = Math.max(0, damageAfterBlock - resistance);
@@ -534,7 +539,7 @@ window.spellDamage = function(spell, entity, attacker = null) {
 window.applyDamage = function(spell, entity, attacker = null) {
   window.Webs?.burn(spell, [entity.position]);
   if (isFrozen(entity)) return; // Не расходуем ни HP, ни ES, ни бонусы защиты.
-  if (spell.damageType === 'water' && entity.states.some(state => state.id === 'water-entity' && !state.suppressed)) return;
+  if (spell.damageType === 'water' && window.isDamageImmune(entity, spell.damageType) && !spell.pairedDamageType && !spell.bonusDamage?.length) return;
   const wasAlive = entity.hp > 0;
   if (wasAlive && attacker?.hp > 0 && spell.abilityType === 'weapon-strike' && !spell.isShot
       && window.gameState.isAlly(attacker) !== window.gameState.isAlly(entity)) {
@@ -610,7 +615,6 @@ window.canUseShieldBlock = target => window.HeroSkillRules.canBlock(target)
   && !window.isHelpless(target) && !window.hasActiveState(target, 'blind') && !window.hasActiveState(target, 'blindness');
 window.canBlockAttack = (spell, attacker, target) => !!target && spell.abilityType === 'weapon-strike'
   && window.canUseShieldBlock(target) && !window.isExposedAttack(spell, attacker, target)
-  && !(spell.damageType === 'water' && window.hasActiveState(target, 'water-entity'))
   && (spell.damageType === 'physical' || (spell.bonusDamage ?? []).some(part => part.damageType === 'physical'));
 window.getBlockChance = function(spell, attacker, target) {
   if (!window.canBlockAttack(spell, attacker, target)) return 0;

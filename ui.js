@@ -593,9 +593,9 @@ window.updatePanel = function() {
   hcEl.style.color = displayed && hitCount >= maxHitCount ? '#ff4d4d' : '';
   for (const [key, label] of Object.entries({ ac: 'Броня', physical: 'Физика', fire: 'Огонь', water: 'Вода', air: 'Воздух', earth: 'Земля', mind: 'Разум', poison: 'Яд' })) {
     const id = `res-${key}`;
-    // Базовая защита и бонусы читаются по имени характеристики в корне.
-    const value = window.getEffectiveStat(displayed, key);
-    let text = String(value);
+    const immune = window.isDamageImmune(displayed, key);
+    const value = immune ? null : window.getEffectiveStat(displayed, key);
+    let text = immune ? '∞' : String(value);
     if (key === 'ac' && attributes) {
       const sources = displayed.armorSources ?? [];
       const durability = sources.length ? ` [Пр.: ${sources.map(source => source.indestructible ? '∞' : source.durability).join(' | ')}]` : '';
@@ -607,8 +607,8 @@ window.updatePanel = function() {
       if (sources.some(window.isArmorBroken)) number.style.color = '#ff4d4d';
       element.append(number, document.createTextNode(durability));
       text += durability;
-    } else writeAttribute(id, text, statColor(value, key));
-    document.getElementById(id).parentElement.setAttribute('aria-label', attributes ? `${label}: ${text}` : `${label}: —`);
+    } else writeAttribute(id, text, immune ? undefined : statColor(value, key));
+    document.getElementById(id).parentElement.setAttribute('aria-label', attributes ? `${label}: ${immune ? 'иммунитет' : text}` : `${label}: —`);
   }
   window.gameState.endTurnButton.disabled = !displayed || window.gameState.isMoving || window.gameState.isCasting || window.gameState.isSkippingTurn || window.isFrozen(window.gameState.activeEntity()) || window.isFeared?.(window.gameState.activeEntity()) || !window.activeMover();
   // Характеристики учитывают наведение, заклинания — только активного участника.

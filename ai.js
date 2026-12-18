@@ -240,9 +240,7 @@
     let cost = 0, steps = 0;
     for (let i = 0; i < path.length; i++) {
       cost += state().stepCost(path[i-1] ?? entity.position, path[i], entity);
-      const penalty = window.Surfaces?.penalty;
-      const extra = penalty ? penalty(entity, path[i-1] ?? entity.position) - penalty(entity, entity.position) : 0;
-      if (cost + extra > entity.mp) break;
+      if (cost > entity.mp) break;
       // Даже с Левитацией промежуточная остановка должна быть на суше.
       if (state().canStop(path[i], entity, true)) steps = i + 1;
     }

@@ -8,7 +8,7 @@ const SPEED = {
 const SLOWNESS = {
   id: 'slowness', name: 'Медлительность', mpBonus: -2, initiativeBonus: -3,
   description: '−2 MP, −3 инициативы', duration: 0, casterName: '', suppressed: false,
-  overrides: ['speed', 'weak-slowness'], neutralizes: [], blocks: [], permanent: false, innate: false,
+  overrides: ['speed'], neutralizes: [], blocks: [], permanent: false, innate: false,
   icon: `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M7 10 H21 V27 L29 30 V36 H4 V28 L7 25 Z" fill="#956637" stroke="#dfba7a"/><path d="M32 4 V23 M26 17 L32 23 L38 17" fill="none" stroke="#ff7474" stroke-width="3"/></svg>`
 };
 const FREEZE = {
@@ -196,12 +196,6 @@ stateTypes.set('corrosion', {
   description: 'Физическое сопротивление снижено на 1. Эффект складывается.',
   duration: 2, modifiers: { physical: -1 }, mpBonus: 0, initiativeBonus: 0, overrides: [], neutralizes: [], blocks: [],
   icon: '<svg viewBox="0 0 64 64"><path fill="#52e8a4" stroke="#15493f" stroke-width="4" d="M32 3 Q68 46 32 59 Q-4 46 32 3Z"/><path stroke="#fff" stroke-width="6" d="M22 37h20"/></svg>'
-});
-stateTypes.set('weak-slowness', {
-  id: 'weak-slowness', name: 'Слабая медлительность', permanent: true, unremovable: true,
-  description: '−1 ОП, пока цель на Грязевой поверхности. Медлительность перекрывает этот эффект.',
-  duration: 0, mpBonus: -1, initiativeBonus: 0, overrides: [], neutralizes: [], blocks: [],
-  icon: '<svg viewBox="0 0 64 64"><image href="assets/homm2/states/state-weak-slowness.png" width="64" height="64"/></svg>'
 });
 stateTypes.set('rooted', {
   id: 'rooted', name: 'Путы', permanent: true, unremovable: true, blocksMovement: true,

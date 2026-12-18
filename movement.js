@@ -13,9 +13,7 @@ window.buildPath = function(start, target, entity = window.gameState.activeEntit
   if (window.isRooted(entity) || !window.gameState.canTraverse(start, entity, true) || !window.gameState.canStop(target, entity, true)) return null;
   const hasIce = window.gameState.surfaces?.size && [...window.gameState.surfaces.values()].includes('ice');
   const heuristic = point => Math.ceil((Math.abs(point.x - target.x) + Math.abs(point.y - target.y)) / (hasIce ? 2 : 1));
-  const penalty = p => window.Surfaces?.penalty(entity, p) ?? 0;
-  const initialPenalty = penalty(start);
-  const open = [{ ...start, g: 0, required: 0, h: heuristic(start), parent: null, axis: null, turn: 0 }];
+  const open = [{ ...start, g: 0, h: heuristic(start), parent: null, axis: null, turn: 0 }];
   const best = new Map([[window.gameState.keyOf(start), open[0]]]);
   const directions = [[1, 0], [0, 1], [-1, 0], [0, -1]];
 
@@ -23,8 +21,7 @@ window.buildPath = function(start, target, entity = window.gameState.activeEntit
   // Чередование осей влияет только на выбор среди равных оценок,
   // поэтому не мешает находить кратчайшие обходные маршруты.
   while (open.length > 0) {
-    open.sort((a, b) => Math.max(a.g + a.h - initialPenalty, a.required)
-      - Math.max(b.g + b.h - initialPenalty, b.required) || a.h - b.h || a.turn - b.turn);
+    open.sort((a, b) => (a.g + a.h) - (b.g + b.h) || a.h - b.h || a.turn - b.turn);
     const current = open.shift();
     if (current !== best.get(window.gameState.keyOf(current))) continue;
     if (current.x === target.x && current.y === target.y) {
@@ -42,11 +39,10 @@ window.buildPath = function(start, target, entity = window.gameState.activeEntit
       // Clicking an ice tile requests entry there, including its forced landing.
       const next = slide && (entry.x !== target.x || entry.y !== target.y) ? slide : entry;
       const g = current.g + window.gameState.stepCost(current, entry, entity);
-      const required = Math.max(current.required, g + penalty(current) - initialPenalty);
       const key = window.gameState.keyOf(next), previous = best.get(key);
-      if (previous && (previous.g < g || (previous.g === g && previous.required <= required))) continue;
+      if (previous && previous.g <= g) continue;
       const axis = dx ? 'x' : 'y';
-      const node = { ...next, entry, slide, g, required, h: heuristic(next), parent: current, axis,
+      const node = { ...next, entry, slide, g, h: heuristic(next), parent: current, axis,
         turn: axis === current.axis ? 1 : 0 };
       best.set(key, node);
       open.push(node);

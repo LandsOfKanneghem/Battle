@@ -79,7 +79,7 @@ window.SurfaceUI = (() => {
   function renderHelp(container) {
     const chapter = append(container, 'div', '', 'surface-guide');
     const paragraph = text => append(chapter, 'p', text);
-    paragraph('Зажмите Ctrl + ПКМ на клетке, чтобы увидеть стоимость входа, эффекты и оставшееся время. Карточка показывает стоимость входа без доплаты за обход врага. Например, шаг на песок стоит 2 ОП даже под слоем льда.');
+    paragraph('Зажмите Ctrl + ПКМ на клетке, чтобы увидеть стоимость входа, эффекты и оставшееся время. Карточка показывает стоимость входа без доплаты за обход врага. Например, вход на песок стоит 2 ОП, а на песок с Грязевой поверхностью — 3 ОП. Запас ОП не меняется.');
     append(chapter, 'h3', 'Дополнительные поверхности');
     for (const [type, info] of Object.entries(types)) {
       const row = append(chapter, 'div', '', 'surface-example');

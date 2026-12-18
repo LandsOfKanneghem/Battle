@@ -54,9 +54,6 @@ window.Surfaces = (() => {
   function refresh() {
     state.previewKey = null;
     state.terrainCanvas?.setSurfaces(state.surfaces, state.lighting);
-    for (const unit of state.entities) {
-      if (unit.hp > 0 && sync(unit)) window.recalculateStateStats(unit);
-    }
     window.SurfaceUI?.refresh();
   }
 
@@ -107,40 +104,18 @@ window.Surfaces = (() => {
     return type;
   };
 
-  function sync(unit) {
-    const inMire = at(unit, unit.position) === 'mire';
-    const old = unit.states.find(s => s.id === 'weak-slowness');
-    if (!!old === inMire) return false;
-    if (inMire) unit.states.push({ ...stateTypes.get('weak-slowness'), appliedOrder: ++state.effectOrder });
-    else unit.states = unit.states.filter(s => s !== old);
-    window.resolveStateSuppression(unit);
-    return true;
-  }
-
-  function enter(unit) {
-    if (unit.hp <= 0) return;
-    if (sync(unit)) window.recalculateStateStats(unit);
-    poisonDamage(unit);
-  }
-
   function poisonDamage(unit) {
-    if (at(unit, unit.position) === 'poison') window.applyDamage(poison, unit);
+    if (unit.hp > 0 && at(unit, unit.position) === 'poison') window.applyDamage(poison, unit);
   }
 
-  // The missing MP returns on leaving mire, but must be available before that step.
-  function penalty(unit, point) {
-    return at(unit, point) === 'mire' && !window.hasActiveState(unit, 'slowness') ? 1 : 0;
-  }
   function pathCost(path, unit, paint) {
-    let spent = 0, required = 0, from = unit.position;
-    const initial = penalty(unit, from);
+    let spent = 0, from = unit.position;
     for (const point of path) {
       spent += state.stepCost(from, point, unit);
-      required = Math.max(required, spent + penalty(unit, from) - initial);
-      paint?.(point, required);
+      paint?.(point, spent);
       from = point;
     }
-    return required;
+    return spent;
   }
 
   // A free landing is never another source of momentum.
@@ -171,5 +146,5 @@ window.Surfaces = (() => {
     return copy;
   }
   return { reset, track, advance, result, react, layersAt, poisonDamage,
-    sync, enter, penalty, pathCost, slide, checkSlide, previewPoison };
+    enter: poisonDamage, pathCost, slide, checkSlide, previewPoison };
 })();

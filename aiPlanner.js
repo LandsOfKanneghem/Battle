@@ -85,9 +85,7 @@
         const point = { x: node.point.x + dx, y: node.point.y + dy };
         if (!traversable(point, world)) continue;
         const step = world.map.stepCost(node.point, point, actor, occupants(world)), water = !landing(point, world);
-        const penalty = window.Surfaces?.penalty;
-        const extra = penalty ? penalty(actor, node.point) - penalty(actor, actor.position) : 0;
-        if (node.cost + step + extra > actor.mp) continue;
+        if (node.cost + step > actor.mp) continue;
         let slide = window.Surfaces?.slide(actor, node.point, point, p => landing(p, world));
         if (slide && runeAt(point, world, node.snapshot ?? actor)) slide = null;
         const steps = slide ? [point, slide] : [point];
@@ -115,13 +113,10 @@
   function relocate(world, commands) {
     const next = copy(world);
     function arrive(point) {
-      const from = next.actor.position;
       next.actor = window.Surfaces?.previewPoison(next.actor, point) ?? next.actor;
       const after = runeAt(point, next);
       if (after) next.actor = after.position === point ? after : window.Surfaces?.previewPoison(after, after.position) ?? after;
       else next.actor.position = { x: point.x, y: point.y };
-      if (window.Surfaces) next.actor.mp += window.Surfaces.penalty(next.actor, from)
-        - window.Surfaces.penalty(next.actor, next.actor.position);
       return next.actor.hp > 0;
     }
     for (const command of commands) {

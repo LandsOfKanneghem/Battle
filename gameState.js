@@ -62,7 +62,10 @@ window.gameState = {
     if (gameState.isWater(terrain)) {
       return entity && (window.hasActiveState?.(entity, 'levitation') || gameState.isFlying(entity)) ? 1 : Infinity;
     }
-    return { grass: 1, dirt: 1, 'monastery-floor': 1, 'cave-earth': 1, 'wooden-floor': 1, sand: 2, swamp: 2 }[terrain] ?? Infinity;
+    const base = { grass: 1, dirt: 1, 'monastery-floor': 1, 'cave-earth': 1, 'wooden-floor': 1, sand: 2, swamp: 2 }[terrain] ?? Infinity;
+    if (gameState.surfaces.get(gameState.keyOf(point)) !== 'mire') return base;
+    const airborne = entity && (gameState.isFlying(entity) || window.hasActiveState?.(entity, 'levitation'));
+    return airborne ? base : base + 1;
   },
   pathCost: (path, entity = gameState.activeEntity()) => window.Surfaces?.pathCost(path, entity) ?? path.reduce((cost, point, index) =>
     cost + gameState.stepCost(path[index - 1] ?? entity.position, point, entity), 0),

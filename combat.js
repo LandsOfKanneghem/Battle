@@ -15,7 +15,6 @@ window.hasActiveState = function(entity, id) {
 };
 
 window.recalculateStateStats = function(entity) {
-  window.Surfaces?.sync(entity);
   const oldMaxAP = entity.maxAP;
   entity.maxAP = entity.type === 'gelatinous-cube' ? 0 : Math.max(1, entity.baseAP + entity.states.filter(state => !state.suppressed)
     .reduce((sum, state) => sum + (state.apBonus ?? 0), 0)

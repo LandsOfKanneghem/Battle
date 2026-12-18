@@ -40,7 +40,7 @@ SPELL_SCHOOLS.water = [{
 }, {
   surfaceAction: 'frost',
   id: 'ice-arrow', name: 'Ледяная стрела', abilityType: 'spell', level: 1, magicSchool: 'water', isShot: true,
-  description: 'Наносит водой по одиночной цели и накладывает на нее Охлаждение.',
+  description: 'Наносит водой по одиночной цели и накладывает на нее Охлаждение. Если на клетке нет цели - замораживает поверхность.',
   damageBase: 2, damagePerInt: 1, damageType: 'water', baseAccuracy: 80, baseCritChance: 10,
   stateId: 'chill', durationBase: 2, durationPerInt: 0, stackable: true,
   apCost: 3, maxUsesPerTurn: 2, maxCooldown: 0,
@@ -62,7 +62,7 @@ SPELL_SCHOOLS.water = [{
 }, {
   surfaceAction: 'frost',
   id: 'frost-ring', name: 'Кольцо Холода', abilityType: 'spell', level: 2, magicSchool: 'water', isShot: false,
-  description: 'Наносит урон водой в кольце и накладывает Охлаждение.',
+  description: 'Наносит урон водой в кольце и накладывает Охлаждение. Замораживает поверхности.',
   damageBase: 4, damagePerInt: 1, damageType: 'water', stackable: true,
   apCost: 3, maxUsesPerTurn: 1, maxCooldown: 1,
   range: 5, minRange: 0, modifiable: true, noLOS: true,

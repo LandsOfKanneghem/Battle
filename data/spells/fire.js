@@ -12,7 +12,7 @@ SPELL_SCHOOLS.fire = [{
 }, {
   surfaceAction: 'heat',
   id: 'fire-shot', name: 'Огненный выстрел', abilityType: 'spell', level: 1, magicSchool: 'fire', isShot: true,
-  description: 'Наносит урон огнем по одиночной цели.',
+  description: 'Наносит урон огнем по одиночной цели. Если на клетке нет цели - нагревает поверхность.',
   damageBase: 2, damagePerInt: 1, damageType: 'fire', baseAccuracy: 80, baseCritChance: 10,
   stackable: false,
   apCost: 3, maxUsesPerTurn: 2, maxCooldown: 0,
@@ -23,6 +23,7 @@ SPELL_SCHOOLS.fire = [{
 }, {
   surfaceAction: 'heat',
   id: 'fire-cube', name: 'Огненный куб', abilityType: 'spell', level: 2, magicSchool: 'fire',
+  description: 'Наносит урон огнем по области. Снимает Влагу, Охлаждение и Заморозку. Нагревает поверхность.',
   damageBase: 8, damagePerInt: 2, damageType: 'fire',
   durationBase: 2, durationPerInt: 0, stackable: false,
   apCost: 4, maxUsesPerTurn: 1, maxCooldown: 2,
@@ -41,7 +42,7 @@ SPELL_SCHOOLS.fire = [{
 }, {
   surfaceAction: 'heat',
   id: 'burning-hands', name: 'Опаляющие руки', abilityType: 'spell', level: 1, magicSchool: 'fire',
-  description: 'Наносит урон огнем в конусном АОЕ на близкой дистанции. Снимает Влагу, Охлаждение и Заморозку.',
+  description: 'Наносит урон огнем в конусном АОЕ на близкой дистанции. Снимает Влагу, Охлаждение и Заморозку. Нагревает поверхность.',
   damageBase: 4, damagePerInt: 1.5, damageType: 'fire',
   stackable: false,
   apCost: 3, maxUsesPerTurn: 1, maxCooldown: 1,
@@ -80,7 +81,7 @@ SPELL_SCHOOLS.fire = [{
 }, {
   surfaceAction: 'wall',
   id: 'fire-wall', name: 'Стена огня', abilityType: 'spell', level: 2, magicSchool: 'fire',
-  description: 'Создаёт Стену огня на свободных клетках. Создание Водных поверхностей тушит Стену огня. Нельзя создать на Водной и Ледяной поверхностях.',
+  description: 'Создаёт Стену огня на свободных клетках. Нельзя создать на Водной и Ледяной поверхностях.',
   isFireWall: true, isAOE: true, aoeSize: 3, target: 'none', isShot: false, stackable: false,
   damageBase: 8, fixedDamage: true, damageType: 'fire',
   apCost: 3, maxCooldown: 2, maxUsesPerTurn: 1,

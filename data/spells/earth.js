@@ -88,5 +88,5 @@ SPELL_SCHOOLS.earth = [{
   minRange: 0, range: 6, modifiable: false, noLOS: true,
   target: 'none', isAOE: true, aoeSize: 3, canCastOnAnyCell: true,
   iconPath: 'assets/homm2/spells/spell-turn-to-mud.png',
-  svg: '<svg viewBox="0 0 64 64" aria-hidden="true"><image href="assets/homm2/spells/spell-turn-to-mud.png" width="64" height="64"/></svg>'
+  svg: '<svg viewBox="0 0 64 64" aria-hidden="true"><image href="assets/homm2/spells/spell-turn-to-mud.png?v=2" width="64" height="64"/></svg>'
 }];

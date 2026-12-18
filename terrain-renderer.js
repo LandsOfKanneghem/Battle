@@ -147,6 +147,7 @@
     let groundCover = window.SurfaceLayer.render(surfaces, COLUMNS, ROWS, TILE_SIZE);
     // Apply light once to the completed original tile, as in MapEditor.
     const litCanvas = canvas.cloneNode();
+    litCanvas.isWall = (x, y) => !!wallInfo(x, y);
     const lit = litCanvas.getContext('2d');
     lit.imageSmoothingEnabled = false;
     const paintedBrightness = Array(COLUMNS * ROWS).fill(null);

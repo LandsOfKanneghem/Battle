@@ -19,7 +19,7 @@ window.Webs = (() => {
     state.previewKey = null;
     state.terrainCanvas?.setWebs(state.webs, state.lighting);
     for (const entity of state.entities) sync(entity);
-    window.Surfaces?.updateTitles();
+    window.SurfaceUI?.refresh();
   }
   function reset(permanent, terrainCanvas) {
     state.terrainCanvas = terrainCanvas;

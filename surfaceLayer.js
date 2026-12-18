@@ -1,5 +1,27 @@
 // Shared map format and pixel-art overlays. Surfaces never replace the base tile.
 ((root) => {
+  const types = {
+    puddle: { name: 'Водная поверхность', effect: 'Не влияет на передвижение и не накладывает состояний.' },
+    ice: { name: 'Ледяная поверхность', effect: 'При входе существо скользит ещё на 1 клетку без затрат ОП, если путь свободен. Повторного скольжения нет.' },
+    mire: { name: 'Грязевая поверхность', effect: 'Слабая медлительность даёт −1 ОП, пока существо здесь. Обычная Медлительность перекрывает этот эффект.' },
+    poison: { name: 'Ядовитая поверхность', effect: 'Наносит 3 урона ядом при каждом входе и в начале хода.' },
+    web: { name: 'Паутина', effect: 'Путы запрещают двигаться, тратить ОП и перемещать существо, пока оно в Паутине.' },
+    wall: { name: 'Стена огня', effect: 'При каждом входе наносит 8 урона огнём и накладывает Горение на 2 хода.' }
+  };
+  const hints = {
+    puddle: 'Водная поверхность (2 хода), тушит Стену огня',
+    mire: 'Грязевая поверхность (2 хода), −1 ОП',
+    poison: 'Ядовитая поверхность (2 хода), 3 урона при входе и в начале хода',
+    frost: 'Водная и Грязевая поверхности превращаются в Ледяную на 2 хода',
+    heat: 'Испаряет Водную поверхность, превращает Ледяную в Водную на 2 хода и сжигает Паутину',
+    web: 'Паутина (2 хода)',
+    wall: 'Стена огня (2 хода)'
+  };
+  function describe(spell) {
+    const hint = hints[spell.surfaceAction];
+    return hint && (spell.isShot ? hint + '. Только на клетке без существа' : hint);
+  }
+
   const palettes = {
     puddle: ['#14517b','#247fa7','#389cc4','#60c8dc','#b5fafa'],
     ice: ['#3883b8','#73c3ec','#94dafa','#c1efff','#f3ffff'],
@@ -73,7 +95,7 @@
     }
     return canvas;
   }
-  const api = {read, render};
+  const api = {read, render, types, describe};
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.SurfaceLayer = api;
 })(globalThis);

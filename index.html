@@ -6,7 +6,7 @@
   <title>Поле волшебника</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css?v=surfaces-1">
-  <link rel="stylesheet" href="homm2.css?v=ifrit-1">
+  <link rel="stylesheet" href="homm2.css?v=cell-info-1">
   <link rel="stylesheet" href="mapLibrary.css">
 </head>
 <body>
@@ -133,6 +133,7 @@
     <h2 id="hotkeys-title">Горячие клавиши</h2>
     <table><tbody>
       <tr><th scope="row">W A S D / Shift + клик по клетке</th><td>Бесплатно повернуться в свой ход</td></tr>
+      <tr><th scope="row">Ctrl + ПКМ по клетке</th><td>Удерживайте правую кнопку мыши, чтобы увидеть стоимость перемещения, поверхности, их эффекты и длительность</td></tr>
       <tr><th scope="row">← / →</th><td>Переключить страницу книги заклинаний</td></tr>
       <tr><th scope="row">1–9, 0</th><td>Подготовить заклинание из слотов 1–10 текущей страницы</td></tr>
       <tr><th scope="row">Ctrl + 1–9, 0</th><td>Подготовить заклинание из слотов 11–20</td></tr>
@@ -168,7 +169,7 @@
       </filter>
     </defs>
   </svg>
-  <script src="data/states.js?v=surfaces-1"></script>
+  <script src="data/states.js?v=cell-info-1"></script>
   <script src="data/heroActions.js?v=thorvald-1"></script>
   <script src="data/equipment.js?v=20261217-spellbook"></script>
   <script src="data/equipment/headgear.js?v=20261216-armor-facing"></script>
@@ -183,10 +184,10 @@
   <script src="data/equipment/consumables.js?v=surface-reactions-1"></script>
   <script src="data/heroSkillRules.js?v=20261218-item-penalties"></script>
   <script src="data/spells/registry.js?v=20261202-folders"></script>
-  <script src="data/spells/fire.js?v=surface-reactions-1"></script>
+  <script src="data/spells/fire.js?v=cell-info-1"></script>
   <script src="data/spells/water.js?v=surface-reactions-1"></script>
   <script src="data/spells/air.js?v=weightlessness-1"></script>
-  <script src="data/spells/earth.js?v=surface-reactions-1"></script>
+  <script src="data/spells/earth.js?v=cell-info-1"></script>
   <script src="data/spells/nature.js?v=surface-reactions-1"></script>
   <script src="data/spells/body.js?v=20261202-folders"></script>
   <script src="data/spells/light.js?v=20261202-folders"></script>
@@ -229,10 +230,10 @@
   <script src="data/creatures/gelatinous-cube.js?v=cube-1"></script>
   <script src="homm2-graphics.js?v=ifrit-1"></script>
   <script src="gameState.js?v=surfaces-1"></script>
-  <script src="surfaceLayer.js?v=1"></script>
+  <script src="surfaceLayer.js?v=cell-info-1"></script>
   <script src="webLayer.js?v=web-1"></script>
-  <script src="surfaces.js?v=surface-reactions-1"></script>
-  <script src="webs.js?v=surface-reactions-1"></script>
+  <script src="surfaces.js?v=cell-info-1"></script>
+  <script src="webs.js?v=cell-info-1"></script>
   <script src="fireWall.js?v=surface-reactions-1"></script>
   <script src="blazingRunes.js?v=surfaces-1"></script>
   <script src="cyclones.js?v=surfaces-1"></script>
@@ -255,16 +256,17 @@
   <script src="mapLibrary.js"></script>
   <script src="torchInteractions.js?v=earth-2"></script>
   <script src="lighting.js"></script>
-  <script src="terrain-renderer.js?v=surface-reactions-1"></script>
+  <script src="terrain-renderer.js?v=cell-info-1"></script>
   <script src="maps/MAP%201.js"></script>
-  <script src="init.js?v=surface-reactions-1"></script>
+  <script src="init.js?v=cell-info-1"></script>
   <script src="combat.js?v=surface-reactions-1"></script>
   <script src="spellLogic.js?v=surface-reactions-1"></script>
   <script src="animations.js?v=earth-2"></script>
   <script src="ghostMonkProjectile.js?v=20261202-orb"></script>
   <script src="banditProjectile.js?v=20261204-bandit"></script>
   <script src="assassinProjectile.js?v=20261211-assassin"></script>
-  <script src="ui.js?v=surface-reactions-1"></script>
+  <script src="ui.js?v=cell-info-1"></script>
+  <script src="surfaceUI.js?v=cell-info-1"></script>
   <script src="spellTargeting.js?v=ifrit-1"></script>
   <script src="movement.js?v=surface-reactions-1"></script>
   <script src="aiPlanner.js?v=surfaces-1"></script>
@@ -314,6 +316,10 @@
         gameHelpTitle.textContent = 'Справочник';
         addEntry('Состояния', () => renderGameHelp('states'));
         addEntry('Направление и защита', () => renderGameHelp('defense'));
+        addEntry('Поверхности', () => renderGameHelp('surfaces'));
+      } else if (page === 'surfaces') {
+        gameHelpTitle.textContent = 'Поверхности';
+        window.SurfaceUI.renderHelp(gameHelpContent);
       } else if (page === 'defense') {
         gameHelpTitle.textContent = 'Направление и защита';
         for (const text of [
@@ -472,6 +478,7 @@
     });
     gameState.battlefield.addEventListener('contextmenu', event => {
       event.preventDefault();
+      if (event.ctrlKey || window.SurfaceUI.isInspecting()) return;
       const cell = window.battleCellFromEvent(event);
       if (!cell || !gameState.battlefield.contains(cell)) return;
       const entity = gameState.entities.find(item => item.hp > 0 && item.position.x === Number(cell.dataset.x)
@@ -675,6 +682,6 @@
     }).observe(document.querySelector('.panel'));
   </script>
   <script src="heroSkillsPanel.js"></script>
-  <script src="equipment.js?v=surface-reactions-1"></script>
+  <script src="equipment.js?v=cell-info-1"></script>
 </body>
 </html>

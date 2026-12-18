@@ -80,7 +80,7 @@ SPELL_SCHOOLS.fire = [{
 }, {
   surfaceAction: 'wall',
   id: 'fire-wall', name: 'Стена огня', abilityType: 'spell', level: 2, magicSchool: 'fire',
-  description: 'Создаёт Стену огня на свободных клетках. Каждый раз, когда существо наступает на огонь, оно получает урон огнём и Горение на 2 хода. Дождь и Гейзер тушат Стену огня. На воде и льду её создать нельзя.',
+  description: 'Создаёт Стену огня на свободных клетках. Каждый раз, когда существо наступает на огонь, оно получает урон огнём и Горение на 2 хода. Дождь и Гейзер тушат Стену огня. На Водной и Ледяной поверхностях её создать нельзя.',
   isFireWall: true, isAOE: true, aoeSize: 3, target: 'none', isShot: false, stackable: false,
   damageBase: 8, fixedDamage: true, damageType: 'fire', appliesBurning: true, burnDuration: 2,
   durationBase: 2, durationPerInt: 0, apCost: 3, maxCooldown: 2, maxUsesPerTurn: 1,

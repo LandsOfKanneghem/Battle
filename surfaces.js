@@ -6,20 +6,6 @@ window.Surfaces = (() => {
   const duration = 2;
   const timers = new Map();
   const sources = new Map();
-  const hints = {
-    puddle: 'Лужа (2 хода), тушит Стену огня',
-    mire: 'Топь (2 хода), −1 ОП',
-    poison: 'Яд (2 хода), 3 урона при входе и в начале хода',
-    frost: 'Замораживает лужи и Топь на 2 хода',
-    heat: 'Испаряет лужи, превращает лёд в воду на 2 хода и сжигает Паутину',
-    web: 'Паутина (2 хода)',
-    wall: 'Стена огня (2 хода)'
-  };
-  function describe(spell) {
-    const hint = hints[spell.surfaceAction];
-    return hint && (spell.isShot ? hint + '. Только на клетке без существа' : hint);
-  }
-
   function reset() {
     timers.clear();
     sources.clear();
@@ -50,29 +36,19 @@ window.Surfaces = (() => {
       changed = true;
     }
     if (repaint) refresh();
-    else if (changed) updateTitles();
+    else if (changed) window.SurfaceUI?.refresh();
   }
 
-  const names = {
-    puddle: 'Лужа', ice: 'Лёд · скольжение на 1 клетку',
-    mire: 'Топь · −1 ОП', poison: 'Яд · 3 урона ядом при входе и в начале хода'
-  };
-  function updateTitles() {
-    for (const cell of state.cells) {
-      const key = cell.dataset.x + ',' + cell.dataset.y;
-      const lines = [];
-      function add(name, turns) {
-        lines.push(name + ' · ' + (turns ? turns + (turns === 1 ? ' ход' : ' хода') : 'бессрочно'));
-      }
-      const type = state.surfaces.get(key);
-      if (type) add(names[type], timers.get(key)?.remaining);
-      const web = state.webs.get(key);
-      if (web) add('Паутина · Путы', web.permanent ? null : Math.max(...web.turns.values()));
-      const wall = window.FireWall.remaining(key);
-      if (wall) add('Стена огня', wall);
-      if (lines.length) cell.title = lines.join('\n');
-      else if (cell.title) cell.removeAttribute('title');
-    }
+  function layersAt(key) {
+    const layers = [];
+    const add = (type, turns) => layers.push({ type, turns: turns ?? Infinity });
+    const type = state.surfaces.get(key);
+    if (type) add(type, timers.get(key)?.remaining);
+    const web = state.webs.get(key);
+    if (web) add('web', web.permanent ? Infinity : Math.max(...web.turns.values()));
+    const wall = window.FireWall.remaining(key);
+    if (wall) add('wall', wall);
+    return layers;
   }
 
   function refresh() {
@@ -81,7 +57,7 @@ window.Surfaces = (() => {
     for (const unit of state.entities) {
       if (unit.hp > 0 && sync(unit)) window.recalculateStateStats(unit);
     }
-    updateTitles();
+    window.SurfaceUI?.refresh();
   }
 
   // Undefined leaves the cell untouched. Null consumes its cover. Never feed
@@ -121,7 +97,7 @@ window.Surfaces = (() => {
     }
     if (timed) track(casterId);
     if (changed) refresh();
-    else updateTitles();
+    else window.SurfaceUI?.refresh();
   }
 
   const at = (unit, point) => {
@@ -193,6 +169,6 @@ window.Surfaces = (() => {
     window.consumeES(copy, damage.absorbed);
     return copy;
   }
-  return { reset, track, advance, react, describe, updateTitles, poisonDamage,
+  return { reset, track, advance, react, layersAt, poisonDamage,
     sync, enter, penalty, pathCost, slide, checkSlide, previewPoison };
 })();

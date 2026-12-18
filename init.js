@@ -163,6 +163,7 @@
       cell.dataset.x = x;
       cell.dataset.y = y;
       cell.dataset.terrain = type;
+      if (type === 'void' && terrainCanvas.isWall?.(x, y)) cell.dataset.wall = 'true';
       if (type === 'void') state.obstacles.set(`${x},${y}`, 'void');
       if (state.isWater(type) || type === 'void') cell.classList.add('blocked');
       if (state.obstacles.get(`${x},${y}`) === 'crate') {

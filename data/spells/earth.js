@@ -54,7 +54,7 @@ SPELL_SCHOOLS.earth = [{
 }, {
   surfaceAction: 'mire',
   id: 'clay-ball', name: 'Глиняный шар', abilityType: 'spell', level: 2, magicSchool: 'earth', isShot: false,
-  description: 'Наносит урон землёй по области и создаёт Топь.',
+  description: 'Наносит урон землёй по области и создаёт Грязевую поверхность.',
   damageBase: 6, damagePerInt: 1.5, damageType: 'earth', stackable: false,
   apCost: 4, maxUsesPerTurn: 1, maxCooldown: 2,
   range: 4, minRange: 1, modifiable: true, noLOS: false,

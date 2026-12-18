@@ -233,7 +233,7 @@ window.showSpellTooltip = function(icon, spell) {
       else { const line = document.createElement('p'); line.textContent = effect; tooltip.appendChild(line); }
     });
   }
-  const surface = window.Surfaces?.describe(spell);
+  const surface = window.SurfaceLayer?.describe(spell);
   if (surface) addLine('Поверхность', surface);
   if (effects.length) {
     const duration = window.getSpellDuration(spell, caster);

@@ -199,7 +199,7 @@ stateTypes.set('corrosion', {
 });
 stateTypes.set('weak-slowness', {
   id: 'weak-slowness', name: 'Слабая медлительность', permanent: true, unremovable: true,
-  description: '−1 ОП, пока цель в Топи. Медлительность перекрывает этот эффект.',
+  description: '−1 ОП, пока цель на Грязевой поверхности. Медлительность перекрывает этот эффект.',
   duration: 0, mpBonus: -1, initiativeBonus: 0, overrides: [], neutralizes: [], blocks: [],
   icon: '<svg viewBox="0 0 64 64"><image href="assets/homm2/states/state-weak-slowness.png" width="64" height="64"/></svg>'
 });

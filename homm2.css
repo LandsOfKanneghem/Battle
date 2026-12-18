@@ -428,3 +428,21 @@ button:focus-visible { outline: 2px solid #ffe8a0; outline-offset: 2px; }
 #battlefield svg.ifrit:not(.entity-dying) [data-animation-direction] > svg {
   animation: ifrit-hover 850ms ease-in-out infinite alternate;
 }
+
+.spell-tooltip.cell-tooltip {
+  z-index: 1101; width: max-content; max-width: min(268px, calc(100vw - 16px));
+  padding: 9px 11px; font-size: 13px; line-height: 1.35;
+}
+.cell-tooltip .spell-title { margin-bottom: 3px; }
+.cell-tooltip section { border-top: 1px solid #736441; margin-top: 7px; padding-top: 6px; }
+.cell-tooltip section strong { color: #f1d493; font-size: 14px; }
+.cell-tooltip .cell-duration { margin-top: 4px; color: #bfc9c6; }
+.surface-guide { padding-right: 8px; font-size: 15px; }
+.surface-guide h3 { margin: 1em 0 .4em; font: bold 19px Georgia, serif; }
+.surface-guide p { margin: 0 0 .7em; }
+.surface-example {
+  display: grid; grid-template-columns: 48px 1fr; gap: 12px; align-items: center;
+  padding: 9px 0; border-top: 1px solid #98764e;
+}
+.surface-example p { margin: 2px 0 0; }
+.surface-example :is(canvas, img) { width: 48px; height: 48px; background: #30271c; image-rendering: pixelated; }

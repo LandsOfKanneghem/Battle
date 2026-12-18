@@ -213,7 +213,8 @@ window.highlightSpellRange = function(center = null) {
   // Зелёный фон — допустимые центры; голубая обводка — зона удара.
   for (let y = 0; y < window.gameState.HEIGHT; y++) for (let x = 0; x < window.gameState.SIZE; x++) {
     const point = {x,y};
-    const valid = window.canTarget(point, spell);
+    // Дальность Коррозии видна и на пустых клетках. Для каста нужен видимый враг.
+    const valid = spell.id === 'armor-corrosion' ? window.inSpellReach(point, spell) : window.canTarget(point, spell);
     if (!valid && !(spell.maneuver && window.Maneuvers.emptyInRange(window.gameState.activeEntity(),spell,point))) continue;
     const cell = window.gameState.cells[y * window.gameState.SIZE + x];
     cell.classList.add('spell-range');

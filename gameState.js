@@ -64,8 +64,7 @@ window.gameState = {
     }
     const base = { grass: 1, dirt: 1, 'monastery-floor': 1, 'cave-earth': 1, 'wooden-floor': 1, sand: 2, swamp: 2 }[terrain] ?? Infinity;
     if (gameState.surfaces.get(gameState.keyOf(point)) !== 'mire') return base;
-    const airborne = entity && (gameState.isFlying(entity) || window.hasActiveState?.(entity, 'levitation'));
-    return airborne ? base : base + 1;
+    return gameState.isFlying(entity) ? base : base + 1;
   },
   pathCost: (path, entity = gameState.activeEntity()) => window.Surfaces?.pathCost(path, entity) ?? path.reduce((cost, point, index) =>
     cost + gameState.stepCost(path[index - 1] ?? entity.position, point, entity), 0),
@@ -92,7 +91,7 @@ window.gameState = {
       && other.position.x === x && other.position.y === y),
   // Flight bypasses occupants, never terrain walls, void or map bounds.
   canTraverse(point, entity = gameState.activeEntity(), ignoreHidden = false) {
-    return gameState.isFree(point, entity, ignoreHidden) || (!gameState.webs.has(gameState.keyOf(point)) && gameState.isFlying(entity)
+    return gameState.isFree(point, entity, ignoreHidden) || (gameState.isFlying(entity)
       && point.x >= 0 && point.x < gameState.SIZE && point.y >= 0 && point.y < gameState.HEIGHT
       && Number.isFinite(gameState.entryCost(point, entity)));
   },

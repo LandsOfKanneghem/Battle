@@ -100,7 +100,7 @@ window.Surfaces = (() => {
 
   const at = (unit, point) => {
     const type = point && state.surfaces.get(state.keyOf(point));
-    if (!type || state.isFlying(unit) || window.hasActiveState(unit, 'levitation')) return null;
+    if (!type || state.isFlying(unit)) return null;
     return type;
   };
 
@@ -120,7 +120,7 @@ window.Surfaces = (() => {
 
   // A free landing is never another source of momentum.
   function slide(unit, from, entry, canLand = p => state.canStop(p, unit)) {
-    if (entry.freeSlide || at(unit, entry) !== 'ice' || window.Webs.has(entry) || window.isRooted(unit)) return null;
+    if (entry.freeSlide || at(unit, entry) !== 'ice' || window.Webs.has(entry, unit) || window.isRooted(unit)) return null;
     const dx = Math.sign(entry.x - from.x), dy = Math.sign(entry.y - from.y);
     const p = { x: entry.x + dx, y: entry.y + dy };
     return (dx || dy) && canLand(p) ? { ...p, freeSlide: true } : null;

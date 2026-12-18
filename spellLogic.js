@@ -138,7 +138,7 @@ window.getTonguePullDestination = function(caster, target, entities = window.gam
     // Диагональный шаг допускает обход одного препятствия, но не проход между двумя.
     if (diagonal && blocked({ x: next.x, y: point.y }) && blocked({ x: point.x, y: next.y })) break;
     point = next;
-    if (window.Webs?.has(point)) break;
+    if (window.Webs?.has(point, target)) break;
   }
   return point;
 };

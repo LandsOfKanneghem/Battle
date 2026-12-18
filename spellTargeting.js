@@ -115,7 +115,7 @@ window.getChargeRoute = function(caster, target, entities = window.gameState.ent
       return { path, blocked: true };
     }
     path.push(point);
-    if (window.Webs?.has(point) && step < Math.abs(dx) + Math.abs(dy) - 1) return { path, blocked: true };
+    if (window.Webs?.has(point, caster) && step < Math.abs(dx) + Math.abs(dy) - 1) return { path, blocked: true };
   }
   const end = path.at(-1) ?? caster.position;
   return { path, blocked: state.isWater(state.terrain.get(state.keyOf(end))) };
@@ -131,7 +131,7 @@ window.getWavePath = function(caster, target, spell) {
   for (let i = 1; i <= length; i++) {
     const point = { x: caster.position.x + Math.sign(dx) * i, y: caster.position.y + Math.sign(dy) * i };
     const key = state.keyOf(point);
-    if (state.obstacles.has(key) || (i < length && window.Webs?.has(point))
+    if (state.obstacles.has(key) || (i < length && window.Webs?.has(point, caster))
       || (!state.isWater(state.terrain.get(key)) && !Number.isFinite(state.entryCost(point, caster)))) return [];
     path.push(point);
   }

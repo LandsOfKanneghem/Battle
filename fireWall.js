@@ -62,7 +62,7 @@ window.FireWall = (() => {
 
   function damage(unit) {
     const wall = tiles.get(state.keyOf(unit.position));
-    if (!wall || unit.hp <= 0) return;
+    if (!wall || unit.hp <= 0 || state.isFlying(unit)) return;
     window.applyDamage(wall.spell, unit, wall.caster);
     return wall;
   }

@@ -15,6 +15,8 @@ window.hasActiveState = function(entity, id) {
 };
 
 window.recalculateStateStats = function(entity) {
+  // Heavy can suppress or restore flight while the unit is still on a web.
+  if (window.gameState.entities.includes(entity)) window.Webs?.sync(entity);
   const oldMaxAP = entity.maxAP;
   entity.maxAP = entity.type === 'gelatinous-cube' ? 0 : Math.max(1, entity.baseAP + entity.states.filter(state => !state.suppressed)
     .reduce((sum, state) => sum + (state.apBonus ?? 0), 0)
@@ -375,7 +377,7 @@ window.getSpellDamage = function(spell, caster, movementCells = 0) {
   return spell.id === 'slashing-strike' ? Math.floor(damage * 1.25) : damage;
 };
 
-window.isRooted = entity => !!entity && (window.hasActiveState(entity, 'rooted') || !!window.Webs?.has(entity.position));
+window.isRooted = entity => !!entity && (window.hasActiveState(entity, 'rooted') || !!window.Webs?.has(entity.position, entity));
 window.isJumpBlocked = (spell, caster) => !!caster && !!spell && (
   (spell.isJump && window.hasActiveState(caster, 'heavy'))
   || ((spell.isEngulf || spell.isTeleport || spell.isWaveStep || spell.isCharge || spell.isJump) && window.isRooted(caster)));

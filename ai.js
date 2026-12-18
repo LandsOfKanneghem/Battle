@@ -192,7 +192,7 @@
     while (open.length) {
       open.sort(routeOrder);
       const node = open.shift();
-      if (nodes.get(keyOfNode(node)) !== node || window.Webs?.has(node.point)) continue;
+      if (nodes.get(keyOfNode(node)) !== node || window.Webs?.has(node.point, entity)) continue;
       for (const [dx, dy] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) {
         const point = { x: node.point.x + dx, y: node.point.y + dy };
         if (!state().canTraverse(point, entity, true)) continue;

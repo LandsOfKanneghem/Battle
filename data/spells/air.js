@@ -103,6 +103,6 @@ SPELL_SCHOOLS.air = [{
   apCost: 3, maxUsesPerTurn: 1, maxCooldown: 3,
   range: 5, minRange: 0, modifiable: false, noLOS: false, isAOE: false, aoeSize: 1,
   target: 'ally',
-  iconPath: 'assets/homm2/spells/spell-static-charge.png',
-  svg: '<svg viewBox="0 0 64 64" aria-hidden="true"><image href="assets/homm2/spells/spell-static-charge.png" width="64" height="64"/></svg>'
+  iconPath: 'assets/homm2/spells/spell-static-charge.png?v=2',
+  svg: '<svg viewBox="0 0 64 64" aria-hidden="true"><image href="assets/homm2/spells/spell-static-charge.png?v=2" width="64" height="64"/></svg>'
 }];

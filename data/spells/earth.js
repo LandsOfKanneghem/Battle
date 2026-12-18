@@ -92,11 +92,11 @@ SPELL_SCHOOLS.earth = [{
 }, {
   id: 'armor-corrosion', name: 'Коррозия', abilityType: 'spell', level: 1, magicSchool: 'earth',
   description: 'Каждый раз, когда броня цели поглощает урон, она теряет дополнительную единицу прочности.',
-  durationBase: 2, durationPerInt: 0, stackable: false,
+  durationBase: 2, durationPerInt: 0.05, stackable: false,
   effectDescription: '+1 к износу при поглощении урона',
   apCost: 2, maxUsesPerTurn: 1, maxCooldown: 3,
   range: 5, minRange: 1, modifiable: false, noLOS: false, isAOE: false, aoeSize: 1,
   target: 'enemy',
-  iconPath: 'assets/homm2/spells/spell-armor-corrosion.png',
-  svg: '<svg viewBox="0 0 64 64" aria-hidden="true"><image href="assets/homm2/spells/spell-armor-corrosion.png" width="64" height="64"/></svg>'
+  iconPath: 'assets/homm2/spells/spell-armor-corrosion.png?v=2',
+  svg: '<svg viewBox="0 0 64 64" aria-hidden="true"><image href="assets/homm2/spells/spell-armor-corrosion.png?v=2" width="64" height="64"/></svg>'
 }];

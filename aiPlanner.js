@@ -163,6 +163,8 @@
     attempt.probability *= success;
     const bashDamage = spell.isShieldBash ? window.getSpellDamage(spell, attempt.actor) : undefined;
     if (spell.isShieldBash) window.wearArmor(attempt.actor, [attempt.actor.Equipment.leftHand]);
+    const discharge = window.consumeStaticCharge(spell, attempt.target, attempt.actor);
+    if (discharge) hurt(discharge, attempt.actor, attempt.target);
     if (window.consumeGuaranteedEvasion(spell, attempt.actor, attempt.target)) {
       outcomes.push(attempt);
       return outcomes;

@@ -200,6 +200,26 @@ window.applySpellEffect = function(spell, target, caster, deps, sparkTargets = n
   const duration = window.getSpellDuration(spell, caster);
   const effectArea = affectedCells(target, spell, caster, entities, obstacles, terrain, keyOf, SIZE, HEIGHT);
   if (spell.isWaveStep && (!effectArea.length || !window.gameState.canStop(target, caster))) return;
+  if (spell.id === 'cauterize') {
+    applyDamage(adjustedSpell, caster, caster);
+    for (let i = 0; i < spell.cleanseCount; i++) {
+      const id = spell.cleanseOrder.find(id => caster.states.some(state => state.id === id
+        && !state.permanent && !state.innate && !state.unremovable && state.duration > 0));
+      if (!id) break;
+      window.removeState(caster, id);
+    }
+    return;
+  }
+  if (spell.id === 'static-charge' || spell.id === 'armor-corrosion') {
+    if (!directTarget || (isAlly(directTarget) === isAlly(caster)) !== (spell.target === 'ally')) return;
+    applySpellOnEntity(directTarget, {
+      id: spell.id, name: spell.name, icon: spell.svg, description: spell.description,
+      duration, casterId: caster.id, casterName: caster.name,
+      ...(spell.charges ? { charges: spell.charges, damage: adjustedSpell.damage } : {})
+    });
+    window.ManeuverReactions?.counter(directTarget, caster, spell);
+    return;
+  }
   if (spell.isFireWall) {
     window.FireWall.create(effectArea, caster, adjustedSpell, duration);
     return;
@@ -227,12 +247,14 @@ window.applySpellEffect = function(spell, target, caster, deps, sparkTargets = n
   }
   // Snapshot bash damage before spending the last point of shield durability.
   if (spell.isShieldBash) window.wearArmor(caster, [caster.Equipment.leftHand]);
+  const discharge = window.consumeStaticCharge(spell, directTarget, caster);
   // Один бросок по основной цели; Искры передают уже полученный в анимации результат.
   if ((spell.isShot || spell.abilityType === 'weapon-strike') && directTarget
     && !window.isAlliedTonguePull(spell, caster, directTarget) && !(shotHit ?? shotHits(spell, caster, directTarget))) {
     // Общая точка промаха, включая готовый результат Искр: надпись появляется один раз.
     window.battleLog?.miss(caster, directTarget);
     playMissAnimation(cells[target.y * SIZE + target.x]);
+    if (discharge) applyDamage(discharge, caster, directTarget);
     window.ManeuverReactions?.counter(directTarget,caster,spell);
     return;
   }
@@ -517,6 +539,7 @@ window.applySpellEffect = function(spell, target, caster, deps, sparkTargets = n
       renderPosition();
     }
   }
+  if (discharge && caster.hp > 0) applyDamage(discharge, caster, directTarget);
   if (!spell.isRing) window.ManeuverReactions?.counter(directTarget,caster,spell);
 };
 
@@ -796,6 +819,9 @@ const spellAnimationHandlers = {
     ctx.deps.playElementalShieldAnimation(ctx.targetCell, ctx.spell);
     ctx.setTimeout(ctx.finishCast, 500);
   },
+  'cauterize': ctx => spellAnimationHandlers['fire-shield'](ctx),
+  'static-charge': ctx => spellAnimationHandlers['air-shield'](ctx),
+  'armor-corrosion': ctx => spellAnimationHandlers['earth-shield'](ctx),
   'ice-armor': ctx => spellAnimationHandlers['water-shield'](ctx),
   'stone-skin': ctx => {
     ctx.deps.playElementalShieldAnimation(ctx.targetCell, ctx.spell);

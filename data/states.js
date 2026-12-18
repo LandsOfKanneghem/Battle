@@ -192,10 +192,16 @@ stateTypes.set('corrosive-gel', {
   icon: '<svg viewBox="0 0 64 64"><image href="assets/homm2/portraits/portrait-gelatinous-cube.png" width="64" height="64"/></svg>'
 });
 stateTypes.set('corrosion', {
-  id: 'corrosion', name: 'Коррозия', stackable: true, tickOnTargetTurn: true,
+  id: 'corrosion', name: 'Разъедание', stackable: true, tickOnTargetTurn: true,
   description: 'Физическое сопротивление снижено на 1. Эффект складывается.',
   duration: 2, modifiers: { physical: -1 }, mpBonus: 0, initiativeBonus: 0, overrides: [], neutralizes: [], blocks: [],
   icon: '<svg viewBox="0 0 64 64"><path fill="#52e8a4" stroke="#15493f" stroke-width="4" d="M32 3 Q68 46 32 59 Q-4 46 32 3Z"/><path stroke="#fff" stroke-width="6" d="M22 37h20"/></svg>'
+});
+// Длительность и модификаторы задаёт источник болезни.
+stateTypes.set('disease', {
+  id: 'disease', name: 'Болезнь', stackable: false, mpBonus: 0, initiativeBonus: 0,
+  overrides: [], neutralizes: [], blocks: [],
+  icon: '<svg viewBox="0 0 64 64"><image href="assets/homm2/states/state-disease.png" width="64" height="64"/></svg>'
 });
 stateTypes.set('rooted', {
   id: 'rooted', name: 'Путы', permanent: true, unremovable: true, blocksMovement: true,

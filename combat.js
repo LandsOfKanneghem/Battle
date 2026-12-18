@@ -454,11 +454,18 @@ function physicalDefense(spell, target, attacker, blocked) {
       bypass -= ignored;
     }
   }
+  // Только реально поглощённый урон. Удар щитом сам по себе тратит прежнюю 1 ед.
+  const corroded = ordinary && target.appliedEffects?.some(effect =>
+    effect.id === 'armor-corrosion' && effect.duration > 0 && !effect.suppressed);
   const wear = [];
+  function recordWear(source) {
+    wear.push(source);
+    if (corroded) wear.push(source);
+  }
   return { wear, absorb(amount) {
     const blockReduction = Math.min(amount, block);
     if (blockReduction > 0) {
-      if (!blockUsed) wear.push(shield.source);
+      if (!blockUsed) recordWear(shield.source);
       blockUsed = true;
       block -= blockReduction;
     }
@@ -468,7 +475,7 @@ function physicalDefense(spell, target, attacker, blocked) {
       if (absorbed <= 0) continue;
       armor += absorbed;
       layer.ac -= absorbed;
-      if (layer.source && !layer.used) wear.push(layer.source);
+      if (layer.source && !layer.used) recordWear(layer.source);
       layer.used = true;
     }
     return { armor, blockReduction };
@@ -539,6 +546,17 @@ window.spellDamage = function(spell, entity, attacker = null) {
   // Превью не расходует ES и не бросает уклонение; will показывает потерю WP.
   const result = damageBreakdown(spell, entity, attacker);
   return result.hpDamage + (result.wpDamage ?? 0);
+};
+
+// Один раз за попытку удара, включая промах. ИИ вызывает это на копии цели.
+window.consumeStaticCharge = function(spell, target, attacker) {
+  if (spell.abilityType !== 'weapon-strike' || spell.isShot || !target || !attacker
+      || attacker === target || window.isAlliedTonguePull(spell, attacker, target)) return;
+  const charge = target.appliedEffects?.find(effect => effect.id === 'static-charge'
+    && effect.duration > 0 && !effect.suppressed && effect.charges > 0);
+  if (!charge) return;
+  if (--charge.charges === 0) target.appliedEffects = target.appliedEffects.filter(effect => effect !== charge);
+  return { damage: charge.damage, damageType: 'air' };
 };
 
 window.applyDamage = function(spell, entity, attacker = null) {

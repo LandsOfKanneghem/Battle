@@ -152,7 +152,13 @@ window.canTarget = function(target, spell) {
       && state.isAlly(unit) !== state.isAlly(caster) && !state.isHiddenFrom(unit, caster)
       && state.keyOf(unit.position) === state.keyOf(target));
   }
-  if (spell?.removesState || spell?.id === 'ice-armor') {
+  if (spell?.id === 'armor-corrosion') {
+    const state = window.gameState, caster = state.activeEntity();
+    return window.inSpellReach(target, spell) && state.entities.some(unit => unit.hp > 0
+      && state.isAlly(unit) !== state.isAlly(caster) && !state.isHiddenFrom(unit, caster)
+      && state.keyOf(unit.position) === state.keyOf(target));
+  }
+  if (spell?.removesState || spell?.id === 'ice-armor' || spell?.id === 'static-charge') {
     const state = window.gameState, caster = state.activeEntity();
     return window.inSpellReach(target, spell) && state.entities.some(unit => unit.hp > 0
       && state.isAlly(unit) === state.isAlly(caster) && state.keyOf(unit.position) === state.keyOf(target));
@@ -237,7 +243,7 @@ window.highlightSpellRange = function(center = null) {
 };
 
 window.showEffectPreview = function(area, spell, center = area[0]) {
-  if (!window.altHeld || spell.isRune || spell.isFireWall) return;
+  if (!window.altHeld || spell.isRune || spell.isFireWall || spell.id === 'static-charge') return;
   // Бейдж нужен только для урона; дальность и зона подсвечиваются отдельно.
   if (spell.damageBase === undefined && !(spell.damage > 0)) return;
   const caster = window.gameState.activeEntity();

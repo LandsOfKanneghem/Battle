@@ -94,4 +94,15 @@ SPELL_SCHOOLS.air = [{
   target: 'any',
   iconPath: 'assets/homm2/spells/spell-weightlessness.png',
   svg: `<svg viewBox="0 0 64 64" aria-hidden="true"><image href="assets/homm2/spells/spell-weightlessness.png" width="64" height="64"/></svg>`
+}, {
+  id: 'static-charge', name: 'Статический заряд', abilityType: 'spell', level: 1, magicSchool: 'air',
+  description: 'Каждый раз, когда по союзной цели совершают атаку ближнего боя, атакующий получает урон воздухом от одного заряда. Количество зарядов ограничено.',
+  durationBase: 2, durationPerInt: 0, stackable: false,
+  damageBase: 3, damagePerInt: 0.5, damageType: 'air', charges: 2,
+  effectDescription: 'Ответный урон воздухом при атаке ближнего боя',
+  apCost: 3, maxUsesPerTurn: 1, maxCooldown: 3,
+  range: 5, minRange: 0, modifiable: false, noLOS: false, isAOE: false, aoeSize: 1,
+  target: 'ally',
+  iconPath: 'assets/homm2/spells/spell-static-charge.png',
+  svg: '<svg viewBox="0 0 64 64" aria-hidden="true"><image href="assets/homm2/spells/spell-static-charge.png" width="64" height="64"/></svg>'
 }];

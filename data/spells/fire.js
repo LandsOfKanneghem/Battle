@@ -96,4 +96,14 @@ SPELL_SCHOOLS.fire = [{
   isAOE: false, aoeSize: 1, target: 'none', isSummon: true, summonType: 'ifrit', requiresEmptyCell: true,
   iconPath: 'assets/homm2/spells/spell-summon-ifrit.png',
   svg: '<svg viewBox="0 0 64 64"><image href="assets/homm2/spells/spell-summon-ifrit.png" width="64" height="64"/></svg>'
+}, {
+  id: 'cauterize', name: 'Прижигание', abilityType: 'spell', level: 1, magicSchool: 'fire',
+  description: 'Наносит заклинателю небольшой урон огнём и снимает один эффект в порядке приоритета: Слабый яд, Болезнь или 1 стак Кровотечения.',
+  damageBase: 3, damagePerInt: 0, damageType: 'fire', fixedDamage: true, noCrit: true,
+  cleanseOrder: ['weak-poison', 'disease', 'bleeding'], cleanseCount: 1,
+  apCost: 1, maxUsesPerTurn: 1, maxCooldown: 2,
+  range: 0, minRange: 0, modifiable: false, noLOS: true, isAOE: false, aoeSize: 1,
+  target: 'ally',
+  iconPath: 'assets/homm2/spells/spell-cauterize.png',
+  svg: '<svg viewBox="0 0 64 64" aria-hidden="true"><image href="assets/homm2/spells/spell-cauterize.png" width="64" height="64"/></svg>'
 }];

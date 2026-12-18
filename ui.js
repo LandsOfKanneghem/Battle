@@ -179,7 +179,7 @@ window.showSpellTooltip = function(icon, spell) {
       if (spell.pairedDamageType) {
         const amount = showFormula ? `(${damageText})` : finalDamage;
         addLine('Урон', [spell.damageType, spell.pairedDamageType].map(type => `${amount} ${elements[type]}`).join(' + '), damageColor);
-      } else addLine('Урон', damageText, damageColor);
+      } else addLine(spell.charges ? 'Урон за заряд' : 'Урон', damageText, damageColor);
     }
   }
   if (spell.fearWPThreshold !== undefined) addLine('Эффект', `Страх на ${spell.durationBase} ход, если после урона WP < ${spell.fearWPThreshold}`);
@@ -248,6 +248,8 @@ window.showSpellTooltip = function(icon, spell) {
       addLine(surface ? 'Длительность эффекта' : 'Длительность', durationText, durationColor);
     } else if (spell.bleedDuration !== undefined) addLine('Длительность', spellTurnLabel(spell.bleedDuration));
   }
+  if (spell.charges) addLine('Количество зарядов', spell.charges);
+  if (spell.cleanseCount) addLine('Количество снимаемых эффектов', spell.cleanseCount);
   addLine('КД', spell.maxCooldown === 0 ? 'отсутствует' : spellTurnLabel(spell.maxCooldown));
   if (spell.isRune) {
     addLine('Раз в ход', spell.maxUsesPerTurn);
@@ -269,7 +271,7 @@ window.showSpellTooltip = function(icon, spell) {
   const areaLabel = spell.isFireWall ? `перпендикулярная линия D${spell.aoeSize}` : spell.isCyclone || ['gelatinous-cube', 'ifrit'].includes(spell.summonType) ? 'пустая клетка' : spell.isRune ? 'проходимая клетка' : spell.isRing ? `кольцо D${spell.aoeSize}` : spell.isWaveStep ? 'пустая клетка'
     : spell.isGlobal ? 'вся карта' : spell.isCone ? `конус D${spell.aoeSize}` : spell.isDiamond ? `ромб D${spell.aoeSize}` : spell.aoeSize === 1 ? '1 клетка' : `квадрат D${spell.aoeSize}`;
   addLine('АОЕ', areaLabel);
-  addLine('Цель', spell.isWaveStep ? 'враги' : spell.id === 'lake-spirit' ? 'незанятая клетка суши'
+  addLine('Цель', spell.id === 'cauterize' ? 'заклинатель' : spell.isWaveStep ? 'враги' : spell.id === 'lake-spirit' ? 'незанятая клетка суши'
     : { any: 'любая', ally: 'союзник', enemy: 'враг', none: 'нет' }[spell.target] ?? 'нет');
   addLine('LOS', spell.noLOS ? 'не требует' : 'требует');
   positionSpellTooltip(icon,spell,tooltip);
@@ -424,6 +426,7 @@ window.showEffectTooltip = function(icon, effect, kind = 'spell') {
       ...(effect.permanent ? [] : [`Длительность: ${spellTurnLabel(n)}`]),
       ...(effect.innate ? ['Врождённое'] : []), ...(effect.permanent ? ['Перманентное'] : []), ...(effect.unremovable ? [effect.id === 'weakness' ? 'Неснимаемая' : 'Неснимаемое'] : [])]
     : [...(spellDescription === undefined ? [] : [spellDescription]), `Длительность: ${spellTurnLabel(n)}${effect.isSkyShot ? ' или до первого применения' : ''}`,
+      ...(effect.charges ? [`Осталось зарядов: ${effect.charges}`, `Урон за заряд: ${effect.damage} воздухом`] : []),
       `Источник: ${effect.casterName ?? 'Неизвестно'}`];
   for (const text of lines) {
     const line = document.createElement('p');

@@ -188,6 +188,7 @@ window.beginTurn = function() {
   window.gameState.activeEntityId = entity.id;
   window.battleLog?.beginTurn(entity);
   window.Surfaces?.poisonDamage(entity);
+  window.FireWall?.damage(entity);
   if (entity.hp <= 0) {
     window.removeDefeatedEntities();
     return;

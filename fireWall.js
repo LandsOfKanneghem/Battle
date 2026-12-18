@@ -60,11 +60,17 @@ window.FireWall = (() => {
     timer ??= setInterval(draw, 95);
   }
 
-  function enter(unit) {
+  function damage(unit) {
     const wall = tiles.get(state.keyOf(unit.position));
     if (!wall || unit.hp <= 0) return;
+    window.applyDamage(wall.spell, unit, wall.caster);
+    return wall;
+  }
+
+  function enter(unit) {
+    const wall = damage(unit);
+    if (!wall) return;
     const { spell, caster } = wall;
-    window.applyDamage(spell, unit, caster);
     if (unit.hp > 0) window.applyState(unit, {
       id: 'burning', duration: spell.burnDuration, casterId: caster.id, casterName: caster.name,
       tickOnTargetTurn: !state.entities.includes(caster)
@@ -86,5 +92,5 @@ window.FireWall = (() => {
   function clear() {
     for (const key of tiles.keys()) remove(key);
   }
-  return { area, create, enter, tick, clear, remove, remaining: key => tiles.get(key)?.duration };
+  return { area, create, enter, damage, tick, clear, remove, remaining: key => tiles.get(key)?.duration };
 })();

@@ -99,4 +99,12 @@ SPELL_SCHOOLS.earth = [{
   target: 'enemy',
   iconPath: 'assets/homm2/spells/spell-armor-corrosion.png?v=5',
   svg: '<svg viewBox="0 0 64 64" aria-hidden="true"><image href="assets/homm2/spells/spell-armor-corrosion.png?v=5" width="64" height="64"/></svg>'
+}, {
+  id: 'stone-wall', name: 'Стена', abilityType: 'spell', level: 2, magicSchool: 'earth',
+  description: 'Временно создает в клетке непроходимое препятствие.',
+  apCost: 2, maxCooldown: 2, maxUsesPerTurn: 1, durationBase: 1, durationPerInt: 0,
+  minRange: 1, range: 2, modifiable: false, noLOS: true, target: 'none',
+  isStoneWall: true, requiresEmptyCell: true, isAOE: false, aoeSize: 1,
+  iconPath: 'assets/homm2/spells/spell-stone-wall.png',
+  svg: '<svg viewBox="0 0 64 64" aria-hidden="true"><image href="assets/homm2/spells/spell-stone-wall.png" width="64" height="64"/></svg>'
 }];

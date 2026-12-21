@@ -32,7 +32,7 @@ window.checkLOS = function(from, to, ignoredEntityId = null, entities = window.g
 
   function blocked(cx, cy) {
     const key = `${cx},${cy}`;
-    if (window.gameState.obstacles.get(key) === 'crate' || window.gameState.terrain.get(key) === 'void') return true;
+    if (window.gameState.obstacles.has(key) || window.gameState.terrain.get(key) === 'void') return true;
     // Существо в исходной или целевой клетке не закрывает выстрел.
     if ((cx === from.x && cy === from.y) || (cx === to.x && cy === to.y)) return false;
     return entities.some(entity => entity.id !== ignoredEntityId
@@ -139,6 +139,10 @@ window.getWavePath = function(caster, target, spell) {
 };
 
 window.canTarget = function(target, spell) {
+  if (spell?.isStoneWall) {
+    return window.inSpellReach(target, spell)
+      && window.Surfaces.canPlaceWall(target, window.gameState.activeEntity(), true);
+  }
   if (spell?.isFireWall) {
     const state = window.gameState, caster = state.activeEntity();
     return window.inSpellReach(target, spell)

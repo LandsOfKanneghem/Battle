@@ -6,7 +6,41 @@ window.Surfaces = (() => {
   const duration = 2;
   const timers = new Map();
   const sources = new Map();
+  // The wall occupies the obstacle layer. Ground cover underneath keeps its own timer.
+  const walls = new Map();
+  function canPlaceWall(point, caster, ignoreHidden = false) {
+    return state.canStop(point, caster, ignoreHidden)
+      && !state.mapObjects.some(obj => state.keyOf(obj) === state.keyOf(point));
+  }
+  function createWall(point, caster, remaining) {
+    if (!canPlaceWall(point, caster)) return;
+    const key = state.keyOf(point);
+    const cell = state.cells[point.y * state.SIZE + point.x];
+    const image = document.createElement('img');
+    image.className = 'obstacle';
+    image.src = 'assets/homm2/objects/stone-wall.png';
+    image.alt = 'Стена';
+    image.draggable = false;
+    image.style.setProperty('--entity-lighting', window.BattleLighting.at(state.lighting, point.x, point.y));
+    cell.appendChild(image);
+    cell.classList.add('blocked');
+    cell.dataset.wall = 'true';
+    state.obstacles.set(key, 'stone-wall');
+    walls.set(key, { source: caster.id, remaining, cell, image });
+    track(caster.id);
+    state.previewKey = null;
+    window.SurfaceUI?.refresh();
+  }
+  function removeWall(key, wall) {
+    wall.image.remove();
+    wall.cell.classList.remove('blocked');
+    delete wall.cell.dataset.wall;
+    state.obstacles.delete(key);
+    walls.delete(key);
+    state.previewKey = null;
+  }
   function reset() {
+    for (const [key, wall] of walls) removeWall(key, wall);
     timers.clear();
     sources.clear();
   }
@@ -26,6 +60,9 @@ window.Surfaces = (() => {
       if (activeId === id) source.following = new Set(state.turnOrderIds);
       window.Webs.tick(id);
       window.FireWall.tick(id);
+      for (const [key, wall] of walls) {
+        if (wall.source === id && --wall.remaining <= 0) removeWall(key, wall);
+      }
       for (const [key, timer] of timers) {
         if (timer.source !== id || --timer.remaining > 0) continue;
         timers.delete(key);
@@ -153,6 +190,7 @@ window.Surfaces = (() => {
     window.consumeES(copy, damage.absorbed);
     return copy;
   }
-  return { onIce, syncIcebound, reset, track, advance, result, react, layersAt, poisonDamage,
+  return { canPlaceWall, createWall, wallTurns: key => walls.get(key)?.remaining,
+    onIce, syncIcebound, reset, track, advance, result, react, layersAt, poisonDamage,
     enter: poisonDamage, pathCost, slide, checkSlide, previewPoison };
 })();

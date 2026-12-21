@@ -20,8 +20,7 @@ window.getBlockedConeCells = function(coneCells, direction, entities, obstacles,
   const offsetOf = point => (point.x - axis.x) * -direction.y + (point.y - axis.y) * direction.x;
   const shadows = new Set();
   for (const point of coneCells) {
-    const obstacle = obstacles.get(keyOf(point));
-    const solid = obstacle === 'crate' || obstacle === 'void';
+    const solid = obstacles.has(keyOf(point));
     const creature = entities.some(entity => entity.hp > 0 && !window.gameState.isInvisible(entity)
       && keyOf(entity.position) === keyOf(point));
     if (solid) blocked.add(keyOf(point)); // Ящики и стены не входят в подсветку.
@@ -228,6 +227,10 @@ window.applySpellEffect = function(spell, target, caster, deps, sparkTargets = n
       ...(spell.charges ? { charges: spell.charges, damage: adjustedSpell.damage } : {})
     });
     window.ManeuverReactions?.counter(directTarget, caster, spell);
+    return;
+  }
+  if (spell.isStoneWall) {
+    window.Surfaces.createWall(target, caster, duration);
     return;
   }
   if (spell.isFireWall) {
@@ -972,7 +975,7 @@ window.castSpell = function(targetCell, deps) {
   const handler = spellAnimationHandlers[spell.id];
   if (handler) {
     handler(ctx);
-  } else if (spell.isRaiseShield || spell.createsWeb || spell.isRune || spell.isFireWall || spell.isCyclone) {
+  } else if (spell.isRaiseShield || spell.createsWeb || spell.isRune || spell.isFireWall || spell.isStoneWall || spell.isCyclone) {
     setTimeout(finishCast, 0);
   } else if (spell.consumableCast) {
     spellAnimationHandlers['fire-cube'](ctx);

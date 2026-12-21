@@ -42,6 +42,8 @@ window.SurfaceUI = (() => {
     tooltip.replaceChildren();
     append(tooltip, 'strong', heldCell.dataset.wall ? 'Стена' : terrainNames[terrain], 'spell-title');
     append(tooltip, 'div', 'Стоимость перемещения: ' + costLabel(point, terrain));
+    const wallTurns = window.Surfaces.wallTurns(key);
+    if (wallTurns) append(tooltip, 'div', 'Длительность: ' + window.spellTurnLabel(wallTurns), 'cell-duration');
     for (const {type, turns} of window.Surfaces.layersAt(key)) {
       const layer = append(tooltip, 'section', '');
       append(layer, 'strong', types[type].name);

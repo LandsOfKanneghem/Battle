@@ -58,6 +58,8 @@ window.gameState = {
   isFlying: entity => !!entity?.states && (!!window.hasActiveState?.(entity, 'flight')
     || !!window.hasActiveState?.(entity, 'polymorph-bat')),
   entryCost(point, entity = gameState.activeEntity()) {
+    // Even flying units cannot cross a solid wall.
+    if (gameState.obstacles.get(gameState.keyOf(point)) === 'stone-wall') return Infinity;
     const terrain = gameState.terrain.get(gameState.keyOf(point));
     if (gameState.isWater(terrain)) {
       return entity && (window.hasActiveState?.(entity, 'levitation') || gameState.isFlying(entity)) ? 1 : Infinity;

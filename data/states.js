@@ -216,7 +216,7 @@ stateTypes.set('icebound', {
 
 stateTypes.set('rooted', {
   id: 'rooted', name: 'Путы', permanent: true, unremovable: true, blocksMovement: true,
-  description: 'Нельзя тратить ОП, перемещаться или быть перемещённым.',
+  description: 'Цель не может тратить ОП, перемещаться или быть перемещённой.',
   duration: 0, mpBonus: 0, initiativeBonus: 0, suppressed: false, overrides: [], neutralizes: [], blocks: [],
   icon: '<svg viewBox="0 0 64 64"><image href="assets/homm2/states/state-rooted.png" width="64" height="64"/></svg>'
 });

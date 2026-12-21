@@ -105,4 +105,13 @@ SPELL_SCHOOLS.air = [{
   target: 'ally',
   iconPath: 'assets/homm2/spells/spell-static-charge.png?v=2',
   svg: '<svg viewBox="0 0 64 64" aria-hidden="true"><image href="assets/homm2/spells/spell-static-charge.png?v=2" width="64" height="64"/></svg>'
+}, {
+  id: 'fog', name: 'Туман', abilityType: 'spell', level: 2, magicSchool: 'air',
+  description: 'Создаёт Туман, перекрывающий обзор. Снаружи не видно противников в Тумане. Изнутри видны только соседние клетки по вертикали и горизонтали. Циклон рассеивает Туман.',
+  effectDescription: 'Без LOS можно колдовать по области, но нельзя выбрать скрытую Туманом цель.',
+  durationBase: 2, durationPerInt: 0, apCost: 3, maxCooldown: 4, maxUsesPerTurn: 1,
+  minRange: 0, range: 5, modifiable: false, noLOS: true,
+  target: 'none', createsFog: true, isAOE: true, aoeSize: 3,
+  iconPath: 'assets/homm2/spells/spell-fog.png',
+  svg: '<svg viewBox="0 0 64 64" aria-hidden="true"><image href="assets/homm2/spells/spell-fog.png" width="64" height="64"/></svg>'
 }];

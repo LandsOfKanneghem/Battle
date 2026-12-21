@@ -87,7 +87,7 @@
       return intermediate(e.position,p).some(q => state.isFree(q,e,true));
     }
     if (m.id === 'watch') return window.inSpellReach(p,weapon(e));
-    if (!unit || state.isHiddenFrom(unit,e) || unit === e) return false;
+    if (window.Fog?.obscures(e.position,p) || !unit || state.isHiddenFrom(unit,e) || unit === e) return false;
     if (m.id === 'counter') return d >= m.minRange && d <= m.range && !state.isAlly(unit);
     if (d !== 1 || !state.isAlly(unit)) return false;
     if (m.id === 'wake') return window.hasActiveState(unit,'sleep');
@@ -98,7 +98,7 @@
   }
   // Range preview only. A cast still requires a valid unit via canTarget.
   function emptyInRange(e,m,p) {
-    if (!e || !['ally','enemy'].includes(m.target)) return false;
+    if (!e || window.Fog?.obscures(e.position,p) || !['ally','enemy'].includes(m.target)) return false;
     const d = distance(e.position,p);
     return d >= m.minRange && d <= m.range && state.canStop(p,e,true);
   }

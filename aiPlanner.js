@@ -37,6 +37,7 @@
       && spell.target !== 'none' && spell.target !== 'ally' && window.getSpellDamage(spell, world.actor) > 0
       && !(spell.fearWPThreshold !== undefined && active(world.target, 'fear'))
       && d >= (spell.minRange ?? 1) && d <= range && landing(world.actor.position, world)
+      && !window.Fog?.obscures(world.actor.position, world.target.position)
       && (spell.noLOS || los(world.actor.position, world.target.position, world));
   }
   function spend(actor, spell) {

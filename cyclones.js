@@ -72,9 +72,11 @@ window.Cyclones = (() => {
     return point;
   }
 
+  const inRange = (point, p) => Math.abs(p.x - point.x) <= 1 && Math.abs(p.y - point.y) <= 1;
+  const covers = p => Array.from(storms).some(storm => inRange(storm.point, p));
+
   function touch({ point, caster, spell, hits }, unit) {
-    if (unit.hp <= 0 || hits.has(unit.id) || Math.abs(unit.position.x - point.x) > 1
-      || Math.abs(unit.position.y - point.y) > 1) return;
+    if (unit.hp <= 0 || hits.has(unit.id) || !inRange(point, unit.position)) return;
     hits.add(unit.id);
     window.applyDamage(spell, unit, caster);
     if (unit.hp > 0) window.applySpellOnEntity(unit, {
@@ -87,6 +89,7 @@ window.Cyclones = (() => {
     if (!canPlace(point, caster)) return;
     const storm = { point: { ...point }, caster, spell, hits: new Set(), sprite: draw(point) };
     storms.add(storm);
+    window.Fog?.disperse(point);
     storm.turn = {
       id: 'cyclone-' + (++serial), ownerId: caster.id, name: spell.name,
       icon: spell.svg, portrait: spell.iconPath,
@@ -94,6 +97,7 @@ window.Cyclones = (() => {
       act() {
         storm.point = nextStep(storm);
         storm.sprite.move(storm.point);
+        window.Fog?.disperse(storm.point);
         for (const unit of state.entities) touch(storm, unit);
       }
     };
@@ -125,7 +129,7 @@ window.Cyclones = (() => {
   function clear(casterId) {
     for (const storm of storms) if (casterId === undefined || storm.caster.id === casterId) remove(storm);
   }
-  return { canPlace, create, enter, tick, clear };
+  return { canPlace, covers, create, enter, tick, clear };
 })();
 
 // Resolve contact at the entry tile and, for linked runes, at the exit as well.

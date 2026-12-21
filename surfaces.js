@@ -41,6 +41,7 @@ window.Surfaces = (() => {
   }
   function reset() {
     for (const [key, wall] of walls) removeWall(key, wall);
+    window.Fog?.reset();
     timers.clear();
     sources.clear();
   }
@@ -60,6 +61,7 @@ window.Surfaces = (() => {
       if (activeId === id) source.following = new Set(state.turnOrderIds);
       window.Webs.tick(id);
       window.FireWall.tick(id);
+      window.Fog?.tick(id);
       for (const [key, wall] of walls) {
         if (wall.source === id && --wall.remaining <= 0) removeWall(key, wall);
       }

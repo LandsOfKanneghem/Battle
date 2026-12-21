@@ -79,11 +79,11 @@ window.gameState = {
   },
   isHiddenFrom(entity, observer) {
     return !!entity && !!observer && gameState.isAlly(entity) !== gameState.isAlly(observer)
-      && gameState.isInvisible(entity);
+      && (gameState.isInvisible(entity) || !!window.Fog?.obscures(observer.position, entity.position));
   },
   isHiddenFromPlayer(entity) {
     return !!entity && !gameState.isAlly(entity)
-      && gameState.isInvisible(entity);
+      && (gameState.isInvisible(entity) || !!window.Fog?.hidden(entity));
   },
   // Планирование игнорирует скрытых противников; физическая занятость клетки — никогда.
   isFree: ({ x, y }, entity = gameState.activeEntity(), ignoreHidden = false) => x >= 0 && x < gameState.SIZE && y >= 0 && y < gameState.HEIGHT

@@ -38,6 +38,7 @@ window.BlazingRunes = (() => {
     const rune = tiles.get(state.keyOf(unit.position));
     if (!rune?.exit || unit.hp <= 0) return false;
     const { point, exit, spell, caster } = rune;
+    const hidden = window.Fog?.hidden(unit);
     window.applyTorchSpell?.([point], spell, caster);
     window.applyDamage(spell, unit, caster);
     if (unit.hp <= 0 || window.isRooted(unit) || !state.canStop(exit, unit)) return false;
@@ -46,8 +47,8 @@ window.BlazingRunes = (() => {
     window.Surfaces?.enter(unit);
     if (unit.hp > 0) window.FireWall?.enter(unit);
     if (unit.hp > 0) window.Cyclones.enter(unit);
-    window.playTeleportAnimation(cell(point));
-    window.playTeleportAnimation(cell(exit));
+    if (!hidden) window.playTeleportAnimation(cell(point));
+    if (!window.Fog?.hidden(unit)) window.playTeleportAnimation(cell(exit));
     window.renderPosition();
     return true;
   }

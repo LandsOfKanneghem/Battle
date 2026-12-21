@@ -40,6 +40,7 @@
     const distance = window.spellDistance(spell, from, target.position);
     const range = spell.modifiable ? window.effectiveSpellRange(spell, entity) : spell.range;
     return distance >= (spell.minRange ?? 1) && distance <= range
+      && !window.Fog?.obscures(from, target.position)
       && (spell.noLOS || window.checkLOS(from, target.position, entity.id));
   }
 
@@ -87,6 +88,11 @@
         : state().entities.find(unit => unit.id === action.targetId);
       aiCast(entity, spell, target, version, () => runCombatAI(entity, version, turn));
       return;
+    }
+    // Seek the nearest exit using terrain alone, never the positions of hidden opponents.
+    if (entity.mp > 0 && !window.isRooted(entity) && window.Fog?.has(entity.position) && !enemies().length) {
+      const exit = reachablePositions(entity).filter(node => !window.Fog.has(node.point)).sort(routeOrder)[0];
+      if (exit) { advanceTowards(entity, exit, version, turn); return; }
     }
     if (['shadow', 'specter'].includes(entity.type)) {
       positionSpectralCaster(entity, version, turn);
@@ -282,7 +288,8 @@
         else if (animated) step();
         else setTimeout(step, state().STEP_MS);
       }
-      if (!window.playCreatureWalk?.(entity, previous, () => finishStep(true))) finishStep(false);
+      if (window.Fog?.hidden(entity) || window.Fog?.hidden(entity, previous)
+          || !window.playCreatureWalk?.(entity, previous, () => finishStep(true))) finishStep(false);
     }
     setTimeout(step, state().STEP_MS);
   }
@@ -320,8 +327,11 @@
     const sfc = spell.abilityType === 'spell' ? failureChance(caster) : 0;
     if (blockedLanding || (sfc > 0 && Math.random() < sfc)) {
       window.battleLog?.failure(caster, spell);
-      window.playFailureAnimation(cell);
+      if (!window.Fog?.hidden(caster)) window.playFailureAnimation(cell);
       setTimeout(() => { if (current(caster, version)) onDone(); }, 0);
+    } else if (window.Fog?.hidden(caster)) {
+      // Do not trace a projectile or a movement animation back to a concealed unit.
+      setTimeout(finish, 100);
     } else if (spell.id === 'burning-hands') {
       window.playBurningHandsAnimation(state().cells[caster.position.y * state().SIZE + caster.position.x], {
         x: target.position.x - caster.position.x, y: target.position.y - caster.position.y

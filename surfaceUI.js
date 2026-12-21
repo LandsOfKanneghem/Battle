@@ -50,6 +50,13 @@ window.SurfaceUI = (() => {
       append(layer, 'p', types[type].effect);
       append(layer, 'div', 'Длительность: ' + window.spellTurnLabel(turns), 'cell-duration');
     }
+    const fogTurns = window.Fog?.remaining(key);
+    if (fogTurns) {
+      const layer = append(tooltip, 'section', '');
+      append(layer, 'strong', 'Туман');
+      append(layer, 'p', 'Перекрывает обзор. Изнутри видны только соседние клетки по вертикали и горизонтали.');
+      append(layer, 'div', 'Длительность: ' + window.spellTurnLabel(fogTurns), 'cell-duration');
+    }
     if (!tooltip.isConnected) document.body.appendChild(tooltip);
     const rect = heldCell.getBoundingClientRect();
     const x = rect.right + 8 + tooltip.offsetWidth <= innerWidth

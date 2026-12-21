@@ -44,13 +44,13 @@ window.getBlockedConeCells = function(coneCells, direction, entities, obstacles,
   return blocked;
 };
 
-window.findSparkTargets = function(primaryTarget, radius, count, entities) {
+window.findSparkTargets = function(primaryTarget, radius, count, entities, caster = window.gameState.activeEntity?.()) {
   if (!primaryTarget) return [];
   // Манхэттенская дистанция, затем угол по часовой стрелке: право → вниз → лево → верх.
   // LOS для отскоков не проверяется; источник тоже может оказаться среди целей.
   // Невидимость исключает автоматический отскок, но не прямое попадание.
   return entities.filter(entity => entity.hp > 0 && entity.id !== primaryTarget.id
-    && !window.gameState.isInvisible(entity))
+    && !window.gameState.isInvisible(entity) && !window.Fog?.obscures(caster?.position, entity.position))
     .map(entity => {
       const dx = entity.position.x - primaryTarget.position.x;
       const dy = entity.position.y - primaryTarget.position.y;
@@ -66,7 +66,7 @@ window.affectedCells = function(center, spell, caster, entities, obstacles, terr
   if (spell.isWaveStep) return window.getWavePath(caster, center, spell);
   if (spell.isSparks) {
     const primary = entities.find(entity => entity.hp > 0 && keyOf(entity.position) === keyOf(center));
-    return primary ? [primary, ...findSparkTargets(primary, spell.sparkRadius, spell.sparkCount, entities)].map(entity => entity.position) : [center];
+    return primary ? [primary, ...findSparkTargets(primary, spell.sparkRadius, spell.sparkCount, entities, caster)].map(entity => entity.position) : [center];
   }
   if (spell.isCone) {
     if (!caster) return [];
@@ -97,6 +97,8 @@ window.affectedCells = function(center, spell, caster, entities, obstacles, terr
       if (x >= 0 && x < SIZE && y >= 0 && y < HEIGHT) points.push({ x, y });
     }
   }
+  if (spell.createsFog) return points.filter(p => terrain.get(keyOf(p)) !== 'void'
+    && !obstacles.has(keyOf(p)) && !window.Cyclones?.covers(p));
   return spell.createsWeb ? points.filter(p => window.WebLayer.isGround(terrain.get(keyOf(p)))
     && !obstacles.has(keyOf(p)) && !window.FireWall?.remaining(keyOf(p))) : points;
 };
@@ -227,6 +229,10 @@ window.applySpellEffect = function(spell, target, caster, deps, sparkTargets = n
       ...(spell.charges ? { charges: spell.charges, damage: adjustedSpell.damage } : {})
     });
     window.ManeuverReactions?.counter(directTarget, caster, spell);
+    return;
+  }
+  if (spell.createsFog) {
+    window.Fog.create(effectArea, caster, duration);
     return;
   }
   if (spell.isStoneWall) {
@@ -403,7 +409,7 @@ window.applySpellEffect = function(spell, target, caster, deps, sparkTargets = n
   } else if (spell.isSparks) {
     if (directTarget) {
       // Выбираем отскоки до урона: смерть основной цели не меняет уже выбранную цепь.
-      const targets = sparkTargets ?? findSparkTargets(directTarget, spell.sparkRadius, spell.sparkCount, entities);
+      const targets = sparkTargets ?? findSparkTargets(directTarget, spell.sparkRadius, spell.sparkCount, entities, caster);
       applyDamage(adjustedSpell, directTarget, caster);
       for (const secondary of targets) {
         if (secondary.hp > 0) {
@@ -921,7 +927,7 @@ window.castSpell = function(targetCell, deps) {
   const failed = missingChargeTarget || hiddenObstacle || (spell.abilityType === 'spell' && sfc > 0 && Math.random() * 100 < sfc);
   const primaryTarget = spell.isSparks ? entities.find(entity => entity.hp > 0 && keyOf(entity.position) === keyOf(target)) : null;
   // Этот же снимок целей используется для анимации и последующего урона.
-  const sparkTargets = spell.isSparks ? findSparkTargets(primaryTarget, spell.sparkRadius, spell.sparkCount, entities) : null;
+  const sparkTargets = spell.isSparks ? findSparkTargets(primaryTarget, spell.sparkRadius, spell.sparkCount, entities, caster) : null;
   const fromCell = cells[caster.position.y * SIZE + caster.position.x];
 
   window.facePoint(caster, target);
@@ -984,7 +990,7 @@ window.castSpell = function(targetCell, deps) {
   const handler = spellAnimationHandlers[spell.id];
   if (handler) {
     handler(ctx);
-  } else if (spell.isRaiseShield || spell.createsWeb || spell.isRune || spell.isFireWall || spell.isStoneWall || spell.isCyclone) {
+  } else if (spell.isRaiseShield || spell.createsFog || spell.createsWeb || spell.isRune || spell.isFireWall || spell.isStoneWall || spell.isCyclone) {
     setTimeout(finishCast, 0);
   } else if (spell.consumableCast) {
     spellAnimationHandlers['fire-cube'](ctx);

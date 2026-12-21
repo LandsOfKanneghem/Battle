@@ -45,7 +45,7 @@ window.GelatinousCube = (() => {
     cube.hp = 0;
     window.battleLog?.removed(cube);
     window.removeCasterEffects(cube.id);
-    melt(cube);
+    melt(cube, window.Fog?.hidden(cube));
   }
 
   function skip(cube) {

@@ -61,7 +61,7 @@
       const creature = state.entities.find(item => item.id === (state.selectedEntityId ?? state.hoveredEntityId ?? state.activeEntityId));
       const url = (templates[creature?.type] ?? templates.wizard).appearance.portrait;
       if (portrait.getAttribute('src') !== url) portrait.setAttribute('src', url);
-      portrait.hidden = !creature;
+      portrait.hidden = !creature || !!window.Fog?.hidden(creature);
     };
     new MutationObserver(updatePortrait).observe(name, { childList: true });
     updatePortrait();

@@ -72,10 +72,12 @@
       && rootOf(entityById(state().turnOrderIds[length]))?.id === activeRootId) length++;
     return length;
   }
+  // Keep the real order intact. Only the two portrait strips use this filter.
+  const visibleInQueue = id => !window.Fog?.hidden(entityById(id));
   function render() {
     const current = state();
     // Активный портрет остаётся видимым, но само существо уже извлечено из очереди.
-    const visibleIds = activeId ? [activeId, ...current.turnOrderIds] : current.turnOrderIds;
+    const visibleIds = (activeId ? [activeId, ...current.turnOrderIds] : current.turnOrderIds).filter(visibleInQueue);
     const slots = visibleIds.map(id => current.turnSlots.get(id)).filter(Boolean);
     if (slots.length !== current.turnOrder.children.length
       || slots.some((slot, index) => slot !== current.turnOrder.children[index])) {
@@ -142,7 +144,7 @@
     effect: id => effects.get(id),
     preview() {
       // The pending step this round already consumes one of the remaining moves.
-      return nextRoundIds().filter(id => !effects.has(id) ||
+      return nextRoundIds().filter(visibleInQueue).filter(id => !effects.has(id) ||
         effects.get(id).remaining > Number(state().turnOrderIds.includes(id)));
     },
     addEffect(effect) {

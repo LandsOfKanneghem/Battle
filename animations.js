@@ -2,6 +2,7 @@
 // Поле и клетки доступны через window.gameState; DOM создаётся только при вызове анимации.
 
 function appendCombatPopup(cell, label, lifetime, preferredSlot = 0) {
+  if (window.Fog?.concealsCell(cell)) return;
   // Одновременные тики и бонусы не перекрывают друг друга.
   const used = new Set([...cell.querySelectorAll('[data-popup-slot]')].map(item => Number(item.dataset.popupSlot)));
   let slot = preferredSlot;

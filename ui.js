@@ -553,7 +553,7 @@ window.renderEffectPanel = function() {
 };
 
 window.selectEntity = function(id) {
-  if (!window.gameState.entities.some(entity => entity.id === id && entity.hp > 0)) return;
+  if (!window.gameState.entities.some(entity => entity.id === id && entity.hp > 0 && !window.Fog?.hidden(entity))) return;
   window.gameState.selectedEntityId = id;
   updatePanel();
 };
@@ -575,6 +575,7 @@ window.showDefeatOverlay = function() {
 };
 
 window.updatePanel = function() {
+  window.Fog?.playerView();
   window.turnQueue.sync();
   window.renderNextRoundQueue();
   // Завершение ранее начатого каста может сбросить isCasting; экран поражения сохраняет блокировку.
@@ -583,8 +584,9 @@ window.updatePanel = function() {
   if (window.gameState.isHiddenFromPlayer(fieldHovered)) window.gameState.fieldHoveredEntityId = null;
   const queueHoveredId = window.gameState.queueHoveredEntityId ?? nextRoundHoveredEntityId;
   window.gameState.hoveredEntityId = queueHoveredId ?? window.gameState.fieldHoveredEntityId;
-  if (window.gameState.selectedEntityId !== null && !window.gameState.entities.some(entity => entity.id === window.gameState.selectedEntityId)) window.gameState.selectedEntityId = null;
-  const displayed = window.gameState.entities.find(entity => entity.id === (window.gameState.selectedEntityId ?? window.gameState.hoveredEntityId ?? window.gameState.activeEntityId));
+  if (window.gameState.selectedEntityId !== null && !window.gameState.entities.some(entity => entity.id === window.gameState.selectedEntityId && !window.Fog?.hidden(entity))) window.gameState.selectedEntityId = null;
+  const displayedId = window.gameState.selectedEntityId ?? window.gameState.hoveredEntityId ?? window.gameState.activeEntityId;
+  const displayed = window.gameState.entities.find(entity => entity.id === displayedId && !window.Fog?.hidden(entity));
   const viewingEffects = window.gameState.selectedEntityId !== null;
   if (viewingEffects) hideSpellTooltip();
   const pages = getSpellPages();
@@ -700,6 +702,12 @@ window.updatePanel = function() {
     slot.disabled = !displayed || window.gameState.isCasting || !canPrepareSpell(spell);
     slot.classList.toggle('prepared', window.gameState.activeEntity()?.availableSpells.includes(spell) && window.gameState.preparedSpellId === spell.id);
     slot.setAttribute('aria-pressed', window.gameState.activeEntity()?.availableSpells.includes(spell) && window.gameState.preparedSpellId === spell.id ? 'true' : 'false');
+  }
+  for (const cube of window.GelatinousCube?.bound.values() ?? []) {
+    cube.svg.style.visibility = window.Fog?.hidden(cube) ? 'hidden' : '';
+  }
+  for (const corpse of window.gameState.corpses ?? []) {
+    corpse.element.style.visibility = window.Fog?.hidden(corpse) ? 'hidden' : '';
   }
   for (const entity of window.gameState.entities) {
     const hidden = window.gameState.isHiddenFromPlayer(entity);

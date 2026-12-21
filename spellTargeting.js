@@ -23,21 +23,11 @@ window.canPrepareSpell = function(spell) {
 
 // Supercover от центра до центра с исключением для углов при 45°. Сравниваем моменты
 // пересечения границ целыми числами, без погрешностей float.
-// ИИ может оценить будущую позицию, исключив самого себя из препятствий.
-window.checkLOS = function(from, to, ignoredEntityId = null, entities = window.gameState.entities) {
+window.clearGridLine = function(from, to, blocked) {
   const dx = Math.abs(to.x - from.x), dy = Math.abs(to.y - from.y);
   const sx = Math.sign(to.x - from.x), sy = Math.sign(to.y - from.y);
   let x = from.x, y = from.y;
   let crossedX = 0, crossedY = 0;
-
-  function blocked(cx, cy) {
-    const key = `${cx},${cy}`;
-    if (window.gameState.obstacles.has(key) || window.gameState.terrain.get(key) === 'void') return true;
-    // Существо в исходной или целевой клетке не закрывает выстрел.
-    if ((cx === from.x && cy === from.y) || (cx === to.x && cy === to.y)) return false;
-    return entities.some(entity => entity.id !== ignoredEntityId
-      && !window.gameState.isInvisible(entity) && entity.position.x === cx && entity.position.y === cy);
-  }
 
   if (blocked(x, y)) return false;
   while (x !== to.x || y !== to.y) {
@@ -61,6 +51,19 @@ window.checkLOS = function(from, to, ignoredEntityId = null, entities = window.g
     if (blocked(x, y)) return false;
   }
   return true;
+};
+
+window.checkLOS = function(from, to, ignoredEntityId = null, entities = window.gameState.entities) {
+  if (window.Fog?.obscures(from, to)) return false;
+  function blocked(cx, cy) {
+    const key = `${cx},${cy}`;
+    if (window.gameState.obstacles.has(key) || window.gameState.terrain.get(key) === 'void') return true;
+    // Существо в исходной или целевой клетке не закрывает выстрел.
+    if ((cx === from.x && cy === from.y) || (cx === to.x && cy === to.y)) return false;
+    return entities.some(entity => entity.id !== ignoredEntityId
+      && !window.gameState.isInvisible(entity) && entity.position.x === cx && entity.position.y === cy);
+  }
+  return window.clearGridLine(from, to, blocked);
 };
 
 window.hasSkyShotBuff = function(entity) {
@@ -94,6 +97,9 @@ window.inSpellReach = function(target, spell) {
     && (!spell.createsWeb || window.WebLayer.isGround(window.gameState.terrain.get(window.gameState.keyOf(target))))
     && !((spell.isSummon || spell.isTeleport) && window.gameState.isWater(window.gameState.terrain.get(window.gameState.keyOf(target))))
     && distance >= (spell.isHeal ? 0 : (spell.minRange ?? 1)) && distance <= window.effectiveSpellRange(spell, caster)
+    // Aimed attacks still need sight even when they ignore obstacles (e.g. Lightning).
+    && (spell.target === 'none' || spell.isWindRose || spell.isWaveStep || spell.isGlobal
+      || (spell.isAOE && spell.aoeSize > 1) || !window.Fog?.obscures(caster.position, target))
     && (distance === 0 || spell.noLOS === true || (spell.isShot && window.hasSkyShotBuff(caster)) || window.checkLOS(caster.position, target));
 };
 

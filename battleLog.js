@@ -67,8 +67,11 @@
     turnStartEntries = null;
     for (const [text, kind] of entries) appendLine(text, kind);
   };
-  const sourceName = effect => effect.casterName
-    || window.gameState.entities.find(entity => entity.id === effect.casterId)?.name;
+  const hidden = unit => window.Fog?.hidden(unit);
+  const sourceName = effect => {
+    const source = window.gameState.entities.find(entity => entity.id === effect.casterId);
+    return hidden(source) ? null : effect.casterName || source?.name;
+  };
   window.battleLog = {
     getText() {
       const entries = Array.from(document.getElementById('battle-log-entries')?.children ?? [], line => line.textContent);
@@ -110,33 +113,39 @@
     },
     beginTurn(entity) {
       finishTurnStart();
-      write(`Ходит: ${entity.name}`, 'turn');
+      if (!hidden(entity)) write(`Ходит: ${entity.name}`, 'turn');
       // Броски происходят после тиков. В журнале сначала показываем бонусы начала хода,
       // затем возникшие состояния и урон, сохраняя порядок самих боевых вычислений.
       turnStartEntries = [];
     },
     finishTurnStart,
     summoned(caster, entity) {
+      if (hidden(entity)) return;
       write(`${caster.name} призывает: ${entity.name}.`);
     },
-    bonus(entity, resource) { appendLine(`${entity.name}: +1 ${resource} в начале хода!`, 'benefit'); },
+    bonus(entity, resource) { if (!hidden(entity)) appendLine(`${entity.name}: +1 ${resource} в начале хода!`, 'benefit'); },
     heal(entity, amount, caster) {
+      if (hidden(entity)) return;
       write(`${entity.name} +${amount} ОЗ (лечение${caster ? `: ${caster.name}` : ''}).`, 'benefit');
     },
     cast(caster, spell, target) {
+      if (hidden(caster)) return;
+      if (hidden(target)) target = null;
       write(`${caster.name} применяет «${spell.name}»${spell.target !== 'none' && target?.name ? ` — цель: ${target.name}` : ''}.`);
     },
     blocked() { write('Что-то преграждает дорогу!'); },
-    miss(caster, target) { write(`${caster.name}: промах по цели ${target.name}.`); },
-    block(caster, target) { write(`${target.name} блокирует атаку${caster ? `: ${caster.name}` : ''}.`); },
-    failure(caster, spell) { write(`${caster.name}: заклинание «${spell.name}» провалилось!`); },
+    miss(caster, target) { if (!hidden(target) && !hidden(caster)) write(`${caster.name}: промах по цели ${target.name}.`); },
+    block(caster, target) { if (!hidden(target)) write(`${target.name} блокирует атаку${caster && !hidden(caster) ? `: ${caster.name}` : ''}.`); },
+    failure(caster, spell) { if (!hidden(caster)) write(`${caster.name}: заклинание «${spell.name}» провалилось!`); },
     applied(entity, effect, kind = 'состояние', refreshed = false) {
+      if (hidden(entity)) return;
       const source = sourceName(effect);
       write(`${source ? `${source} ${refreshed ? 'обновляет' : 'накладывает'} ${kind}` : `${entity.name}: ${kind}`} «${effect.name}»${source ? ` — цель: ${entity.name}` : ''}.`,
         beneficialEffects.has(effect.stateId ?? effect.id) ? 'benefit' : 'event');
     },
-    armorBroken(entity, item) { write(`У персонажа «${entity.name}» сломан предмет «${item.name}».`); },
+    armorBroken(entity, item) { if (!hidden(entity)) write(`У персонажа «${entity.name}» сломан предмет «${item.name}».`); },
     damage(entity, amount, absorbed = 0, critical = false, parts = null) {
+      if (hidden(entity)) return;
       const components = parts ?? [{ amount, damageType: 'other', kind: 'base' }];
       const base = components.find(part => part.kind === 'base') ?? components[0];
       const terms = components.filter(part => part.kind === 'base');
@@ -163,6 +172,7 @@
     markDisappearance(entity) { disappearing.add(entity); },
     removed(entity) {
       finishTurnStart();
+      if (hidden(entity)) return;
       write(`${entity.name} ${disappearing.has(entity) ? 'исчезает' : 'погибает'}.`, 'death');
     }
   };

@@ -51,7 +51,8 @@
     record.svg.style.removeProperty('opacity');
     record.svg.dataset.animation = 'corpse';
     delete record.svg.dataset.deathFrame;
-    state().corpses.push({ id: record.id, type: record.type, name: record.name,
+    record.svg.style.visibility = window.Fog?.hidden(record) ? 'hidden' : '';
+    state().corpses.push({ id: record.id, team: record.team, type: record.type, name: record.name,
       position: { ...record.position }, facing: record.facing, element: record.svg });
   }
 
@@ -77,13 +78,13 @@
     const svg = dissolve ? entity.svg : entity.svg.cloneNode(true);
     if (!dissolve) entity.svg.remove();
     cell.appendChild(svg);
-    const record = { svg, config, position, id: entity.id, type: entity.type, name: entity.name,
+    const record = { svg, config, position, team: entity.team, id: entity.id, type: entity.type, name: entity.name,
       facing: entity.svg.dataset.facing ?? 'right', battle: state().battleVersion, timers: new Set() };
     pending.add(record);
     svg.classList.remove('entity-hover', 'spell-target');
     svg.classList.add('entity-dying');
     svg.setAttribute('aria-hidden', 'true');
-    if (config.revealOnDeath) {
+    if (config.revealOnDeath && !window.Fog?.hidden(entity)) {
       // Only the dying visual is revealed; living units keep their invisibility.
       svg.classList.remove('entity-invisible');
       svg.style.removeProperty('opacity');

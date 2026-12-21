@@ -164,10 +164,11 @@ window.canTarget = function(target, spell) {
       && (!spell.requiresIce || window.Surfaces.onIce(unit))
       && (!spell.costsChill || window.shortestChill(unit)));
   }
-  if (spell?.removesState || spell?.id === 'ice-armor' || spell?.id === 'static-charge') {
+  if (spell?.removesState || spell?.id === 'ice-armor' || spell?.id === 'fire-weapon' || spell?.id === 'static-charge') {
     const state = window.gameState, caster = state.activeEntity();
     return window.inSpellReach(target, spell) && state.entities.some(unit => unit.hp > 0
-      && state.isAlly(unit) === state.isAlly(caster) && state.keyOf(unit.position) === state.keyOf(target));
+      && state.isAlly(unit) === state.isAlly(caster) && state.keyOf(unit.position) === state.keyOf(target)
+      && (spell.id !== 'fire-weapon' || window.canEnchantWeapon(unit)));
   }
   if (spell?.isWaveStep) {
     const state = window.gameState, caster = state.activeEntity();

@@ -202,6 +202,8 @@ window.showSpellTooltip = function(icon, spell) {
     addLine('Крит шанс', `${critChance}%`, color);
   }
   for (const part of spell.bonusDamage??[]) addLine('Дополнительный урон', `${part.damage} ${elements[part.damageType]??part.damageType}`, '#4ade80');
+  const fireBonus = window.weaponFireBonus(spell, caster);
+  if (!window.shiftHeld && fireBonus > 0) addLine('Дополнительный урон', `${fireBonus} огонь`, '#4ade80');
   const stoneBonus = window.getStoneEnchantment(spell, caster).damage;
   if (!window.shiftHeld && stoneBonus > 0) addLine('Дополнительный урон', `${stoneBonus} земля`, '#4ade80');
   if (spell.isHealHarm) addLine('Лечение', spell.healAmount);
@@ -215,6 +217,10 @@ window.showSpellTooltip = function(icon, spell) {
   else if (spell.effectDescription) effects.push(spell.effectDescription);
   else if (spell.stateId) effects.push(stateTypes.get(spell.stateId)?.name ?? spell.stateId);
   if (spell.appliesBurning) effects.push(stateTypes.get('burning').name);
+  if (spell.id === 'fire-weapon') {
+    const bonus = window.shiftHeld ? `${spell.weaponFireBase} + ${spell.weaponFirePerInt}*INT` : window.weaponFireAmount(spell, caster);
+    effects.push(`Дополнительный урон огнём при попадании — ${bonus}`);
+  }
   if (spell.isElementalShield || spell.id === 'ice-armor') {
     const shieldAmount = Math.floor(spell.shieldAmount + (spell.effectValuePerLvl ?? 0) * (caster?.level ?? 1));
     const shieldText = window.shiftHeld ? `${spell.shieldAmount} + ${spell.effectValuePerLvl ?? 0}*LVL` : shieldAmount;

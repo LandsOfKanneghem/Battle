@@ -374,6 +374,14 @@ window.applySpellEffect = function(spell, target, caster, deps, sparkTargets = n
     if (directTarget && isAlly(directTarget) === isAlly(caster)) {
       window.applyTorchLight(directTarget, duration, caster, spell.svg);
     }
+  } else if (spell.id === 'fire-weapon') {
+    if (!window.canEnchantWeapon(directTarget) || isAlly(directTarget) !== isAlly(caster)) return;
+    const weaponFireDamage = window.weaponFireAmount(spell, caster);
+    applySpellOnEntity(directTarget, {
+      id: spell.id, name: spell.name, icon: spell.svg, duration, weaponFireDamage,
+      casterId: caster.id, casterName: caster.name,
+      description: `+${weaponFireDamage} урона огнём при попадании экипированным оружием.`
+    });
   } else if (spell.isEnchantStones) {
     if (directTarget && isAlly(directTarget) === isAlly(caster)) applySpellOnEntity(directTarget, {
       id: spell.id, sourceId: spell.id, name: spell.name, icon: spell.svg, stackable: false,
@@ -832,6 +840,7 @@ const spellAnimationHandlers = {
     ctx.deps.playElementalShieldAnimation(ctx.targetCell, ctx.spell);
     ctx.setTimeout(ctx.finishCast, 500);
   },
+  'fire-weapon': ctx => spellAnimationHandlers['fire-shield'](ctx),
   'cauterize': ctx => spellAnimationHandlers['fire-shield'](ctx),
   'static-charge': ctx => spellAnimationHandlers['air-shield'](ctx),
   'armor-corrosion': ctx => spellAnimationHandlers['earth-shield'](ctx),

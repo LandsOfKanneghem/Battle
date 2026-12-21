@@ -25,7 +25,7 @@
   const beneficialEffects = new Set([
     'invisibility', 'shadow-invisibility', 'speed', 'light', 'adrenaline', 'vigor', 'levitation', 'flight', 'polymorph-bat', 'water-entity', 'fire-entity',
     'liquid-membrane', 'sky-shot', 'power-hour', 'sprint',
-    'fire-shield', 'water-shield', 'earth-shield', 'air-shield', 'stone-skin', 'ice-armor', 'static-charge'
+    'fire-shield', 'water-shield', 'earth-shield', 'air-shield', 'stone-skin', 'ice-armor', 'static-charge', 'fire-weapon'
   ]);
   const damageColors = { fire: '#dc6500', water: '#173d99', air: '#367c8c', earth: '#80502d',
     poison: '#19812b', physical: '#666666', light: '#a17c00', dark: '#8436ad', will: '#913a70' };

@@ -518,6 +518,18 @@ function physicalDefense(spell, target, attacker, blocked) {
   }};
 }
 
+window.canEnchantWeapon = unit => unit?.Equipment?.rightHand?.attack?.abilityType === 'weapon-strike';
+window.weaponFireAmount = (spell, caster) => Math.max(0, Math.floor(
+  spell.weaponFireBase + spell.weaponFirePerInt * window.getEffectiveStat(caster, 'int')));
+
+// Врождённые удары тоже имеют тип weapon-strike. Нужна именно атака предметом.
+window.weaponFireBonus = function(spell, attacker) {
+  if (spell.abilityType !== 'weapon-strike' || !(spell.fromEquipment || spell.requiresWeapon)
+      || spell.isShieldBash || !window.canEnchantWeapon(attacker)) return 0;
+  return attacker.appliedEffects?.find(effect => effect.id === 'fire-weapon'
+    && effect.duration > 0 && !effect.suppressed)?.weaponFireDamage ?? 0;
+};
+
 // Зачарование действует только на пращевые камни, не на бросок булыжника.
 window.getStoneEnchantment = function(spell, caster) {
   const result = { damage: 0, range: 0 };
@@ -540,7 +552,7 @@ window.damageBreakdown = function(spell, entity, attacker = null, detailed = fal
   block = window.getBlockChance(spell, attacker, entity) === 100) {
   // Здесь damage уже вычислен вызывающим кодом: INT и штрафы повторно не применяем.
   if (isFrozen(entity)) return { absorbed: 0, hpDamage: 0 };
-  if (spell.damageType === 'water' && window.isDamageImmune(entity, spell.damageType) && !spell.pairedDamageType && !spell.bonusDamage?.length) {
+  if (spell.damageType === 'water' && window.isDamageImmune(entity, spell.damageType) && !spell.pairedDamageType && !spell.bonusDamage?.length && !window.weaponFireBonus(spell, attacker)) {
     return { absorbed: 0, hpDamage: 0 }; // Иммунитет сохраняет и HP, и ES.
   }
   const enchantment = window.getStoneEnchantment(spell, attacker);
@@ -549,6 +561,8 @@ window.damageBreakdown = function(spell, entity, attacker = null, detailed = fal
   const parts = [{ ...spell, kind: 'base' }, ...(spell.bonusDamage??[]).map(part=>({...part,kind:'modifier'}))];
   // Обе стихии получают одну и ту же формулу до раздельного расчёта сопротивлений.
   if (spell.pairedDamageType) parts.push({ damage: spell.damage, damageType: spell.pairedDamageType, kind: 'base' });
+  const fireDamage = window.weaponFireBonus(spell, attacker);
+  if (fireDamage) parts.push({ damage: fireDamage, damageType: 'fire', kind: 'modifier' });
   if (hasModifier) parts.push({ damage: enchantment.damage, damageType: 'earth', kind: 'modifier' });
   const contributions = [];
   const defense = physicalDefense(spell, entity, attacker, block);
@@ -596,9 +610,12 @@ window.consumeStaticCharge = function(spell, target, attacker) {
 };
 
 window.applyDamage = function(spell, entity, attacker = null) {
-  if (!(spell.isShot && spell.surfaceAction)) window.Webs?.burn(spell, [entity.position]);
+  if (!(spell.isShot && spell.surfaceAction)) {
+    const fireDamage = window.weaponFireBonus(spell, attacker);
+    window.Webs?.burn(fireDamage ? { damageType: 'fire', damage: fireDamage } : spell, [entity.position]);
+  }
   if (isFrozen(entity)) return; // Не расходуем ни HP, ни ES, ни бонусы защиты.
-  if (spell.damageType === 'water' && window.isDamageImmune(entity, spell.damageType) && !spell.pairedDamageType && !spell.bonusDamage?.length) return;
+  if (spell.damageType === 'water' && window.isDamageImmune(entity, spell.damageType) && !spell.pairedDamageType && !spell.bonusDamage?.length && !window.weaponFireBonus(spell, attacker)) return;
   const wasAlive = entity.hp > 0;
   if (wasAlive && attacker?.hp > 0 && spell.abilityType === 'weapon-strike' && !spell.isShot
       && window.gameState.isAlly(attacker) !== window.gameState.isAlly(entity)) {

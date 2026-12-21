@@ -520,7 +520,7 @@ function physicalDefense(spell, target, attacker, blocked) {
 
 window.canEnchantWeapon = unit => unit?.Equipment?.rightHand?.attack?.abilityType === 'weapon-strike';
 window.weaponFireAmount = (spell, caster) => Math.max(0, Math.floor(
-  spell.weaponFireBase + spell.weaponFirePerInt * window.getEffectiveStat(caster, 'int')));
+  spell.weaponFireBase + spell.effectValuePerLvl * (caster?.level ?? 1)));
 
 // Врождённые удары тоже имеют тип weapon-strike. Нужна именно атака предметом.
 window.weaponFireBonus = function(spell, attacker) {

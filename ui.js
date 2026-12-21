@@ -218,7 +218,7 @@ window.showSpellTooltip = function(icon, spell) {
   else if (spell.stateId) effects.push(stateTypes.get(spell.stateId)?.name ?? spell.stateId);
   if (spell.appliesBurning) effects.push(stateTypes.get('burning').name);
   if (spell.id === 'fire-weapon') {
-    const bonus = window.shiftHeld ? `${spell.weaponFireBase} + ${spell.weaponFirePerInt}*INT` : window.weaponFireAmount(spell, caster);
+    const bonus = window.shiftHeld ? `${spell.weaponFireBase} + ${spell.effectValuePerLvl}*LVL` : window.weaponFireAmount(spell, caster);
     effects.push(`Дополнительный урон огнём при попадании — ${bonus}`);
   }
   if (spell.isElementalShield || spell.id === 'ice-armor') {

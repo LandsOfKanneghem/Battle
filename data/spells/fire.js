@@ -109,10 +109,10 @@ SPELL_SCHOOLS.fire = [{
 }, {
   id: 'fire-weapon', name: 'Огненное оружие', abilityType: 'spell', level: 2, magicSchool: 'fire',
   description: 'Покрывает оружие союзника пламенем. Попадания экипированным оружием наносят дополнительный урон огнём. Не действует на врождённые атаки и удары щитом.',
-  weaponFireBase: 2, weaponFirePerInt: 0.5,
-  apCost: 3, maxCooldown: 4, maxUsesPerTurn: 1, durationBase: 3, durationPerInt: 0, stackable: false,
-  minRange: 0, range: 5, modifiable: false, noLOS: false,
+  weaponFireBase: 4, effectValuePerLvl: 0.25,
+  apCost: 3, maxCooldown: 3, maxUsesPerTurn: 1, durationBase: 3, durationPerInt: 0.05, stackable: false,
+  minRange: 0, range: 5, modifiable: true, noLOS: false,
   target: 'ally', isAOE: false, aoeSize: 1,
-  iconPath: 'assets/homm2/spells/spell-fire-weapon.png',
-  svg: '<svg viewBox="0 0 64 64" aria-hidden="true"><image href="assets/homm2/spells/spell-fire-weapon.png" width="64" height="64"/></svg>'
+  iconPath: 'assets/homm2/spells/spell-fire-weapon.png?v=2',
+  svg: '<svg viewBox="0 0 64 64" aria-hidden="true"><image href="assets/homm2/spells/spell-fire-weapon.png?v=2" width="64" height="64"/></svg>'
 }];

@@ -912,7 +912,6 @@ window.castSpell = function(targetCell, deps) {
   // Фаза 1: фиксируем цель и оплачиваем попытку каста независимо от результата SFC.
   const cost = window.Maneuvers?.actionCost(caster,spell) ?? spell.apCost;
   caster.ap -= cost;
-  window.consumeIcing(caster, spell);
   if (cost > 0 && caster.tactics) caster.tactics.spentAP = true;
   if(spell.consumableCast){
     caster.consumables[gameState.pendingConsumable.slot]=null;

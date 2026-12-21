@@ -41,7 +41,6 @@
   }
   function spend(actor, spell) {
     actor.ap -= window.coldActionCost(actor, spell.apCost, spell);
-    window.consumeIcing(actor, spell);
     spell.usesThisTurn = (spell.usesThisTurn ?? 0) + 1;
     spell.usesTotal = (spell.usesTotal ?? 0) + 1; spell.cooldown = spell.maxCooldown ?? 0;
     const magical = spell.abilityType === 'spell';

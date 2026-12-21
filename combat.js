@@ -37,11 +37,6 @@ window.coldActionCost = function(entity, cost, attack = null) {
   const icing = attack?.abilityType === 'weapon-strike' && entity?.appliedEffects?.some(activeIcing);
   return cost + (cost > 0 ? window.chillTier(entity?.states).extra : 0) + (icing ? 1 : 0);
 };
-window.consumeIcing = function(entity, action) {
-  if (action?.abilityType === 'weapon-strike' && entity.appliedEffects?.some(activeIcing)) {
-    entity.appliedEffects = entity.appliedEffects.filter(effect => !activeIcing(effect));
-  }
-};
 
 window.recalculateStateStats = function(entity) {
   const chill = window.chillTier(entity.states);

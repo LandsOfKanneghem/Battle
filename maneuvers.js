@@ -135,8 +135,6 @@
     state.preparedSpellId = null;
     window.clearHighlight();
     e.ap -= price;
-    // Контратаку и выстрел по готовности оплачивают при подготовке.
-    if (m.ap === 'weapon') window.consumeIcing(e, w);
     e.maneuverPoints -= m.om;
     t.spentAP ||= price > 0;
     t.used = m.id;

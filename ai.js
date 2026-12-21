@@ -289,7 +289,6 @@
 
   function aiCast(caster, spell, target, version, onDone) {
     caster.ap -= window.coldActionCost(caster, spell.apCost, spell);
-    window.consumeIcing(caster, spell);
     window.facePoint(caster, target.position);
     window.battleLog?.cast(caster, spell, target);
     spell.usesThisTurn++;

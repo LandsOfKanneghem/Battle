@@ -98,9 +98,9 @@ SPELL_SCHOOLS.water = [{
   svg: '<svg viewBox="0 0 64 64"><image href="assets/homm2/spells/spell-ice-armor.png" width="64" height="64"/></svg>'
 }, {
   id: 'icing', name: 'Обледенение', abilityType: 'spell', level: 1, magicSchool: 'water',
-  description: 'Покрывает оружие противника льдом. Следующая атака оружием требует на 1 ОД больше.',
-  effectDescription: '+1 ОД к стоимости следующей атаки оружием',
-  apCost: 2, maxCooldown: 2, maxUsesPerTurn: 1, durationBase: 2, durationPerInt: 0, stackable: false,
+  description: 'Покрывает оружие противника льдом. Атаки оружием требуют на 1 ОД больше.',
+  effectDescription: '+1 ОД к стоимости атаки оружием',
+  apCost: 2, maxCooldown: 2, maxUsesPerTurn: 1, durationBase: 1, durationPerInt: 0, stackable: false,
   range: 6, minRange: 1, modifiable: false, noLOS: false, target: 'enemy', isShot: false, isAOE: false, aoeSize: 1,
   iconPath: 'assets/homm2/spells/spell-icing.png',
   svg: '<svg viewBox="0 0 64 64"><image href="assets/homm2/spells/spell-icing.png" width="64" height="64"/></svg>'

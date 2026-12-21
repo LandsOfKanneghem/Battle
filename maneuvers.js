@@ -36,8 +36,12 @@
     t.spentAP = t.spentMP = false;
   }
   function cost(e,m) {
-    if (m.ap === 'weapon') return weapon(e)?.apCost;
-    return m.ap === 'all' ? e.ap : m.ap;
+    if (m.ap === 'all') return e.ap;
+    if (m.ap === 'weapon') {
+      const w = weapon(e);
+      return w && window.coldActionCost(e, w.apCost, w);
+    }
+    return window.coldActionCost(e, m.ap);
   }
   // Swapping is forced movement, independent of remaining movement points.
   function canSwap(e) {
@@ -131,6 +135,8 @@
     state.preparedSpellId = null;
     window.clearHighlight();
     e.ap -= price;
+    // Контратаку и выстрел по готовности оплачивают при подготовке.
+    if (m.ap === 'weapon') window.consumeIcing(e, w);
     e.maneuverPoints -= m.om;
     t.spentAP ||= price > 0;
     t.used = m.id;
@@ -200,7 +206,7 @@
     return (prepared(e,s,'aim') || prepared(e,s,'strike') ? 15 : 0) + (sniper(e,s) ? 10 : 0);
   }
   function actionCost(e,s) {
-    return s.apCost - (prepared(e,s,'push') ? 1 : 0);
+    return window.coldActionCost(e, s.apCost - (prepared(e,s,'push') ? 1 : 0), s);
   }
   function fatigue(e,s) {
     if (prepared(e,s,'stable') || e.tactics?.mode === 'economy' && s.abilityType === 'weapon-strike') return 0;
@@ -213,5 +219,5 @@
     e.tactics.pending = e.tactics.pending.filter(id => !preparations[id](s));
     return bonus ? {...s, maneuverAccuracy:bonus} : s;
   }
-  window.Maneuvers = {initialize, begin, available, reason, canTarget, emptyInRange, select, use, stance, weapon, stat, range, accuracy, actionCost, fatigue, spend};
+  window.Maneuvers = {initialize, begin, available, reason, canTarget, emptyInRange, select, use, stance, weapon, stat, range, accuracy, cost, actionCost, fatigue, spend};
 })();

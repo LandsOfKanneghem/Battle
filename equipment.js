@@ -30,7 +30,7 @@
     else if(item.attack){
       const a=item.attack;
       const types={dagger:'Кинжал',sword:item.hands===2?'Двуручный меч':'Одноручный меч',axe:item.hands===2?'Двуручный топор':'Одноручный топор',club:'Дубина',spear:item.hands===2?'Двуручное копьё':'Копьё',dart:'Дротики',bow:'Лук',crossbow:'Арбалет',sling:'Праща',staff:'Посох',wand:'Жезл',orb:'Магическая сфера'};
-      line('Оружие',types[item.weaponType]??item.weaponType??(item.hands===2?'Двуручное':'Одноручное'));line('ОД',a.apCost);
+      line('Оружие',types[item.weaponType]??item.weaponType??(item.hands===2?'Двуручное':'Одноручное'));line('ОД',window.coldActionCost(entity,a.apCost,a));
       line('Урон',`${a.damageBase} + ${a.damagePerStr ?? 0} × STR (физический)`);
       line('Точность',`${a.baseAccuracy}%`);line('Крит шанс',`${a.baseCritChance ?? 0}%`);
       line('Дальность',`${a.minRange===a.range||a.minRange===undefined?a.range:`${a.minRange}–${a.range}`}${a.modifiable?' [изменяемая]':' [неизменяемая]'}${a.rangeShape==='square'?' [включая диагональ]':''}`);
@@ -50,7 +50,7 @@
         const surface = window.SurfaceLayer?.describe(use.spell);
         if (surface) line('Поверхность', surface);
       }
-      line('Применение',`${window.HeroSkillRules.consumableCost(entity,item)} ОД`);
+      line('Применение',`${window.beltActionCost(entity,item)} ОД`);
     }
     if(item?.consumableSlots!==undefined)line('Количество слотов',item.consumableSlots);
 

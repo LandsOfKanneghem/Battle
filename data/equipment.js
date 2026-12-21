@@ -122,9 +122,10 @@ window.changeConsumable = function(entity,index,slot){
   else {let free=bag.indexOf(null);if(free<0)free=bag.length;bag[free]=old;entity.consumables[slot]=null;}
   window.gameState.selectedBackpackIndex=null;window.updatePanel?.();return true;
 };
+window.beltActionCost = (entity, item) => window.coldActionCost(entity, window.HeroSkillRules.consumableCost(entity, item));
 window.canUseConsumable = (entity,slot) => window.canAccessEquipment(entity)
   && !['gear','withdraw'].includes(entity.tactics?.mode)
-  && entity.id===window.gameState.activeEntityId && entity.ap>=window.HeroSkillRules.consumableCost(entity,entity.consumables?.[slot]) && !window.isFrozen(entity) && !window.isFeared?.(entity)
+  && entity.id===window.gameState.activeEntityId && entity.ap>=window.beltActionCost(entity,entity.consumables?.[slot]) && !window.isFrozen(entity) && !window.isFeared?.(entity)
   && (!window.HeroSkillRules.isScroll(entity.consumables?.[slot]) || window.HeroSkillRules.canUseScroll(entity,entity.consumables[slot].consumable?.spell))
   && slot>=0 && slot<window.getConsumableSlotCount(entity) && !!entity.consumables?.[slot]?.consumable;
 window.useConsumable = function(entity,slot){
@@ -137,7 +138,7 @@ window.useConsumable = function(entity,slot){
     window.gameState.preparedSpellId=spell.id;
     window.highlightSpellRange?.();window.updatePanel?.();return true;
   }
-  const cost = window.HeroSkillRules.consumableCost(entity,item);
+  const cost = window.beltActionCost(entity,item);
   if (cost && entity.tactics) entity.tactics.spentAP = true;
   entity.ap-=cost;entity.consumables[slot]=null;
   window.battleLog?.cast(entity,{name:item.name,target:'ally'},entity);

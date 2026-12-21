@@ -12,7 +12,7 @@
       availableSpells: (unit.availableSpells ?? []).map(s => ({ ...s })), baseES: unit.baseES ?? 0 };
   }
   const copy = world => ({ ...world, actor: clone(world.actor), target: clone(world.target) });
-  const usable = (actor, spell) => spell && !window.isWeaponActionBlocked(spell, actor) && !window.isJumpBlocked(spell, actor) && spell.apCost > 0 && actor.ap >= spell.apCost && !(spell.cooldown > 0)
+  const usable = (actor, spell) => spell && !window.isWeaponActionBlocked(spell, actor) && !window.isJumpBlocked(spell, actor) && spell.apCost > 0 && actor.ap >= window.coldActionCost(actor, spell.apCost, spell) && !(spell.cooldown > 0)
     && (spell.usesThisTurn ?? 0) < (spell.maxUsesPerTurn ?? Infinity)
     && (spell.usesTotal ?? 0) < (spell.maxUsesPerBattle ?? Infinity);
   const occupants = world => [world.actor, world.target, ...world.others].filter(unit => unit.hp > 0);
@@ -40,7 +40,9 @@
       && (spell.noLOS || los(world.actor.position, world.target.position, world));
   }
   function spend(actor, spell) {
-    actor.ap -= spell.apCost; spell.usesThisTurn = (spell.usesThisTurn ?? 0) + 1;
+    actor.ap -= window.coldActionCost(actor, spell.apCost, spell);
+    window.consumeIcing(actor, spell);
+    spell.usesThisTurn = (spell.usesThisTurn ?? 0) + 1;
     spell.usesTotal = (spell.usesTotal ?? 0) + 1; spell.cooldown = spell.maxCooldown ?? 0;
     const magical = spell.abilityType === 'spell';
     const count = magical ? 'spellCastCount' : 'hitCount', limit = magical ? 'maxSpellCasts' : 'maxHitCount';
@@ -319,7 +321,7 @@
         const seen = new Set();
         beam = candidates.filter(n => {
           const key = JSON.stringify(n.outcomes.map(w => [w.probability, w.actor.position, w.actor.ap, w.actor.mp,
-            w.actor.hp, w.actor.states, w.target.position, w.target.hp, w.target.wp, w.target.baseES, w.target.esBonuses,
+            w.actor.hp, w.actor.states, w.actor.appliedEffects.map(effect => effect.id), w.target.position, w.target.hp, w.target.wp, w.target.baseES, w.target.esBonuses,
             w.target.states, w.target.armorSources, w.target.appliedEffects.map(effect => effect.id),
             w.actor.Equipment.leftHand?.durability, w.target.guaranteedEvasionsUsed, w.target.guaranteedBlocksUsed,
             w.actor.availableSpells.map(s => [s.usesThisTurn, s.cooldown]) ]).concat([n.attackedInLight]));

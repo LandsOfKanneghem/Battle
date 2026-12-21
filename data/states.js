@@ -45,7 +45,11 @@ const LIGHT = {
 };
 const CHILL = {
   id: 'chill', name: 'Охлаждение', stackable: true, mpBonus: 0, initiativeBonus: 0,
-  description: 'Охлаждение складывается. У каждого наложения свой срок действия.', duration: 2, casterName: '', suppressed: false,
+  description: 'У каждого стака свой срок действия. Учитывается только наивысший достигнутый порог. '
+    + 'При 2 стаках цель теряет 1 ОД, при 4 — 1 ОД и 1 ОП, при 6 — 2 ОД и 1 ОП. '
+    + 'С 8 стаков при том же штрафе каждое действие за ОД стоит на 1 ОД больше, кроме манёвров за все ОД. '
+    + 'При 10 стаках цель теряет все стаки и получает Заморозку на 2 хода с иммунитетом к урону.',
+  duration: 2, casterName: '', suppressed: false,
   overrides: [], neutralizes: [], blocks: [], permanent: false, innate: false,
   icon: `<svg viewBox="0 0 40 40" aria-hidden="true"><g fill="none" stroke="#def7ff" stroke-width="2" stroke-linecap="round"><path d="M20 5 V35 M7 12 L33 28 M7 28 L33 12 M15 8 L20 13 L25 8 M15 32 L20 27 L25 32 M9 18 L14 17 L13 11 M27 29 L26 23 L32 22 M9 22 L14 23 L13 29 M27 11 L26 17 L32 18"/></g><circle cx="20" cy="20" r="3" fill="#bfe8ff"/></svg>`
 };

@@ -140,7 +140,9 @@ window.showSpellTooltip = function(icon, spell) {
     const equipped = window.Maneuvers.weapon(caster);
     const weapon = equipped && (spell.id === 'watch' ? equipped.isShot : !equipped.isShot) ? equipped : null;
     const reach = spell.id === 'watch' && weapon?.isShot ? window.effectiveSpellRange(weapon,caster) : undefined;
-    for (const [label,value] of window.ManeuverCatalog.fields(spell,weapon,reach)) addLine(label,value);
+    for (const [label,value] of window.ManeuverCatalog.fields(spell,weapon,reach)) {
+      addLine(label, label === 'ОД' && typeof value === 'number' ? window.Maneuvers.cost(caster,spell) : value);
+    }
     const reason = window.Maneuvers.reason(caster,spell);
     if (reason) addLine('Недоступно',reason,'#ffb28a');
     return positionSpellTooltip(icon,spell,tooltip);
@@ -152,6 +154,7 @@ window.showSpellTooltip = function(icon, spell) {
   if (skillRequirement && window.HeroSkillRules.isHero(caster)) addLine('Требуется', skillRequirement.name,
     window.HeroSkillRules.canUseSpell(caster, spell) ? undefined : '#ff4d4d');
   addLine('ОД', window.Maneuvers?.actionCost(caster,spell) ?? spell.apCost);
+  if (spell.id === 'icing') addLine('Стоимость', '1 стак Охлаждения у цели с наименьшей длительностью');
   if (spell.requiresShield) addLine('Требуется', window.shieldActionRequirement(spell, caster),
     !window.isWeaponActionBlocked(spell, caster) ? undefined : '#ff4d4d');
   if (spell.requiresFencing) addLine('Требуется', 'Фехтование [Эксперт], одноручное оружие ближнего боя и свободная вторая рука',
@@ -407,6 +410,49 @@ window.appendStateInteractionNotes = function(container, id) {
   container.appendChild(section);
 };
 
+// Группируем только в интерфейсе. В бою у каждого стака свой источник и таймер.
+function groupedStates(states) {
+  const groups = new Map(), result = [];
+  for (const state of states) {
+    if (!stateTypes.get(state.id)?.stackable) {
+      result.push(state);
+      continue;
+    }
+    if (!groups.has(state.id)) {
+      const group = { ...state, stacks: [] };
+      groups.set(state.id, group);
+      result.push(group);
+    }
+    groups.get(state.id).stacks.push(state);
+  }
+  for (const group of groups.values()) {
+    group.stacks.sort((a,b) => (a.permanent ? Infinity : a.duration) - (b.permanent ? Infinity : b.duration));
+    group.suppressed = group.stacks.every(s => s.suppressed);
+  }
+  return result;
+}
+
+function chillPenalty(tier) {
+  if (!tier.ap) return 'Без штрафов';
+  return [`−${tier.ap} ОД`, tier.mp && `−${tier.mp} ОП`,
+    tier.extra && '+1 ОД за каждое платное действие, кроме манёвров за все ОД'].filter(Boolean).join(', ');
+}
+
+function stackTooltipLines(stacks) {
+  const lines = ['Эффекты:'];
+  if (stacks[0].id === 'chill') {
+    const tier = window.chillTier(stacks), next = tier.count + 2;
+    lines.push(chillPenalty(tier), next === 10
+      ? 'При 10 стаках — Заморозка на 2 хода и снятие всех стаков.'
+      : `При ${next} стаках штраф составит ${chillPenalty(window.chillTierForCount(next))}.`);
+  } else {
+    stacks.forEach((s,i) => lines.push(`${i+1}. ${s.description}`));
+  }
+  lines.push('Длительность:');
+  stacks.forEach((s,i) => lines.push(`${i+1}. ${s.permanent ? 'Постоянно' : spellTurnLabel(s.duration)}`));
+  return lines;
+}
+
 window.showEffectTooltip = function(icon, effect, kind = 'spell') {
   hideEffectTooltip();
   const tooltip = document.createElement('div');
@@ -421,7 +467,8 @@ window.showEffectTooltip = function(icon, effect, kind = 'spell') {
   const spellDescription = effect.amount !== undefined
     ? effect.damageType === 'physical' ? `Блокирует ${effect.amount} ед. физического урона`
       : `Блокирует ${effect.amount} ед. урона стихии ${{ fire: 'огня', water: 'воды', earth: 'земли', air: 'воздуха' }[effect.damageType]}` : effect.description;
-  const lines = kind === 'maneuver' ? [effect.description] : kind === 'state'
+  if (effect.stacks) tooltip.classList.add('stack-tooltip');
+  const lines = effect.stacks ? stackTooltipLines(effect.stacks) : kind === 'maneuver' ? [effect.description] : kind === 'state'
     ? [...(effect.description === undefined ? [] : [effect.description]),
       ...(effect.permanent ? [] : [`Длительность: ${spellTurnLabel(n)}`]),
       ...(effect.innate ? ['Врождённое'] : []), ...(effect.permanent ? ['Перманентное'] : []), ...(effect.unremovable ? [effect.id === 'weakness' ? 'Неснимаемая' : 'Неснимаемое'] : [])]
@@ -431,6 +478,7 @@ window.showEffectTooltip = function(icon, effect, kind = 'spell') {
   for (const text of lines) {
     const line = document.createElement('p');
     line.textContent = text;
+    if (effect.stacks && (text === 'Эффекты:' || text === 'Длительность:')) line.className = 'stack-heading';
     tooltip.appendChild(line);
   }
   if (kind === 'state') window.appendStateInteractionNotes(tooltip, effect.id);
@@ -473,7 +521,7 @@ window.renderEffectPanel = function() {
   stateEffects.replaceChildren();
   for (const { effect, kind } of [
     ...effects.filter(item => item.sourceId).map(effect => ({ effect, kind: 'spell' })),
-    ...entity.states.map(effect => ({ effect, kind: 'state' })),
+    ...groupedStates(entity.states).map(effect => ({ effect, kind: 'state' })),
     ...tactics.map(effect => ({ effect, kind: 'maneuver' }))
   ]) {
     const icon = document.createElement('button');
@@ -484,7 +532,14 @@ window.renderEffectPanel = function() {
     const svg = effect.icon ?? effect.svg ?? sourceSpell?.svg;
     if (svg) icon.innerHTML = svg;
     else icon.textContent = '?';
-    icon.setAttribute('aria-label', effect.name ?? sourceSpell?.name ?? effect.sourceId);
+    const label = effect.name ?? sourceSpell?.name ?? effect.sourceId;
+    if (effect.stacks) {
+      const badge = document.createElement('span');
+      badge.className = 'stack-count';
+      badge.textContent = effect.stacks.length;
+      icon.appendChild(badge);
+    }
+    icon.setAttribute('aria-label', effect.stacks ? `${label} × ${effect.stacks.length}` : label);
     icon.addEventListener('mouseenter', () => showEffectTooltip(icon, effect, kind));
     icon.addEventListener('mouseleave', hideEffectTooltip);
     icon.addEventListener('focus', () => showEffectTooltip(icon, effect, kind));

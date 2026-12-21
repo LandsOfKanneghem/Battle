@@ -14,11 +14,41 @@ window.hasActiveState = function(entity, id) {
     && (state.duration > 0 || state.permanent || state.innate));
 };
 
+// Пороги заменяют друг друга. Отдельные таймеры остаются у исходных состояний.
+const chillTiers = [
+  { count: 0, ap: 0, mp: 0, extra: 0 },
+  { count: 2, ap: 1, mp: 0, extra: 0 },
+  { count: 4, ap: 1, mp: 1, extra: 0 },
+  { count: 6, ap: 2, mp: 1, extra: 0 },
+  { count: 8, ap: 2, mp: 1, extra: 1 }
+];
+const activeChill = s => s.id === 'chill' && !s.suppressed && (s.duration > 0 || s.permanent || s.innate);
+window.chillTierForCount = count => chillTiers[Math.min(Math.floor(count / 2), chillTiers.length - 1)];
+window.chillTier = function(states = []) {
+  const count = states.reduce((n, s) => n + Number(activeChill(s)), 0);
+  return window.chillTierForCount(count);
+};
+window.shortestChill = entity => entity.states.reduce((best, s) =>
+  activeChill(s) && !s.innate && !s.permanent && !s.unremovable
+    && (!best || s.duration < best.duration) ? s : best, null);
+
+const activeIcing = effect => effect.id === 'icing' && effect.duration > 0 && !effect.suppressed;
+window.coldActionCost = function(entity, cost, attack = null) {
+  const icing = attack?.abilityType === 'weapon-strike' && entity?.appliedEffects?.some(activeIcing);
+  return cost + (cost > 0 ? window.chillTier(entity?.states).extra : 0) + (icing ? 1 : 0);
+};
+window.consumeIcing = function(entity, action) {
+  if (action?.abilityType === 'weapon-strike' && entity.appliedEffects?.some(activeIcing)) {
+    entity.appliedEffects = entity.appliedEffects.filter(effect => !activeIcing(effect));
+  }
+};
+
 window.recalculateStateStats = function(entity) {
+  const chill = window.chillTier(entity.states);
   // Heavy can suppress or restore flight while the unit is still on a web.
   if (window.gameState.entities.includes(entity)) window.Webs?.sync(entity);
   const oldMaxAP = entity.maxAP;
-  entity.maxAP = entity.type === 'gelatinous-cube' ? 0 : Math.max(1, entity.baseAP + entity.states.filter(state => !state.suppressed)
+  entity.maxAP = entity.type === 'gelatinous-cube' ? 0 : Math.max(1, entity.baseAP - chill.ap + entity.states.filter(state => !state.suppressed)
     .reduce((sum, state) => sum + (state.apBonus ?? 0), 0)
     + Math.floor(window.getEffectiveStat(entity, 'wis') / 20) + window.getEquipmentBonus(entity,'maxAP'));
   // Изменяется именно остаток AP: потраченные действия не возвращаем; долг AP допустим.
@@ -26,7 +56,7 @@ window.recalculateStateStats = function(entity) {
   const oldMaxMP = entity.maxMP;
   const tempMpBonus = (entity.mpBonuses ?? []).filter(bonus => bonus.turnsLeft > 0)
     .reduce((sum, bonus) => sum + bonus.amount, 0);
-  entity.maxMP = entity.baseMP + entity.states.filter(state => !state.suppressed)
+  entity.maxMP = entity.baseMP - chill.mp + entity.states.filter(state => !state.suppressed)
     .reduce((sum, state) => sum + state.mpBonus, 0) + tempMpBonus
     + Math.floor(window.getEffectiveStat(entity, 'str') / 20) + window.getEquipmentBonus(entity,'mp') + window.getEquipmentBonus(entity,'maxMP');
   entity.ini = entity.baseINI + entity.states.filter(state => !state.suppressed).reduce((sum, state) => sum + state.initiativeBonus, 0);
@@ -145,6 +175,14 @@ window.applyState = function(entity, stateOrId, duration, casterName) {
     overrides: [...(input.overrides ?? template.overrides)],
     neutralizes: [...(input.neutralizes ?? template.neutralizes)], blocks: [...(input.blocks ?? template.blocks)] });
   resolveStateSuppression(entity);
+  if (input.id === 'chill' && entity.states.filter(activeChill).length >= 10) {
+    entity.states = entity.states.filter(s => s.id !== 'chill');
+    resolveStateSuppression(entity);
+    recalculateStateStats(entity);
+    window.applyState(entity, { id: 'freeze', duration: 2, casterId: input.casterId, casterName: input.casterName });
+    window.updatePanel?.();
+    return true;
+  }
   recalculateStateStats(entity);
   window.battleLog?.applied(entity, entity.states.find(state => state.appliedOrder === window.gameState.effectOrder));
   window.updatePanel?.();

@@ -210,8 +210,15 @@ window.applySpellEffect = function(spell, target, caster, deps, sparkTargets = n
     }
     return;
   }
-  if (spell.id === 'static-charge' || spell.id === 'armor-corrosion') {
+  if (['static-charge', 'armor-corrosion', 'icing'].includes(spell.id)) {
     if (!directTarget || (isAlly(directTarget) === isAlly(caster)) !== (spell.target === 'ally')) return;
+    if (spell.id === 'icing') {
+      const stack = window.shortestChill(directTarget);
+      if (!stack) return;
+      directTarget.states = directTarget.states.filter(s => s !== stack);
+      resolveStateSuppression(directTarget);
+      recalculateStateStats(directTarget);
+    }
     applySpellOnEntity(directTarget, {
       id: spell.id, name: spell.name, icon: spell.svg, description: spell.description,
       duration, casterId: caster.id, casterName: caster.name,
@@ -822,6 +829,7 @@ const spellAnimationHandlers = {
   'cauterize': ctx => spellAnimationHandlers['fire-shield'](ctx),
   'static-charge': ctx => spellAnimationHandlers['air-shield'](ctx),
   'armor-corrosion': ctx => spellAnimationHandlers['earth-shield'](ctx),
+  'icing': ctx => spellAnimationHandlers['water-shield'](ctx),
   'ice-armor': ctx => spellAnimationHandlers['water-shield'](ctx),
   'stone-skin': ctx => {
     ctx.deps.playElementalShieldAnimation(ctx.targetCell, ctx.spell);
@@ -904,6 +912,7 @@ window.castSpell = function(targetCell, deps) {
   // Фаза 1: фиксируем цель и оплачиваем попытку каста независимо от результата SFC.
   const cost = window.Maneuvers?.actionCost(caster,spell) ?? spell.apCost;
   caster.ap -= cost;
+  window.consumeIcing(caster, spell);
   if (cost > 0 && caster.tactics) caster.tactics.spentAP = true;
   if(spell.consumableCast){
     caster.consumables[gameState.pendingConsumable.slot]=null;
@@ -953,6 +962,8 @@ window.castSpell = function(targetCell, deps) {
     // Обновление UI выполнится сразу после callback, уже со снятой блокировкой.
     queueMicrotask(updatePanel);
     gameState.isCasting = false;
+    // Ледяная броня может заморозить самого атакующего прямо в его ход.
+    if (caster.hp > 0 && activeEntity() === caster && window.isFrozen(caster)) window.endTurn();
   }
 
   const handler = spellAnimationHandlers[spell.id];

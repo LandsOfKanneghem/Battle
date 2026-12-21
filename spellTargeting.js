@@ -152,11 +152,12 @@ window.canTarget = function(target, spell) {
       && state.isAlly(unit) !== state.isAlly(caster) && !state.isHiddenFrom(unit, caster)
       && state.keyOf(unit.position) === state.keyOf(target));
   }
-  if (spell?.id === 'armor-corrosion') {
+  if (spell?.id === 'armor-corrosion' || spell?.id === 'icing') {
     const state = window.gameState, caster = state.activeEntity();
     return window.inSpellReach(target, spell) && state.entities.some(unit => unit.hp > 0
       && state.isAlly(unit) !== state.isAlly(caster) && !state.isHiddenFrom(unit, caster)
-      && state.keyOf(unit.position) === state.keyOf(target));
+      && state.keyOf(unit.position) === state.keyOf(target)
+      && (spell.id !== 'icing' || window.shortestChill(unit)));
   }
   if (spell?.removesState || spell?.id === 'ice-armor' || spell?.id === 'static-charge') {
     const state = window.gameState, caster = state.activeEntity();
@@ -213,8 +214,8 @@ window.highlightSpellRange = function(center = null) {
   // Зелёный фон — допустимые центры; голубая обводка — зона удара.
   for (let y = 0; y < window.gameState.HEIGHT; y++) for (let x = 0; x < window.gameState.SIZE; x++) {
     const point = {x,y};
-    // Дальность Коррозии видна и на пустых клетках. Для каста нужен видимый враг.
-    const valid = spell.id === 'armor-corrosion' ? window.inSpellReach(point, spell) : window.canTarget(point, spell);
+    // Показываем всю дальность даже там, где нет подходящей цели.
+    const valid = ['armor-corrosion', 'icing'].includes(spell.id) ? window.inSpellReach(point, spell) : window.canTarget(point, spell);
     if (!valid && !(spell.maneuver && window.Maneuvers.emptyInRange(window.gameState.activeEntity(),spell,point))) continue;
     const cell = window.gameState.cells[y * window.gameState.SIZE + x];
     cell.classList.add('spell-range');

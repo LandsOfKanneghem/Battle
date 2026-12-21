@@ -23,7 +23,7 @@
   }
 
   function usableSpells(entity) {
-    return entity.availableSpells.filter(spell => (!spell.requiresWeapon || !!entity.Equipment?.rightHand?.attack) && !window.isWeaponActionBlocked(spell, entity) && !window.isJumpBlocked(spell, entity) && entity.ap >= spell.apCost && spell.cooldown <= 0
+    return entity.availableSpells.filter(spell => (!spell.requiresWeapon || !!entity.Equipment?.rightHand?.attack) && !window.isWeaponActionBlocked(spell, entity) && !window.isJumpBlocked(spell, entity) && entity.ap >= window.coldActionCost(entity, spell.apCost, spell) && spell.cooldown <= 0
       && (spell.maxUsesPerTurn === undefined || spell.usesThisTurn < spell.maxUsesPerTurn)
       && (spell.maxUsesPerBattle === undefined || (spell.usesTotal ?? 0) < spell.maxUsesPerBattle));
   }
@@ -288,7 +288,8 @@
   }
 
   function aiCast(caster, spell, target, version, onDone) {
-    caster.ap -= spell.apCost;
+    caster.ap -= window.coldActionCost(caster, spell.apCost, spell);
+    window.consumeIcing(caster, spell);
     window.facePoint(caster, target.position);
     window.battleLog?.cast(caster, spell, target);
     spell.usesThisTurn++;

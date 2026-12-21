@@ -71,12 +71,13 @@ SPELL_SCHOOLS.earth = [{
   svg: `<svg viewBox="0 0 64 64" aria-hidden="true"><image href="assets/homm2/spells/spell-stone-to-flesh.png" width="64" height="64"/></svg>`
 }, {
   surfaceAction: 'puddle',
-  id: 'geyser', name: 'Гейзер', abilityType: 'spell', level: 2, magicSchool: 'earth',
+  id: 'geyser', name: 'Гейзер', abilityType: 'spell', level: 1, magicSchool: 'earth',
   description: 'Наносит урон землёй и водой всем целям в небольшой области, создает Водную поверхность.',
-  damageBase: 2, damagePerInt: 1, damageType: 'earth', pairedDamageType: 'water',
-  apCost: 3, maxCooldown: 2, maxUsesPerTurn: 1,
-  minRange: 1, range: 5, modifiable: false, noLOS: true,
+  damageBase: 2, damagePerInt: 0.5, damageType: 'earth', pairedDamageType: 'water',
+  apCost: 3, maxCooldown: 1, maxUsesPerTurn: 1,
+  minRange: 1, range: 4, modifiable: false, noLOS: true,
   target: 'any', isAOE: true, isDiamond: true, aoeSize: 3,
+  expert: { damageBase: 4, range: 5 },
   iconPath: 'assets/homm2/spells/spell-geyser.png',
   svg: `<svg viewBox="0 0 64 64" aria-hidden="true"><image href="assets/homm2/spells/spell-geyser.png" width="64" height="64"/></svg>`
 }, {
@@ -90,12 +91,12 @@ SPELL_SCHOOLS.earth = [{
   iconPath: 'assets/homm2/spells/spell-turn-to-mud.png',
   svg: '<svg viewBox="0 0 64 64" aria-hidden="true"><image href="assets/homm2/spells/spell-turn-to-mud.png?v=3" width="64" height="64"/></svg>'
 }, {
-  id: 'armor-corrosion', name: 'Коррозия', abilityType: 'spell', level: 1, magicSchool: 'earth',
-  description: 'Каждый раз, когда броня цели поглощает урон, она теряет дополнительную единицу прочности.',
+  id: 'armor-corrosion', name: 'Коррозия', abilityType: 'spell', level: 2, magicSchool: 'earth',
+  description: 'Каждый раз, когда броня цели поглощает урон, она теряет 2 дополнительные единицы прочности.',
   durationBase: 2, durationPerInt: 0.05, stackable: false,
-  effectDescription: '+1 к износу при поглощении урона',
-  apCost: 2, maxUsesPerTurn: 1, maxCooldown: 3,
-  range: 5, minRange: 1, modifiable: false, noLOS: false, isAOE: false, aoeSize: 1,
+  effectDescription: '+2 к износу при поглощении урона',
+  apCost: 2, maxUsesPerTurn: 1, maxCooldown: 2,
+  range: 4, minRange: 1, modifiable: false, noLOS: false, isAOE: false, aoeSize: 1,
   target: 'enemy',
   iconPath: 'assets/homm2/spells/spell-armor-corrosion.png?v=5',
   svg: '<svg viewBox="0 0 64 64" aria-hidden="true"><image href="assets/homm2/spells/spell-armor-corrosion.png?v=5" width="64" height="64"/></svg>'

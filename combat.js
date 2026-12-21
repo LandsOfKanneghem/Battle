@@ -496,7 +496,7 @@ function physicalDefense(spell, target, attacker, blocked) {
   const wear = [];
   function recordWear(source) {
     wear.push(source);
-    if (corroded) wear.push(source);
+    if (corroded) wear.push(source, source);
   }
   return { wear, absorb(amount) {
     const blockReduction = Math.min(amount, block);

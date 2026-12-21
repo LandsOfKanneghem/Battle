@@ -154,7 +154,7 @@ window.showSpellTooltip = function(icon, spell) {
   if (skillRequirement && window.HeroSkillRules.isHero(caster)) addLine('Требуется', skillRequirement.name,
     window.HeroSkillRules.canUseSpell(caster, spell) ? undefined : '#ff4d4d');
   addLine('ОД', window.Maneuvers?.actionCost(caster,spell) ?? spell.apCost);
-  if (spell.id === 'icing') addLine('Стоимость', '1 стак Охлаждения');
+  if (spell.costsChill) addLine('Стоимость', '1 стак Охлаждения');
   if (spell.requiresShield) addLine('Требуется', window.shieldActionRequirement(spell, caster),
     !window.isWeaponActionBlocked(spell, caster) ? undefined : '#ff4d4d');
   if (spell.requiresFencing) addLine('Требуется', 'Фехтование [Эксперт], одноручное оружие ближнего боя и свободная вторая рука',

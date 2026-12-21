@@ -207,6 +207,13 @@ stateTypes.set('disease', {
   overrides: [], neutralizes: [], blocks: [],
   icon: '<svg viewBox="0 0 64 64"><image href="assets/homm2/states/state-disease.png" width="64" height="64"/></svg>'
 });
+stateTypes.set('icebound', {
+  id: 'icebound', name: 'Примерзание', blocksMovement: true,
+  description: 'Цель не может тратить ОП, перемещаться или быть перемещённой, пока стоит на Ледяной поверхности.',
+  duration: 1, mpBonus: 0, initiativeBonus: 0, suppressed: false, overrides: [], neutralizes: [], blocks: [],
+  icon: '<svg viewBox="0 0 64 64"><image href="assets/homm2/spells/spell-frozen-ground.png" width="64" height="64"/></svg>'
+});
+
 stateTypes.set('rooted', {
   id: 'rooted', name: 'Путы', permanent: true, unremovable: true, blocksMovement: true,
   description: 'Нельзя тратить ОП, перемещаться или быть перемещённым.',

@@ -97,11 +97,19 @@ SPELL_SCHOOLS.water = [{
   iconPath: 'assets/homm2/spells/spell-ice-armor.png',
   svg: '<svg viewBox="0 0 64 64"><image href="assets/homm2/spells/spell-ice-armor.png" width="64" height="64"/></svg>'
 }, {
-  id: 'icing', name: 'Обледенение', abilityType: 'spell', level: 1, magicSchool: 'water',
+  id: 'icing', costsChill: true, name: 'Обледенение', abilityType: 'spell', level: 1, magicSchool: 'water',
   description: 'Покрывает оружие противника льдом. Атаки оружием требуют на 1 ОД больше.',
   effectDescription: '+1 ОД к стоимости атаки оружием',
   apCost: 2, maxCooldown: 2, maxUsesPerTurn: 1, durationBase: 1, durationPerInt: 0, stackable: false,
   range: 6, minRange: 1, modifiable: false, noLOS: false, target: 'enemy', isShot: false, isAOE: false, aoeSize: 1,
   iconPath: 'assets/homm2/spells/spell-icing.png',
   svg: '<svg viewBox="0 0 64 64"><image href="assets/homm2/spells/spell-icing.png" width="64" height="64"/></svg>'
+}, {
+  id: 'frozen-ground', name: 'Стылая земля', abilityType: 'spell', level: 2, magicSchool: 'water',
+  description: 'Накладывает на оппонента Примерзание, пока он стоит на Ледяной поверхности.',
+  stateId: 'icebound', effectDescription: 'Примерзание', costsChill: true, requiresIce: true,
+  apCost: 3, maxCooldown: 3, maxUsesPerTurn: 1, durationBase: 1, durationPerInt: 0.025, stackable: false,
+  range: 4, minRange: 1, modifiable: false, noLOS: true, target: 'enemy', isShot: false, isAOE: false, aoeSize: 1,
+  iconPath: 'assets/homm2/spells/spell-frozen-ground.png',
+  svg: '<svg viewBox="0 0 64 64"><image href="assets/homm2/spells/spell-frozen-ground.png" width="64" height="64"/></svg>'
 }];

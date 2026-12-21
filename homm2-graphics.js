@@ -23,7 +23,7 @@
     if (spell.iconPath || spellArt.has(spell.id)) spell.svg = icon(spell.iconPath ?? `${artRoot}spells/spell-${spell.id}.png`);
   }
   for (const state of stateTypes.values()) {
-    if (['fire-entity', 'corrosive-gel', 'corrosion'].includes(state.id) || state.id === 'petrification' || state.id === 'sleep' || state.id === 'all-around-vision') continue;
+    if (['fire-entity', 'corrosive-gel', 'corrosion', 'icebound'].includes(state.id) || state.id === 'petrification' || state.id === 'sleep' || state.id === 'all-around-vision') continue;
     state.icon = icon(`${artRoot}states/state-${state.id}.png?v=${state.id === 'rooted' ? 'thorn-vine-1' : '20261207-black'}`);
   }
 

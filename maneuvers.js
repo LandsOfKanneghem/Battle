@@ -59,8 +59,8 @@
     if (e.maneuverPoints < m.om) return 'Недостаточно очков манёвров';
     if (m.ap === 'all' && (t.spentAP || e.ap <= 0)) return 'Нужны все ОД';
     if (e.ap < cost(e,m)) return 'Недостаточно ОД';
-    if (window.isRooted(e) && (m.id === 'leap' || m.id === 'swap')) return 'Путы не дают перемещаться';
-    if (e.mp > 0 && window.isRooted(e) && (stance(m.id) || m.id === 'gear')) return 'Путы не дают тратить ОП';
+    if (window.isRooted(e) && (m.id === 'leap' || m.id === 'swap')) return 'Перемещение заблокировано';
+    if (e.mp > 0 && window.isRooted(e) && (stance(m.id) || m.id === 'gear')) return 'Нельзя тратить ОП';
     if (stance(m.id) && t.spentMP) return 'В этом ходу уже потрачены ОП';
     if (m.id === 'leap' && window.hasActiveState(e,'heavy')) return 'Нельзя прыгать';
     if (m.id === 'swap' && !canSwap(e)) return 'Перемещение невозможно';

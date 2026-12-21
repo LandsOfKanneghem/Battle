@@ -41,7 +41,10 @@ window.coldActionCost = function(entity, cost, attack = null) {
 window.recalculateStateStats = function(entity) {
   const chill = window.chillTier(entity.states);
   // Heavy can suppress or restore flight while the unit is still on a web.
-  if (window.gameState.entities.includes(entity)) window.Webs?.sync(entity);
+  if (window.gameState.entities.includes(entity)) {
+    window.Webs?.sync(entity);
+    window.Surfaces?.syncIcebound(entity);
+  }
   const oldMaxAP = entity.maxAP;
   entity.maxAP = entity.type === 'gelatinous-cube' ? 0 : Math.max(1, entity.baseAP - chill.ap + entity.states.filter(state => !state.suppressed)
     .reduce((sum, state) => sum + (state.apBonus ?? 0), 0)
@@ -417,7 +420,7 @@ window.getSpellDamage = function(spell, caster, movementCells = 0) {
   return spell.id === 'slashing-strike' ? Math.floor(damage * 1.25) : damage;
 };
 
-window.isRooted = entity => !!entity && (window.hasActiveState(entity, 'rooted') || !!window.Webs?.has(entity.position, entity));
+window.isRooted = entity => !!entity && (window.hasActiveState(entity, 'rooted') || window.hasActiveState(entity, 'icebound') || !!window.Webs?.has(entity.position, entity));
 window.isJumpBlocked = (spell, caster) => !!caster && !!spell && (
   (spell.isJump && window.hasActiveState(caster, 'heavy'))
   || ((spell.isEngulf || spell.isTeleport || spell.isWaveStep || spell.isCharge || spell.isJump) && window.isRooted(caster)));

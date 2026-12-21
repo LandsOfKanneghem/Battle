@@ -51,7 +51,15 @@ window.Surfaces = (() => {
     return layers;
   }
 
+  const onIce = unit => at(unit, unit.position) === 'ice';
+  function syncIcebound(unit) {
+    if (unit.states?.some(s => s.id === 'icebound') && !onIce(unit)) {
+      unit.states = unit.states.filter(s => s.id !== 'icebound');
+    }
+  }
+
   function refresh() {
+    for (const unit of state.entities) syncIcebound(unit);
     state.previewKey = null;
     state.terrainCanvas?.setSurfaces(state.surfaces, state.lighting);
     window.SurfaceUI?.refresh();
@@ -145,6 +153,6 @@ window.Surfaces = (() => {
     window.consumeES(copy, damage.absorbed);
     return copy;
   }
-  return { reset, track, advance, result, react, layersAt, poisonDamage,
+  return { onIce, syncIcebound, reset, track, advance, result, react, layersAt, poisonDamage,
     enter: poisonDamage, pathCost, slide, checkSlide, previewPoison };
 })();

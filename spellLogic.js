@@ -210,16 +210,19 @@ window.applySpellEffect = function(spell, target, caster, deps, sparkTargets = n
     }
     return;
   }
-  if (['static-charge', 'armor-corrosion', 'icing'].includes(spell.id)) {
+  if (spell.costsChill || ['static-charge', 'armor-corrosion'].includes(spell.id)) {
     if (!directTarget || (isAlly(directTarget) === isAlly(caster)) !== (spell.target === 'ally')) return;
-    if (spell.id === 'icing') {
+    if (spell.costsChill) {
+      if (spell.requiresIce && !window.Surfaces.onIce(directTarget)) return;
       const stack = window.shortestChill(directTarget);
       if (!stack) return;
       directTarget.states = directTarget.states.filter(s => s !== stack);
       resolveStateSuppression(directTarget);
       recalculateStateStats(directTarget);
     }
-    applySpellOnEntity(directTarget, {
+    if (spell.stateId) {
+      applyState(directTarget, { id: spell.stateId, duration, casterId: caster.id, casterName: caster.name });
+    } else applySpellOnEntity(directTarget, {
       id: spell.id, name: spell.name, icon: spell.svg, description: spell.description,
       duration, casterId: caster.id, casterName: caster.name,
       ...(spell.charges ? { charges: spell.charges, damage: adjustedSpell.damage } : {})
@@ -829,6 +832,7 @@ const spellAnimationHandlers = {
   'cauterize': ctx => spellAnimationHandlers['fire-shield'](ctx),
   'static-charge': ctx => spellAnimationHandlers['air-shield'](ctx),
   'armor-corrosion': ctx => spellAnimationHandlers['earth-shield'](ctx),
+  'frozen-ground': ctx => spellAnimationHandlers['water-shield'](ctx),
   'icing': ctx => spellAnimationHandlers['water-shield'](ctx),
   'ice-armor': ctx => spellAnimationHandlers['water-shield'](ctx),
   'stone-skin': ctx => {

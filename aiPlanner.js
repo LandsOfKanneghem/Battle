@@ -187,6 +187,11 @@
         const amount = bashDamage ?? Math.floor(window.getSpellDamage(spell, actor, movementCells) * damageMultiplier);
         const firstLayer = window.armorBreakTarget(spell, target);
         const damage = hurt({ ...spell, damage: amount, damageMultiplier, movementCells }, target, actor, blocked, firstLayer);
+        if (target.hp > 0 && spell.abilityType === 'weapon-strike' && !spell.isShot
+            && active(target, 'corrosive-gel') && !window.isFrozen(target) && actor.maxAP > 1) {
+          actor.maxAP--;
+          actor.ap--;
+        }
         if (spell.fearWPThreshold !== undefined && target.wp < spell.fearWPThreshold && target.hp > 0) {
           target.states.push({ id: 'fear', duration: window.getSpellDuration(spell, actor) });
         }

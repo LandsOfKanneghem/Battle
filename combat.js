@@ -603,8 +603,7 @@ window.applyDamage = function(spell, entity, attacker = null) {
   if (wasAlive && attacker?.hp > 0 && spell.abilityType === 'weapon-strike' && !spell.isShot
       && window.gameState.isAlly(attacker) !== window.gameState.isAlly(entity)) {
     if (hasActiveState(entity, 'corrosive-gel')) {
-      // Each stack belongs to the attacker and outlives the cube.
-      window.applyState(attacker, { id: 'corrosion', duration: 2, casterId: attacker.id, casterName: entity.name });
+      window.applyState(attacker, { id: 'corrosion', duration: 2, casterId: entity.id, casterName: entity.name });
     }
     const armor = entity.appliedEffects.find(effect => effect.id === 'ice-armor' && effect.duration > 0 && !effect.suppressed);
     if (armor) window.applyState(attacker, {

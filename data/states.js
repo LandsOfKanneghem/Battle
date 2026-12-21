@@ -192,16 +192,16 @@ stateTypes.set('fire-entity', {
   icon: '<svg viewBox="0 0 64 64"><image href="assets/homm2/portraits/portrait-ifrit.png" width="64" height="64"/></svg>'
 });
 stateTypes.set('corrosive-gel', {
-  id: 'corrosive-gel', name: 'Едкий гель', permanent: true, innate: true, unremovable: true,
-  description: 'При попадании по кубу оружием ближнего боя враг теряет 1 физическое сопротивление на 2 хода. Эффект складывается.',
+  id: 'corrosive-gel', name: 'Липкий гель', permanent: true, innate: true, unremovable: true,
+  description: 'При попадании по кубу оружием ближнего боя враг теряет 1 ОД на 2 хода. Эффект складывается и снимается при гибели куба.',
   duration: 0, mpBonus: 0, initiativeBonus: 0, overrides: [], neutralizes: [], blocks: [],
-  icon: '<svg viewBox="0 0 64 64"><image href="assets/homm2/portraits/portrait-gelatinous-cube.png" width="64" height="64"/></svg>'
+  icon: '<svg viewBox="0 0 64 64"><image href="assets/homm2/states/state-sticky-gel.png" width="64" height="64"/></svg>'
 });
 stateTypes.set('corrosion', {
-  id: 'corrosion', name: 'Разъедание', stackable: true, tickOnTargetTurn: true,
-  description: 'Физическое сопротивление снижено на 1. Эффект складывается.',
-  duration: 2, modifiers: { physical: -1 }, mpBonus: 0, initiativeBonus: 0, overrides: [], neutralizes: [], blocks: [],
-  icon: '<svg viewBox="0 0 64 64"><path fill="#52e8a4" stroke="#15493f" stroke-width="4" d="M32 3 Q68 46 32 59 Q-4 46 32 3Z"/><path stroke="#fff" stroke-width="6" d="M22 37h20"/></svg>'
+  id: 'corrosion', name: 'Налипание', stackable: true, tickOnTargetTurn: true,
+  description: '−1 ОД до окончания эффекта или гибели куба.',
+  duration: 2, apBonus: -1, mpBonus: 0, initiativeBonus: 0, overrides: [], neutralizes: [], blocks: [],
+  icon: '<svg viewBox="0 0 64 64"><image href="assets/homm2/states/state-sticky-gel.png" width="64" height="64"/></svg>'
 });
 // Длительность и модификаторы задаёт источник болезни.
 stateTypes.set('disease', {

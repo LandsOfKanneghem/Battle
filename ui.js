@@ -433,7 +433,7 @@ function groupedStates(states) {
 }
 
 function chillPenalty(tier) {
-  if (!tier.ap) return 'Без штрафов';
+  if (!tier.ap) return 'Без эффекта';
   return [`−${tier.ap} ОД`, tier.mp && `−${tier.mp} ОП`,
     tier.extra && '+1 ОД за каждое платное действие, кроме манёвров за все ОД'].filter(Boolean).join(', ');
 }
@@ -441,10 +441,7 @@ function chillPenalty(tier) {
 function stackTooltipLines(stacks) {
   const lines = ['Эффекты:'];
   if (stacks[0].id === 'chill') {
-    const tier = window.chillTier(stacks), next = tier.count + 2;
-    lines.push(chillPenalty(tier), next === 10
-      ? 'При 10 стаках — Заморозка на 2 хода и снятие всех стаков.'
-      : `При ${next} стаках штраф составит ${chillPenalty(window.chillTierForCount(next))}.`);
+    lines.push(chillPenalty(window.chillTier(stacks)));
   } else {
     stacks.forEach((s,i) => lines.push(`${i+1}. ${s.description}`));
   }
@@ -481,7 +478,7 @@ window.showEffectTooltip = function(icon, effect, kind = 'spell') {
     if (effect.stacks && (text === 'Эффекты:' || text === 'Длительность:')) line.className = 'stack-heading';
     tooltip.appendChild(line);
   }
-  if (kind === 'state') window.appendStateInteractionNotes(tooltip, effect.id);
+  if (kind === 'state' && effect.id !== 'chill') window.appendStateInteractionNotes(tooltip, effect.id);
   if (effect.suppressed) {
     const line = document.createElement('p');
     line.textContent = 'Неактивно';

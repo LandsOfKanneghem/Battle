@@ -2,13 +2,12 @@
   const templates = window.CREATURE_TEMPLATES;
   const base = templates.skeleton;
   const directions = ['right', 'down', 'up'];
-  const pose = (row, mirror = false) => ({
-    idle: 48 + row, mirror,
-    walk: Array.from({length: 8}, (_, i) => row * 8 + i),
-    attack: Array.from({length: 8}, (_, i) => 24 + row * 8 + i)
-  });
-
-  function register(type, data, spells, stepDuration) {
+  function register(type, data, spells, stepDuration, walkFrames = 8, attackFrames = 8) {
+    const pose = (row, mirror = false) => ({
+      idle: 48 + row, mirror,
+      walk: Array.from({length: walkFrames}, (_, i) => row * 8 + i),
+      attack: Array.from({length: attackFrames}, (_, i) => 24 + row * 8 + i)
+    });
     const sprite = 'assets/map-editor/mobs/' + type + '.png';
     templates[type] = {
       ...base, type, ai: type, ...data, spells,
@@ -36,8 +35,9 @@
     attributes: {vit: 2, str: 1, att: 1, int: 0, wis: 0, cha: 0, luc: 0}
   }, [{
     ...templates['giant-toad'].spells.find(s => s.id === 'poison-bite'),
+    ...window.weaponActionIcon('ooze-strike'),
     id: 'ooze-strike', name: 'Ядовитый удар', damageBase: 4, baseAccuracy: 90
-  }], 400);
+  }], 400, 6, 7);
 
   register('dwarf-soldier', {
     name: 'Гном-солдат', level: 2, baseMP: 3, baseEarth: 2, baseHP: 16, hpPerLevel: 6,

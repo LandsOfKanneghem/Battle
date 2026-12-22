@@ -9,6 +9,16 @@
   const portraitVersions = { specter: '20261208-clean', zombie: '20261209-zombie-colors', vampire: '20261209-vampire-purple-bite', skeleton: '20261209-skeleton-white' };
   for (const template of Object.values(templates)) {
     const appearance = template.appearance;
+    if (template.type === 'poison-ooze') {
+      const version = 'wave-1';
+      portraitVersions[template.type] = version;
+      appearance.sprite += '?v=' + version;
+      appearance.animations.spriteSheet += '?v=' + version;
+      appearance.death.spriteSheet += '?v=' + version;
+      for (const direction of Object.keys(appearance.death.corpseSprites)) {
+        appearance.death.corpseSprites[direction] += '?v=' + version;
+      }
+    }
     if (appearance?.portrait) appearance.portrait = `${appearance.portrait.split('?')[0]}?v=${portraitVersions[template.type] ?? '20261207-navy'}`;
   }
   const spellArt = new Set(`fire-shot burning-hands reckless fire-cube armageddon
@@ -22,9 +32,10 @@
     ...Object.values(templates).flatMap(template => template.spells ?? [])])) {
     if (spell.iconPath || spellArt.has(spell.id)) spell.svg = icon(spell.iconPath ?? `${artRoot}spells/spell-${spell.id}.png`);
   }
+  const stateVersions = { rooted: 'thorn-vine-1', 'poison-entity': 'wave-1' };
   for (const state of stateTypes.values()) {
     if (['fire-entity', 'corrosive-gel', 'corrosion', 'icebound'].includes(state.id) || state.id === 'petrification' || state.id === 'sleep' || state.id === 'all-around-vision') continue;
-    state.icon = icon(`${artRoot}states/state-${state.id}.png?v=${state.id === 'rooted' ? 'thorn-vine-1' : '20261207-black'}`);
+    state.icon = icon(`${artRoot}states/state-${state.id}.png?v=${stateVersions[state.id] ?? '20261207-black'}`);
   }
 
   const createSvg = window.createCreatureSvg;

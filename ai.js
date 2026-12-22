@@ -8,6 +8,35 @@
     && !state().isHiddenFrom(target, state().activeEntity()));
   const failureChance = entity => Math.max(0, Math.min(100, window.getEffectiveStat(entity, 'sfc'))) / 100;
 
+  // One observation per player unit, shared by the whole opposing team.
+  // A visible unit needs no coordinates. On loss of sight, snapshot the entry
+  // tile once, including when fog was cast directly on a stationary unit.
+  const teamSight = new WeakMap();
+  const visible = Symbol('visible');
+  window.syncAISight = function() {
+    const map = state();
+    const observers = map.entities.filter(unit => unit.hp > 0 && !map.isAlly(unit));
+    for (const target of map.entities) {
+      if (target.hp <= 0 || !map.isAlly(target)) continue;
+      if (observers.some(unit => !map.isHiddenFrom(target, unit))) {
+        teamSight.set(target, visible);
+      } else if (teamSight.get(target) === visible) {
+        teamSight.set(target, { ...target.position });
+      }
+    }
+  };
+
+  function teamPositions() {
+    const points = [];
+    for (const target of state().entities) {
+      if (target.hp <= 0 || !state().isAlly(target)) continue;
+      const observation = teamSight.get(target);
+      // Another creature can report a location, but cannot grant sight for attacks.
+      if (observation) points.push(observation === visible ? target.position : observation);
+    }
+    return points;
+  }
+
   window.runAI = function(entity) {
     if (!entity.ai) return;
     state().isSkippingTurn = true; // Управление игрока заблокировано до конца хода ИИ.
@@ -38,7 +67,7 @@
         window.BlazingRunes?.preview(p, entity, exit => state().canStop(exit, entity, true)))) return false;
     }
     const distance = window.spellDistance(spell, from, target.position);
-    const range = spell.modifiable ? window.effectiveSpellRange(spell, entity) : spell.range;
+    const range = window.effectiveSpellRange(spell, entity, from);
     return distance >= (spell.minRange ?? 1) && distance <= range
       && !window.Fog?.obscures(from, target.position)
       && (spell.noLOS || window.checkLOS(from, target.position, entity.id));
@@ -64,6 +93,7 @@
 
   function runCombatAI(entity, version, turn) {
     if (!current(entity, version)) return;
+    window.syncAISight();
     if (window.isFrozen(entity) || window.isFeared?.(entity)) { finishAITurn(entity, version); return; }
     const invisibility = usableSpells(entity).find(spell => spell.id === 'turn-invisible'
       && !window.hasActiveState(entity, spell.stateId));
@@ -79,7 +109,7 @@
     }
     const action = entity.type === 'gelatinous-cube' ? null : window.planAIAction(entity);
     if (action?.kind === 'move') {
-      aiMove(entity, action.path, version, () => runCombatAI(entity, version, turn), false);
+      aiMove(entity, action.path, version, () => runCombatAI(entity, version, turn), { stopForAttack: false });
       return;
     }
     if (action) {
@@ -89,10 +119,16 @@
       aiCast(entity, spell, target, version, () => runCombatAI(entity, version, turn));
       return;
     }
-    // Seek the nearest exit using terrain alone, never the positions of hidden opponents.
-    if (entity.mp > 0 && !window.isRooted(entity) && window.Fog?.has(entity.position) && !enemies().length) {
-      const exit = reachablePositions(entity).filter(node => !window.Fog.has(node.point)).sort(routeOrder)[0];
-      if (exit) { advanceTowards(entity, exit, version, turn); return; }
+    if (entity.mp > 0 && !window.isRooted(entity) && !enemies().length) {
+      const points = teamPositions();
+      if (points.length) {
+        pursueLastSight(entity, points, version, turn);
+        return;
+      }
+      if (window.Fog?.has(entity.position)) {
+        const exit = reachablePositions(entity).filter(node => !window.Fog.has(node.point)).sort(routeOrder)[0];
+        if (exit) { advanceTowards(entity, exit, version, turn); return; }
+      }
     }
     if (['shadow', 'specter'].includes(entity.type)) {
       positionSpectralCaster(entity, version, turn);
@@ -189,7 +225,25 @@
     else finishAITurn(entity, version);
   }
 
-  function reachablePositions(entity) {
+  function pursueLastSight(entity, points, version, turn) {
+    const reachable = reachablePositions(entity, turn.blocked);
+    let best;
+    for (const point of points) {
+      for (const node of reachable) {
+        const distance = manhattan(node.point, point);
+        // If the entry itself is blocked, try to look at it from inside the fog.
+        const canInspect = distance === 1 && window.Fog?.has(point) && window.Fog.has(node.point);
+        const rank = distance === 0 ? 0 : canInspect ? 1 : distance + 1;
+        if (!best || rank < best.rank || (rank === best.rank && routeOrder(node, best.node) < 0)) {
+          best = { node, rank };
+        }
+      }
+    }
+    if (!best?.node.parent) { finishAITurn(entity, version); return; }
+    advanceTowards(entity, best.node, version, turn, { pursuit: turn });
+  }
+
+  function reachablePositions(entity, blocked) {
     // Дейкстра учитывает цену песка/болота, препятствия, существ и Левитацию.
     const start = { point: { ...entity.position }, cost: 0, waterCost: 0, runes: 0, parent: null };
     const keyOfNode = node => `${state().keyOf(node.point)}:${node.waterCost}`;
@@ -201,7 +255,7 @@
       if (nodes.get(keyOfNode(node)) !== node || window.Webs?.has(node.point, entity)) continue;
       for (const [dx, dy] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) {
         const point = { x: node.point.x + dx, y: node.point.y + dy };
-        if (!state().canTraverse(point, entity, true)) continue;
+        if (blocked?.has(state().keyOf(point)) || !state().canTraverse(point, entity, true)) continue;
         const stepCost = state().stepCost(node.point, point, entity);
         const cost = node.cost + stepCost;
         const water = !state().canStop(point, entity, true);
@@ -234,7 +288,7 @@
     return [...nodes.values()].filter(node => state().canStop(node.point, entity, true));
   }
 
-  function advanceTowards(entity, destination, version, turn) {
+  function advanceTowards(entity, destination, version, turn, options) {
     const path = [];
     // Execution replans on teleport. Send only adjacent steps up to the first portal.
     for (let node = destination; node.parent; node = node.parent) {
@@ -250,11 +304,11 @@
       // Даже с Левитацией промежуточная остановка должна быть на суше.
       if (state().canStop(path[i], entity, true)) steps = i + 1;
     }
-    if (steps) aiMove(entity, path.slice(0, steps), version, () => runCombatAI(entity, version, turn));
+    if (steps) aiMove(entity, path.slice(0, steps), version, () => runCombatAI(entity, version, turn), options);
     else finishAITurn(entity, version);
   }
 
-  function aiMove(entity, path, version, onDone, stopForAttack = true) {
+  function aiMove(entity, path, version, onDone, { stopForAttack = true, pursuit } = {}) {
     let index = 0;
     function finishMove(callback) {
       const done = () => { if (current(entity, version)) callback(); };
@@ -265,7 +319,18 @@
       if (window.isFrozen(entity) || window.isFeared?.(entity)) { finishMove(() => finishAITurn(entity, version)); return; }
       const next = path[index];
       const cost = state().stepCost(entity.position, next, entity);
-      if (!state().canTraverse(next, entity) || cost > entity.mp || (state().isFlying(entity)
+      const passable = state().canTraverse(next, entity);
+      // Only a real collision reveals a blocked step. Never plan around an unseen unit.
+      if (pursuit && cost <= entity.mp && !passable) {
+        const blocked = (pursuit.blocked ??= new Set());
+        const key = state().keyOf(next);
+        if (!blocked.has(key)) {
+          blocked.add(key);
+          finishMove(onDone);
+          return;
+        }
+      }
+      if (!passable || cost > entity.mp || (state().isFlying(entity)
           && !state().canFinishCrossing(path.slice(index), entity))) { finishMove(() => finishAITurn(entity, version)); return; }
       if (window.playCreatureTravelStart?.(entity, next, step)) return;
       const previous = { ...entity.position };
@@ -284,7 +349,9 @@
         // Дальнобойное существо останавливается, как только появляется доступная атака.
         if (!transported) window.Surfaces?.checkSlide(entity, previous, next, path, index);
         const onLand = state().canStop(next, entity);
-        if (transported || window.isRooted(entity) || index >= path.length || (stopForAttack && !path[index]?.freeSlide && onLand && availablePairs(entity).length)) finishMove(onDone);
+        if (transported || window.isRooted(entity) || index >= path.length
+            || (stopForAttack && !path[index]?.freeSlide && onLand
+              && (pursuit ? enemies().length : availablePairs(entity).length))) finishMove(onDone);
         else if (animated) step();
         else setTimeout(step, state().STEP_MS);
       }

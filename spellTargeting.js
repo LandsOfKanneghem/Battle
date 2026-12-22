@@ -11,6 +11,7 @@ window.isCasterSpell = function(caster,spell){
 window.canPrepareSpell = function(spell) {
   const caster = window.gameState.activeEntity();
   return !!spell && !!caster && caster.hp > 0 && window.isCasterSpell(caster,spell) && !window.gameState.isMoving && !window.gameState.isCasting && !window.gameState.isSkippingTurn && !window.isFrozen(caster) && !window.isFeared?.(caster) && !window.isJumpBlocked(spell, caster)
+    && !(spell.minRange > 1 && spell.minRange > window.effectiveSpellRange(spell, caster))
     && (!spell.requiresWeapon || !!caster.Equipment?.rightHand?.attack)
     && !window.isWeaponActionBlocked(spell, caster)
     && window.HeroSkillRules.canUseSpell(caster, spell)
@@ -70,13 +71,15 @@ window.hasSkyShotBuff = function(entity) {
   return !!entity?.appliedEffects.some(effect => effect.isSkyShot && effect.duration > 0 && !effect.suppressed);
 };
 
-window.effectiveSpellRange = function(spell, caster = window.gameState.activeEntity()) {
+window.effectiveSpellRange = function(spell, caster = window.gameState.activeEntity(), from = caster?.position) {
   // RANGE и бонус следующего выстрела меняют только модифицируемую верхнюю границу.
   const skyBonus = spell.isShot && window.hasSkyShotBuff(caster) ? 2 : 0;
   const maneuverBonus = window.Maneuvers?.range(caster,spell) ?? 0;
-  return spell.modifiable
+  const range = spell.modifiable
     ? Math.max(spell.minRange ?? 0, spell.range + window.getEffectiveStat(caster, 'ra') + skyBonus + maneuverBonus + window.getStoneEnchantment(spell, caster).range)
     : spell.range + maneuverBonus;
+  // Туман ограничивает выбор центра после всех бонусов, включая заклинания без LOS.
+  return spell.abilityType === 'spell' && from && window.Fog?.has(from) ? Math.min(1, range) : range;
 };
 
 window.spellDistance = function(spell, from, to) {

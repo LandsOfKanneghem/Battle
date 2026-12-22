@@ -134,6 +134,8 @@ window.Cyclones = (() => {
 
 // Resolve contact at the entry tile and, for linked runes, at the exit as well.
 window.enterSpellTile = function(unit) {
+  // Charges and forced moves may cross several tiles between panel updates.
+  window.syncAISight?.();
   window.Surfaces?.enter(unit);
   if (unit.hp <= 0) return false;
   window.FireWall?.enter(unit);

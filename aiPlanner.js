@@ -98,7 +98,7 @@
       }
       if (node.jump || !landing(node.point, world)) continue;
       for (const jump of jumps) {
-        const range = window.effectiveSpellRange(jump, actor);
+        const range = window.effectiveSpellRange(jump, actor, node.point);
         for (let y = Math.max(0, node.point.y - range); y <= Math.min(world.map.HEIGHT - 1, node.point.y + range); y++) {
           for (let x = Math.max(0, node.point.x - range); x <= Math.min(world.map.SIZE - 1, node.point.x + range); x++) {
             const point = { x, y }, d = distance(point, node.point);

@@ -108,7 +108,7 @@ SPELL_SCHOOLS.air = [{
 }, {
   id: 'fog', name: 'Туман', abilityType: 'spell', level: 2, magicSchool: 'air',
   description: 'Создаёт Туман. Снаружи видно сквозь Туман, но противники внутри него скрыты. Изнутри видны только соседние клетки по вертикали и горизонтали. Циклон рассеивает Туман.',
-  effectDescription: 'Без LOS можно колдовать по области, но нельзя выбрать скрытую Туманом цель.',
+  effectDescription: 'В Тумане дальность всех заклинаний ограничена 1 клеткой, включая заклинания по области и без LOS. Скрытую цель выбрать нельзя.',
   durationBase: 2, durationPerInt: 0, apCost: 3, maxCooldown: 4, maxUsesPerTurn: 1,
   minRange: 0, range: 5, modifiable: false, noLOS: true,
   target: 'none', createsFog: true, isAOE: true, aoeSize: 3,

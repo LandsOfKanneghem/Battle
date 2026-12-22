@@ -273,8 +273,9 @@ window.showSpellTooltip = function(icon, spell) {
   const baseRangeText = spell.minRange === undefined || spell.minRange === spell.range
     ? spell.range : `${spell.minRange}–${spell.range}`;
   const range = window.shiftHeld ? baseRangeText
+    : spell.minRange > finalRange ? 'недоступно в Тумане'
     : spell.minRange === undefined || spell.minRange === finalRange ? finalRange : `${spell.minRange}–${finalRange}`;
-  const rangeColor = window.shiftHeld || !spell.modifiable ? ''
+  const rangeColor = window.shiftHeld ? ''
     : finalRange > spell.range ? '#4ade80' : finalRange < spell.range ? '#ff4d4d' : '';
   addLine('Дальность', `${range} [${spell.modifiable ? 'изменяемая' : 'неизменяемая'}]${spell.rangeShape === 'square' ? ' [включая диагональ]' : ''}${spell.isCharge || spell.isWaveStep || spell.isFireWall ? ' [прямая линия]' : ''}`, rangeColor);
   const areaLabel = spell.isStoneWall ? 'пустая проходимая клетка' : spell.isFireWall ? `перпендикулярная линия D${spell.aoeSize}` : spell.isCyclone || ['gelatinous-cube', 'ifrit'].includes(spell.summonType) ? 'пустая клетка' : spell.isRune ? 'проходимая клетка' : spell.isRing ? `кольцо D${spell.aoeSize}` : spell.isWaveStep ? 'пустая клетка'
@@ -575,6 +576,7 @@ window.showDefeatOverlay = function() {
 };
 
 window.updatePanel = function() {
+  window.syncAISight?.();
   window.Fog?.syncView();
   window.turnQueue.sync();
   window.renderNextRoundQueue();

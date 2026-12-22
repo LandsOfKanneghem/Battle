@@ -242,8 +242,8 @@ stateTypes.set('all-around-vision', {
   id: 'all-around-vision', name: 'Круговой обзор', permanent: true, innate: true, duration: 0,
   description: 'Защищает от атак со спины и затрудняет обход со всех четырёх сторон. Не действует при беспомощности.',
   mpBonus: 0, initiativeBonus: 0, overrides: [], neutralizes: [], blocks: [],
-  iconPath: 'assets/homm2/states/state-all-around-vision.png',
-  icon: '<svg viewBox="0 0 64 64"><image href="assets/homm2/states/state-all-around-vision.png" width="64" height="64"/></svg>'
+  iconPath: 'assets/homm2/states/state-all-around-vision.png?v=2',
+  icon: '<svg viewBox="0 0 64 64"><image href="assets/homm2/states/state-all-around-vision.png?v=2" width="64" height="64"/></svg>'
 });
 
 stateTypes.set('petrification', {

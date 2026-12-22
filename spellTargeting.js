@@ -95,11 +95,12 @@ window.inSpellReach = function(target, spell) {
     && window.gameState.terrain.get(window.gameState.keyOf(target)) !== 'void'
     // Даже без LOS ящик в самой целевой клетке остаётся недопустимым.
     && (spell.isHeal || !window.gameState.obstacles.has(window.gameState.keyOf(target)))
-    && (!spell.isCyclone || window.Cyclones.canPlace(target, caster, true))
-    && (!spell.isRune || window.BlazingRunes.canPlace(target))
+    && (!spell.isFireWall || target.x === caster.position.x || target.y === caster.position.y)
     && (!spell.createsWeb || window.WebLayer.isGround(window.gameState.terrain.get(window.gameState.keyOf(target))))
-    && !((spell.isSummon || spell.isTeleport) && window.gameState.isWater(window.gameState.terrain.get(window.gameState.keyOf(target))))
+    && !((spell.isSummon || spell.isTeleport || spell.isWaveStep || spell.isStoneWall || spell.isRune)
+      && window.gameState.isWater(window.gameState.terrain.get(window.gameState.keyOf(target))))
     && distance >= (spell.isHeal ? 0 : (spell.minRange ?? 1)) && distance <= window.effectiveSpellRange(spell, caster)
+    && (!spell.isWaveStep || window.getWavePath(caster, target, spell).length > 0)
     // Aimed attacks still need sight even when they ignore obstacles (e.g. Lightning).
     && (spell.target === 'none' || spell.isWindRose || spell.isWaveStep || spell.isGlobal
       || (spell.isAOE && spell.aoeSize > 1) || !window.Fog?.obscures(caster.position, target))
@@ -148,6 +149,12 @@ window.getWavePath = function(caster, target, spell) {
 };
 
 window.canTarget = function(target, spell) {
+  if (spell?.isCyclone) {
+    return window.inSpellReach(target, spell) && window.Cyclones.canPlace(target, window.gameState.activeEntity(), true);
+  }
+  if (spell?.isRune) {
+    return window.inSpellReach(target, spell) && window.BlazingRunes.canPlace(target);
+  }
   if (spell?.isStoneWall) {
     return window.inSpellReach(target, spell)
       && window.Surfaces.canPlaceWall(target, window.gameState.activeEntity(), true);
@@ -181,8 +188,7 @@ window.canTarget = function(target, spell) {
   }
   if (spell?.isWaveStep) {
     const state = window.gameState, caster = state.activeEntity();
-    return window.inSpellReach(target, spell) && state.canStop(target, caster, true)
-      && window.getWavePath(caster, target, spell).length > 0;
+    return window.inSpellReach(target, spell) && state.canStop(target, caster, true);
   }
   if (spell?.maneuver) return window.Maneuvers.canTarget(window.gameState.activeEntity(),spell,target);
   if (spell?.expertAction) {
@@ -226,12 +232,12 @@ window.highlightSpellRange = function(center = null) {
   window.clearHighlight();
   const spell = window.getPreparedSpell?.() ?? window.gameState.activeEntity()?.availableSpells.find(item => item.id === window.gameState.preparedSpellId);
   if (!spell) return;
-  // Зелёный фон — допустимые центры; голубая обводка — зона удара.
+  // Зелёный фон показывает дальность заклинания независимо от наличия подходящей
+  // цели. Для превью области и самого каста нужна полная проверка canTarget.
+  const inRange = spell.abilityType === 'spell' ? window.inSpellReach : window.canTarget;
   for (let y = 0; y < window.gameState.HEIGHT; y++) for (let x = 0; x < window.gameState.SIZE; x++) {
     const point = {x,y};
-    // Показываем всю дальность даже там, где нет подходящей цели.
-    const valid = (spell.id === 'armor-corrosion' || spell.costsChill) ? window.inSpellReach(point, spell) : window.canTarget(point, spell);
-    if (!valid && !(spell.maneuver && window.Maneuvers.emptyInRange(window.gameState.activeEntity(),spell,point))) continue;
+    if (!inRange(point, spell) && !(spell.maneuver && window.Maneuvers.emptyInRange(window.gameState.activeEntity(),spell,point))) continue;
     const cell = window.gameState.cells[y * window.gameState.SIZE + x];
     cell.classList.add('spell-range');
     window.gameState.rangeHighlightedCells.push(cell);

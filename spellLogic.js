@@ -513,7 +513,7 @@ window.applySpellEffect = function(spell, target, caster, deps, sparkTargets = n
         id: spell.stateId, duration, casterId: caster.id, casterName: caster.name
       });
     }
-  } else if (spell.id === 'poison-bite' || spell.id === 'assassin-crossbow-shot') {
+  } else if (spell.id === 'poison-bite' || spell.id === 'ooze-strike' || spell.id === 'assassin-crossbow-shot') {
     if (directTarget) {
       applyDamage(adjustedSpell, directTarget, caster);
       if (directTarget.hp > 0) applyState(directTarget, {
@@ -537,7 +537,7 @@ window.applySpellEffect = function(spell, target, caster, deps, sparkTargets = n
       stateId: spell.stateId, stackable: spell.stackable
     });
   } else if (spell.isElementalShield) {
-    const ally = entities.find(entity => entity.hp > 0 && isAlly(entity)
+    const ally = entities.find(entity => entity.hp > 0 && isAlly(entity) === isAlly(caster)
       && keyOf(entity.position) === keyOf(target));
     if (ally) addElementalShield(ally, spell, caster, duration);
   } else {
@@ -582,6 +582,8 @@ const spellAnimationHandlers = {
     window.playSwordStrikeAnimation(ctx.targetCell);
     ctx.setTimeout(ctx.finishCast, 400);
   },
+  'dwarf-hammer': ctx => spellAnimationHandlers['skeleton-sword-strike'](ctx),
+  'ooze-strike': ctx => spellAnimationHandlers['skeleton-sword-strike'](ctx),
   'thorvald-hammer': ctx => spellAnimationHandlers['skeleton-sword-strike'](ctx),
   'assassin-dagger-strike': ctx => spellAnimationHandlers['skeleton-sword-strike'](ctx),
   'assassin-crossbow-shot': ctx => {
@@ -989,6 +991,8 @@ window.castSpell = function(targetCell, deps) {
 
   const handler = spellAnimationHandlers[spell.id];
   if (handler) {
+    if (caster.type === 'dwarf-mage' && spell.magicSchool === 'earth'
+      && window.playCreatureAttack?.(caster, target, () => handler(ctx))) return true;
     handler(ctx);
   } else if (spell.isRaiseShield || spell.createsFog || spell.createsWeb || spell.isRune || spell.isFireWall || spell.isStoneWall || spell.isCyclone) {
     setTimeout(finishCast, 0);

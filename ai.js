@@ -91,10 +91,105 @@
   // Prefer a route without rune damage when both cost the same MP.
   const routeOrder = (a, b) => a.cost - b.cost || a.runes - b.runes;
 
+  // Evaluate the impact square, not just the creature occupying its center.
+  function runDwarfMage(mage, version, turn) {
+    const map = state();
+    const spells = usableSpells(mage);
+    const clay = spells.find(s => s.id === 'clay-ball');
+    const skin = spells.find(s => s.id === 'stone-skin');
+    const slow = spells.find(s => s.id === 'slow');
+    const foes = enemies();
+    const friends = map.entities.filter(u => u.hp > 0 && map.isAlly(u) === map.isAlly(mage));
+    const known = [...foes, ...friends];
+    const memories = teamPositions().filter(p => !foes.some(u => manhattan(u.position, p) === 0));
+    const points = [...foes.map(u => u.position), ...memories];
+    const resume = () => runCombatAI(mage, version, turn);
+    const canMove = mage.mp > 0 && !window.isRooted(mage);
+    const here = {point: mage.position, cost: 0, runes: 0};
+    const nodes = canMove && points.length && (clay || slow)
+      ? reachablePositions(mage, turn.blocked, mage.mp) : [here];
+    let best;
+    function consider(node, spell, target, value) {
+      const score = value - node.cost * 0.6 - node.runes * 3;
+      if (score > 0 && (!best || score > best.score)) best = {node, spell, target, score};
+    }
+
+    if (clay) {
+      const radius = Math.floor(clay.aoeSize / 2);
+      const centers = new Map();
+      for (const point of points) {
+        for (let x = point.x - radius; x <= point.x + radius; x++) {
+          for (let y = point.y - radius; y <= point.y + radius; y++) {
+            if (x < 0 || y < 0 || x >= map.SIZE || y >= map.HEIGHT) continue;
+            const key = map.keyOf({x,y});
+            if (!map.obstacles.has(key) && map.terrain.get(key) !== 'void') centers.set(key, {x,y});
+          }
+        }
+      }
+      const damage = {...clay, damage: window.getSpellDamage(clay, mage)};
+      for (const center of centers.values()) {
+        const area = window.affectedCells(center, clay, mage, known, map.obstacles, map.terrain,
+          map.keyOf, map.SIZE, map.HEIGHT);
+        const keys = new Set(area.map(map.keyOf));
+        const covers = p => keys.has(map.keyOf(p));
+        if (friends.some(u => u !== mage && covers(u.position))) continue;
+        let value = 0;
+        for (const foe of foes) {
+          if (!covers(foe.position)) continue;
+          const {hpDamage, absorbed} = window.damageBreakdown(damage, foe, mage);
+          if (hpDamage + absorbed > 0) value += 18 + Math.min(foe.hp, hpDamage) + (hpDamage >= foe.hp ? 35 : 0);
+        }
+        // No access to hidden HP or current positions. Prefer covering more of the cloud.
+        const remembered = memories.filter(covers);
+        if (remembered.length) value += 12 * remembered.length + area.filter(p => window.Fog?.has(p)).length;
+        if (!value) continue;
+        for (const node of nodes) {
+          const distance = window.spellDistance(clay, node.point, center);
+          if (covers(node.point) || distance < clay.minRange
+            || distance > window.effectiveSpellRange(clay, mage, node.point)
+            || !window.checkLOS(node.point, center, mage.id, known)) continue;
+          consider(node, clay, {position: center}, value);
+        }
+      }
+    }
+    if (slow) {
+      for (const foe of foes) {
+        if (window.hasActiveState(foe, 'slowness') || window.hasActiveState(foe, 'spirit')
+          || window.isFrozen(foe) || window.isRooted(foe) || !foe.maxMP) continue;
+        for (const node of nodes) {
+          if (canAttackFrom(mage, slow, foe, node.point)) {
+            consider(node, slow, foe, 10 + Math.min(foe.maxMP, 6));
+          }
+        }
+      }
+    }
+    if (skin) {
+      for (const friend of friends) {
+        if (window.elementalShieldEffects(friend).some(e => e.sourceId === skin.id)
+          || !canAttackFrom(mage, skin, friend, mage.position)) continue;
+        const distance = Math.min(...points.map(p => manhattan(p, friend.position)));
+        if (distance <= 7) consider(here, skin, friend, 16 - distance + (friend.hp < friend.maxHP / 2 ? 3 : 0));
+      }
+    }
+    if (best?.node.parent) {
+      advanceTowards(mage, best.node, version, turn, {stopForAttack: false, pursuit: turn});
+    } else if (best) {
+      aiCast(mage, best.spell, best.target, version, resume);
+    } else if (canMove && !points.length && window.Fog?.has(mage.position)) {
+      const exit = reachablePositions(mage, turn.blocked).filter(n => !window.Fog.has(n.point)).sort(routeOrder)[0];
+      if (exit) advanceTowards(mage, exit, version, turn, {stopForAttack: false, pursuit: turn});
+      else finishAITurn(mage, version);
+    } else if (canMove && points.length && (clay || slow) && !turn.approached) {
+      turn.approached = true;
+      pursueLastSight(mage, points, version, turn);
+    } else finishAITurn(mage, version);
+  }
+
   function runCombatAI(entity, version, turn) {
     if (!current(entity, version)) return;
     window.syncAISight();
     if (window.isFrozen(entity) || window.isFeared?.(entity)) { finishAITurn(entity, version); return; }
+    if (entity.type === 'dwarf-mage') return runDwarfMage(entity, version, turn);
     const invisibility = usableSpells(entity).find(spell => spell.id === 'turn-invisible'
       && !window.hasActiveState(entity, spell.stateId));
     if (invisibility) {
@@ -243,7 +338,7 @@
     advanceTowards(entity, best.node, version, turn, { pursuit: turn });
   }
 
-  function reachablePositions(entity, blocked) {
+  function reachablePositions(entity, blocked, limit = Infinity) {
     // Дейкстра учитывает цену песка/болота, препятствия, существ и Левитацию.
     const start = { point: { ...entity.position }, cost: 0, waterCost: 0, runes: 0, parent: null };
     const keyOfNode = node => `${state().keyOf(node.point)}:${node.waterCost}`;
@@ -258,6 +353,7 @@
         if (blocked?.has(state().keyOf(point)) || !state().canTraverse(point, entity, true)) continue;
         const stepCost = state().stepCost(node.point, point, entity);
         const cost = node.cost + stepCost;
+        if (cost > limit) continue;
         const water = !state().canStop(point, entity, true);
         const crossingCost = node.waterCost + stepCost;
         // Шаг или переправа должны помещаться в один ход; на воде ждать нельзя.
@@ -377,7 +473,7 @@
     function applyEffect() {
       if (!current(caster, version) || effectApplied) return;
       effectApplied = true;
-      if ((!spell.requiresEmptyCell && state().entities.includes(target) && target.hp > 0)
+      if (spell.id === 'clay-ball' || (!spell.requiresEmptyCell && state().entities.includes(target) && target.hp > 0)
         || (spell.requiresEmptyCell && !blockedLanding)) {
         window.applySpellEffect(spell, target.position, caster, window.spellDeps);
         window.removeDefeatedEntities();
@@ -399,6 +495,20 @@
     } else if (window.Fog?.hidden(caster)) {
       // Do not trace a projectile or a movement animation back to a concealed unit.
       setTimeout(finish, 100);
+    } else if (caster.type === 'dwarf-mage') {
+      const release = () => {
+        if (!current(caster, version)) return;
+        if (spell.id === 'clay-ball') {
+          window.playElementalCast({caster, spell, target: target.position, finishCast: finish});
+        } else {
+          if (spell.isElementalShield) window.playElementalShieldAnimation(cell, spell);
+          else window.playStateAnimation(cell, spell.stateId);
+          finish();
+        }
+      };
+      if (!window.playCreatureAttack?.(caster, target.position, release)) release();
+    } else if (spell.id === 'dwarf-hammer' || spell.id === 'ooze-strike') {
+      if (!window.playCreatureAttack?.(caster, target.position, finish)) finish();
     } else if (spell.id === 'burning-hands') {
       window.playBurningHandsAnimation(state().cells[caster.position.y * state().SIZE + caster.position.x], {
         x: target.position.x - caster.position.x, y: target.position.y - caster.position.y

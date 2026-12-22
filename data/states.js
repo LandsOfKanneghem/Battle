@@ -185,6 +185,13 @@ const FEAR = {
 };
 const stateTypes = new Map([[POLYMORPH_BAT.id, POLYMORPH_BAT], [FEAR.id, FEAR], [PHOTOPHOBIA.id, PHOTOPHOBIA], [SHADOW_INVISIBILITY.id, SHADOW_INVISIBILITY], [FLIGHT.id, FLIGHT], [DISARMED.id, DISARMED], [MAIMED.id, MAIMED], [WEAK_POISON.id, WEAK_POISON], [INVISIBILITY.id, INVISIBILITY], [SHARP_SHELL.id, SHARP_SHELL], [OLD_AGE.id, OLD_AGE], [LEVITATION.id, LEVITATION], [WATER_ENTITY.id, WATER_ENTITY], [SPEED.id, SPEED], [SLOWNESS.id, SLOWNESS], [FREEZE.id, FREEZE], [BURNING.id, BURNING], [WET.id, WET], [HEAVY.id, HEAVY], [LIGHT.id, LIGHT], [CHILL.id, CHILL], [ADRENALINE.id, ADRENALINE], [ADRENALINE_CRASH.id, ADRENALINE_CRASH], [WEAKNESS.id, WEAKNESS], [EXHAUSTION.id, EXHAUSTION], [VIGOR.id, VIGOR], [BLEEDING.id, BLEEDING]]);
 
+stateTypes.set('poison-entity', {
+  id: 'poison-entity', name: 'Ядовитая сущность', description: 'Иммунитет к урону ядом и Слабому яду.',
+  permanent: true, innate: true, unremovable: true, duration: 0, mpBonus: 0, initiativeBonus: 0,
+  overrides: [], neutralizes: [], blocks: ['weak-poison'],
+  icon: '<svg viewBox="0 0 64 64"><image href="assets/homm2/states/state-poison-entity.png" width="64" height="64"/></svg>'
+});
+
 stateTypes.set('fire-entity', {
   id: 'fire-entity', name: 'Огненная сущность', description: 'Иммунитет к урону огнём.',
   permanent: true, innate: true, unremovable: true, duration: 0, mpBonus: 0, initiativeBonus: 0,

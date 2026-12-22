@@ -204,7 +204,7 @@
         if (damage > 0 && spell.abilityType === 'weapon-strike' && !spell.isShot && active(target, 'sharp-shell')) {
           hurt({ damage: 3, damageType: 'physical' }, actor);
         }
-        if (spell.stateId === 'weak-poison' && target.hp > 0 && !active(target, 'spirit') && !active(target, 'weak-poison')) {
+        if (spell.stateId === 'weak-poison' && target.hp > 0 && !active(target, 'spirit') && !active(target, 'poison-entity') && !active(target, 'weak-poison')) {
           target.states.push({ id: 'weak-poison', duration: window.getSpellDuration(spell, actor) });
         }
         hit.probability *= probability * blockProbability;

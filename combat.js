@@ -557,6 +557,7 @@ window.getStoneEnchantment = function(spell, caster) {
 window.isDamageImmune = (entity, type) => !!entity && (
   (type === 'water' && window.hasActiveState(entity, 'water-entity'))
   || (type === 'fire' && window.hasActiveState(entity, 'fire-entity'))
+  || (type === 'poison' && window.hasActiveState(entity, 'poison-entity'))
 );
 
 window.damageBreakdown = function(spell, entity, attacker = null, detailed = false,

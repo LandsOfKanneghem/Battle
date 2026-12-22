@@ -54,7 +54,7 @@ window.clearGridLine = function(from, to, blocked) {
 };
 
 window.checkLOS = function(from, to, ignoredEntityId = null, entities = window.gameState.entities) {
-  if (window.Fog?.obscures(from, to)) return false;
+  if (window.Fog?.blocksLOS(from, to)) return false;
   function blocked(cx, cy) {
     const key = `${cx},${cy}`;
     if (window.gameState.obstacles.has(key) || window.gameState.terrain.get(key) === 'void') return true;

@@ -107,7 +107,7 @@ SPELL_SCHOOLS.air = [{
   svg: '<svg viewBox="0 0 64 64" aria-hidden="true"><image href="assets/homm2/spells/spell-static-charge.png?v=2" width="64" height="64"/></svg>'
 }, {
   id: 'fog', name: 'Туман', abilityType: 'spell', level: 2, magicSchool: 'air',
-  description: 'Создаёт Туман, перекрывающий обзор. Снаружи не видно противников в Тумане. Изнутри видны только соседние клетки по вертикали и горизонтали. Циклон рассеивает Туман.',
+  description: 'Создаёт Туман. Снаружи видно сквозь Туман, но противники внутри него скрыты. Изнутри видны только соседние клетки по вертикали и горизонтали. Циклон рассеивает Туман.',
   effectDescription: 'Без LOS можно колдовать по области, но нельзя выбрать скрытую Туманом цель.',
   durationBase: 2, durationPerInt: 0, apCost: 3, maxCooldown: 4, maxUsesPerTurn: 1,
   minRange: 0, range: 5, modifiable: false, noLOS: true,

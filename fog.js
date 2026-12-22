@@ -2,13 +2,16 @@
 window.Fog = (() => {
   const state = window.gameState;
   const tiles = new Map();
-  let observer, canvas, timer;
+  let observer, canvas, timer, shadedFrom;
   const has = p => tiles.has(state.keyOf(p));
+
+  // From outside, the cloud conceals its occupants but never intercepts a sight line.
+  const beyondNeighbour = (from, to) => Math.abs(from.x - to.x) + Math.abs(from.y - to.y) > 1;
+  const blocksLOS = (from, to) => has(from) && beyondNeighbour(from, to);
 
   function obscures(from, to) {
     if (!tiles.size || !from || !to) return false;
-    if (has(from)) return Math.abs(from.x - to.x) + Math.abs(from.y - to.y) > 1;
-    return !window.clearGridLine(from, to, (x, y) => tiles.has(`${x},${y}`));
+    return has(from) ? beyondNeighbour(from, to) : has(to);
   }
 
   // Never borrow an ally's sight. During automatic turns keep the last player's view.
@@ -35,12 +38,33 @@ window.Fog = (() => {
   // A single canvas samples the same moving cloud banks across tile boundaries.
   const scale = 16;
   const palette = ['#688da6a8', '#88aabaa8', '#a6c8d8b8', '#c4e2ebcc', '#e3f7ffd9', '#f4ffffed'];
-  function draw() {
+  function observerTile() {
+    const point = playerView()?.position;
+    return point && tiles.get(state.keyOf(point));
+  }
+
+  function syncView() {
+    const tile = observerTile();
+    if (canvas && tile !== shadedFrom) draw(tile);
+  }
+
+  function draw(tile = observerTile()) {
     const ctx = canvas.getContext('2d');
     const t = performance.now() / 1200;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
+    // Keep this purely visual: shadow invisibility still uses the map's real light.
+    shadedFrom = tile;
+    if (tile) {
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = 'rgba(2, 5, 12, 0.83)';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      // The four visible neighbours can extend beyond the edge of the cloud.
+      ctx.clearRect((tile.x - 1) * scale, tile.y * scale, 3 * scale, scale);
+      ctx.clearRect(tile.x * scale, (tile.y - 1) * scale, scale, 3 * scale);
+    }
     for (const {x, y, edges} of tiles.values()) {
       const left = x * scale, top = y * scale;
+      if (tile) ctx.clearRect(left, top, scale, scale);
       for (let j = 0; j < scale; j++) {
         const v = top + j;
         const drift = 2 * t + 2 * Math.cos(v * .1 + t);
@@ -67,6 +91,7 @@ window.Fog = (() => {
       clearInterval(timer);
       canvas?.remove();
       canvas = null;
+      shadedFrom = undefined;
       return;
     }
     for (const tile of tiles.values()) {
@@ -121,5 +146,5 @@ window.Fog = (() => {
     refresh();
   }
   const remaining = key => tiles.has(key) ? Math.max(...tiles.get(key).turns.values()) : 0;
-  return { has, obscures, hidden, concealsCell, playerView, create, tick, disperse, reset, remaining };
+  return { has, blocksLOS, obscures, hidden, concealsCell, playerView, syncView, create, tick, disperse, reset, remaining };
 })();

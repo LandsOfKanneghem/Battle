@@ -575,7 +575,7 @@ window.showDefeatOverlay = function() {
 };
 
 window.updatePanel = function() {
-  window.Fog?.playerView();
+  window.Fog?.syncView();
   window.turnQueue.sync();
   window.renderNextRoundQueue();
   // Завершение ранее начатого каста может сбросить isCasting; экран поражения сохраняет блокировку.

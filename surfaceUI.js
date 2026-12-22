@@ -54,7 +54,7 @@ window.SurfaceUI = (() => {
     if (fogTurns) {
       const layer = append(tooltip, 'section', '');
       append(layer, 'strong', 'Туман');
-      append(layer, 'p', 'Перекрывает обзор. Изнутри видны только соседние клетки по вертикали и горизонтали.');
+      append(layer, 'p', 'Снаружи видно сквозь Туман, но противники внутри него скрыты. Изнутри видны только соседние клетки по вертикали и горизонтали.');
       append(layer, 'div', 'Длительность: ' + window.spellTurnLabel(fogTurns), 'cell-duration');
     }
     if (!tooltip.isConnected) document.body.appendChild(tooltip);

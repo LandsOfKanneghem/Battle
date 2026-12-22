@@ -11,7 +11,7 @@ SPELL_SCHOOLS.air = [{
   id: 'water-walk', name: 'Хождение по воде', abilityType: 'spell', level: 2, magicSchool: 'air',
   description: 'Накладывает Левитацию на союзную цель.',
   stateId: 'levitation', durationBase: 1, durationPerInt: 0, stackable: false,
-  apCost: 4, maxUsesPerTurn: 1, maxCooldown: 4,
+  apCost: 3, maxUsesPerTurn: 1, maxCooldown: 4,
   range: 0, minRange: 0, modifiable: false, noLOS: false, isAOE: false, aoeSize: 1,
   target: 'ally',
   effectDescription: 'Левитация',

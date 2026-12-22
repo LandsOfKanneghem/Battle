@@ -211,10 +211,10 @@ window.applySpellEffect = function(spell, target, caster, deps, sparkTargets = n
     }
     return;
   }
-  if (spell.costsChill || ['static-charge', 'armor-corrosion'].includes(spell.id)) {
+  if (spell.costsChill || spell.requiresIce || ['static-charge', 'armor-corrosion'].includes(spell.id)) {
     if (!directTarget || (isAlly(directTarget) === isAlly(caster)) !== (spell.target === 'ally')) return;
+    if (spell.requiresIce && !window.Surfaces.onIce(directTarget)) return;
     if (spell.costsChill) {
-      if (spell.requiresIce && !window.Surfaces.onIce(directTarget)) return;
       const stack = window.shortestChill(directTarget);
       if (!stack) return;
       directTarget.states = directTarget.states.filter(s => s !== stack);

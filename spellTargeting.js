@@ -172,7 +172,7 @@ window.canTarget = function(target, spell) {
       && state.isAlly(unit) !== state.isAlly(caster) && !state.isHiddenFrom(unit, caster)
       && state.keyOf(unit.position) === state.keyOf(target));
   }
-  if (spell?.id === 'armor-corrosion' || spell?.costsChill) {
+  if (spell?.id === 'armor-corrosion' || spell?.costsChill || spell?.requiresIce) {
     const state = window.gameState, caster = state.activeEntity();
     return window.inSpellReach(target, spell) && state.entities.some(unit => unit.hp > 0
       && state.isAlly(unit) !== state.isAlly(caster) && !state.isHiddenFrom(unit, caster)

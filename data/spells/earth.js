@@ -85,7 +85,7 @@ SPELL_SCHOOLS.earth = [{
   description: 'Превращает в выбранной области Водную, Ледяную и Ядовитую поверхности в Грязевую поверхность.',
   surfaceAction: 'convert-to-mire', surfaceOnly: true,
   durationBase: 2, durationPerInt: 0, stackable: false,
-  apCost: 4, maxCooldown: 4, maxUsesPerTurn: 1,
+  apCost: 2, maxCooldown: 3, maxUsesPerTurn: 1,
   minRange: 0, range: 6, modifiable: false, noLOS: true,
   target: 'none', isAOE: true, aoeSize: 3, canCastOnAnyCell: true,
   iconPath: 'assets/homm2/spells/spell-turn-to-mud.png',

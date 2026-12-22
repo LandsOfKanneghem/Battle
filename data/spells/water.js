@@ -92,7 +92,7 @@ SPELL_SCHOOLS.water = [{
   id: 'ice-armor', name: 'Ледяная броня', abilityType: 'spell', level: 2, magicSchool: 'water',
   description: 'Повышает сопротивление союзника физическому урону и воде. При попадании в ближнем бою враг получает 1 стак Охлаждения на 2 хода.',
   apCost: 3, maxCooldown: 2, maxUsesPerTurn: 1, durationBase: 3, durationPerInt: 0, stackable: false,
-  range: 4, minRange: 1, modifiable: true, noLOS: false, target: 'ally', isShot: false, isAOE: false, aoeSize: 1,
+  range: 4, minRange: 0, modifiable: true, noLOS: false, target: 'ally', isShot: false, isAOE: false, aoeSize: 1,
   shieldAmount: 2, effectValuePerLvl: 0.25, chillDuration: 2,
   iconPath: 'assets/homm2/spells/spell-ice-armor.png',
   svg: '<svg viewBox="0 0 64 64"><image href="assets/homm2/spells/spell-ice-armor.png" width="64" height="64"/></svg>'
@@ -107,7 +107,7 @@ SPELL_SCHOOLS.water = [{
 }, {
   id: 'frozen-ground', name: 'Стылая земля', abilityType: 'spell', level: 2, magicSchool: 'water',
   description: 'Накладывает на оппонента Примерзание, пока он стоит на Ледяной поверхности.',
-  stateId: 'icebound', effectDescription: 'Примерзание', costsChill: true, requiresIce: true,
+  stateId: 'icebound', effectDescription: 'Примерзание', requiresIce: true,
   apCost: 3, maxCooldown: 3, maxUsesPerTurn: 1, durationBase: 1, durationPerInt: 0.025, stackable: false,
   range: 4, minRange: 1, modifiable: false, noLOS: true, target: 'enemy', isShot: false, isAOE: false, aoeSize: 1,
   iconPath: 'assets/homm2/spells/spell-frozen-ground.png',

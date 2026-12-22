@@ -68,7 +68,12 @@ window.rebuildEquipmentSpells = function(entity) {
     }
     return resolved.get(id);
   }
-  entity.spellPages = pages.map(page => page.map(resolveSlot));
+  const hero = window.HeroSkillRules.isHero(entity);
+  const prepared = hero ? window.MapSpellBook.allocate(entity, pages, byId).prepared : pages;
+  entity.spellPages = prepared.map(page => page.map(resolveSlot));
+  if (hero && !custom) {
+    while (entity.spellPages.length > 1 && !entity.spellPages.at(-1).some(Boolean)) entity.spellPages.pop();
+  }
   // Maneuvers still use the equipped attack even if the player removed its shortcut.
   if (custom && weapon) resolveSlot('weapon-attack');
   entity.availableSpells = [...resolved.values()].filter(Boolean);

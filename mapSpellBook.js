@@ -49,7 +49,41 @@
     if (spell.isMaimingStrike || spell.isCharge) return !!hero.Equipment.rightHand?.attack;
     return true;
   }
-  const api = Object.freeze({ read, defaults, available, blank, pageSize });
+  const limits = [8, 6, 4, 0];
+  const schoolLimits = [2, 2, 2, 1];
+
+  function schoolSlots(hero, magicSchool) {
+    return schoolLimits.map((capacity, i) => ({
+      used: 0,
+      capacity: root.HeroSkillRules.canUseSpell(hero, {magicSchool, level: i + 1}) ? capacity : 0
+    }));
+  }
+
+  // Slot ownership is derived from the entire book, never stored on a page.
+  function allocate(hero, pages, byId) {
+    const shared = limits.map(capacity => ({used: 0, capacity}));
+    const schools = new Map();
+    const overflow = new Set();
+    const prepared = pages.map(page => page.map(id => {
+      const spell = byId.get(id);
+      // Warfare strikes count by school, even though their action type is weapon-strike.
+      if (!spell?.magicSchool || !spell.level || spell.scrollCast) return id;
+      if (!root.HeroSkillRules.canUseSpell(hero, spell)) return null;
+      const {magicSchool, level} = spell;
+      if (!schools.has(magicSchool)) schools.set(magicSchool, schoolSlots(hero, magicSchool));
+      const local = schools.get(magicSchool)[level - 1];
+      const slot = local && local.used < local.capacity ? local : shared[level - 1];
+      if (!slot || slot.used >= slot.capacity) {
+        overflow.add(id);
+        return null;
+      }
+      slot.used++;
+      return id;
+    }));
+    return {prepared, shared, schools, overflow};
+  }
+
+  const api = Object.freeze({ allocate, schoolSlots, read, defaults, available, blank, pageSize });
   if (node) module.exports = api;
   else root.MapSpellBook = api;
 })(typeof window === 'undefined' ? globalThis : window);

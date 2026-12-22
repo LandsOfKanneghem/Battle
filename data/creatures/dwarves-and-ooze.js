@@ -32,7 +32,7 @@
 
   register('poison-ooze', {
     name: 'Ядовитая слизь', level: 2, baseHP: 14, hpPerLevel: 5, baseWP: 0, wpPerLevel: 0,
-    baseMP: 3, basePhysical: 1, baseFire: -2, innateStates: ['poison-entity'],
+    baseMP: 3, basePhysical: 1, baseFire: -2, innateStates: ['poison-entity', 'all-around-vision'],
     attributes: {vit: 2, str: 1, att: 1, int: 0, wis: 0, cha: 0, luc: 0}
   }, [{
     ...templates['giant-toad'].spells.find(s => s.id === 'poison-bite'),

@@ -227,7 +227,8 @@ stateTypes.set('spirit', {
   id: 'spirit', name: 'Дух', permanent: true, innate: true, unremovable: true, duration: 0,
   description: 'Существо имеет бонус к уклонению 50% и не имеет Очков Воли. Заклинания, отнимающие Очки Воли, отнимают у Духов эквивалентное количество Очков Здоровья. Иммунитет к любым неврождённым состояниям.',
   evaBonus: 50, mpBonus: 0, initiativeBonus: 0, overrides: [], neutralizes: [], blocks: [],
-  icon: '<svg viewBox="0 0 64 64"><image href="assets/homm2/portraits/portrait-ghost-monk.png" width="64" height="64"/></svg>'
+  iconPath: 'assets/homm2/states/state-spirit.png',
+  icon: '<svg viewBox="0 0 64 64"><image href="assets/homm2/states/state-spirit.png" width="64" height="64"/></svg>'
 });
 
 stateTypes.set('all-around-vision', {

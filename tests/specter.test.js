@@ -29,7 +29,7 @@ function setup(){
 }
 test('Specter copies Shadow stats and owns independent abilities and animation data',()=>{
  const {ctx,actor,gaze}=setup();const shadow=ctx.createCreature('shadow',{x:1,y:1});
- for(const key of ['level','maxHP','maxWP','maxAP','maxMP','maxHitCount','maxSpellCasts'])assert.equal(actor[key],shadow[key],key);
+ for(const key of ['level','maxHP','maxAP','maxMP','maxHitCount','maxSpellCasts'])assert.equal(actor[key],shadow[key],key);
  assert.equal(JSON.stringify(actor.attributes),JSON.stringify(shadow.attributes));assert.equal(actor.availableSpells.length,3);
  for(let i=0;i<2;i++){assert.notEqual(actor.availableSpells[i],shadow.availableSpells[i]);assert.equal(actor.availableSpells[i].id,shadow.availableSpells[i].id);}
  assert.equal(gaze.damageType,'will');assert.equal(gaze.apCost,3);assert.equal(gaze.maxUsesPerTurn,1);assert.equal(gaze.maxCooldown,0);
@@ -92,4 +92,22 @@ test('AI never gazes at an already feared target, including when every target is
 test('AI can move into a killing position before considering gaze',()=>{
  const h=setup();h.hide();h.actor.mp=1;h.a.position={x:10,y:5};h.a.hp=8;h.b.wp=1;
  const plan=h.ctx.planAIAction(h.actor);assert.equal(plan.kind,'move');
+});
+
+test('Spirits resist temporary states and take will damage as HP damage', () => {
+  const {ctx, actor, gaze, hide} = setup();
+  for (const type of ['specter', 'ghost-monk', 'vision']) {
+    const unit = ctx.createCreature(type, {x: 4, y: 5});
+    assert.equal(unit.maxWP, 0);
+    assert.equal(unit.wp, 0);
+    assert.ok(ctx.hasActiveState(unit, 'spirit'));
+    assert.ok(ctx.getEffectiveStat(unit, 'eva') >= 50);
+    assert.equal(ctx.applyState(unit, {id:'fear', duration:1, casterId:actor.id}), false);
+    const hp = unit.hp;
+    ctx.applyDamage({...gaze, damage:9}, unit, actor);
+    assert.equal(unit.hp, hp - 9);
+    assert.equal(unit.wp, 0);
+  }
+  hide();
+  assert.ok(ctx.hasActiveState(actor, 'shadow-invisibility'));
 });

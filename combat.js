@@ -73,6 +73,10 @@ window.recalculateStateStats = function(entity) {
   if (hpDelta !== 0 && entity.hp > 0) {
     entity.hp = Math.max(0, entity.hp + hpDelta);
   }
+  if (hasActiveState(entity, 'spirit')) {
+    entity.wp = entity.maxWP = 0;
+    return;
+  }
   const oldMaxWP = entity.maxWP;
   entity.maxWP = entity.baseWP + entity.wpPerLevel * (entity.level + window.getEffectiveStat(entity, 'cha')) + window.getEquipmentBonus(entity,'maxWP');
   const wpDelta = entity.maxWP - oldMaxWP;
@@ -106,11 +110,17 @@ function removeLatestStack(entity, stateId) {
   entity.states = entity.states.filter(state => state !== latest);
 }
 
+function spiritBlocksState(entity, id, casterId, innate = stateTypes.get(id)?.innate) {
+  if (innate || !hasActiveState(entity, 'spirit')) return false;
+  // «Уйти в тень» самого Спектра остаётся доступным.
+  return !(entity.type === 'specter' && id === 'shadow-invisibility' && casterId === entity.id);
+}
+
 window.applyState = function(entity, stateOrId, duration, casterName) {
   // Поддерживаем объект состояния; форма с id удобна для ручной отладки.
   const input = typeof stateOrId === 'string' ? { id: stateOrId, duration, casterName } : stateOrId;
   const template = stateTypes.get(input.id);
-  if (!template) return false;
+  if (!template || spiritBlocksState(entity, input.id, input.casterId, input.innate ?? template.innate)) return false;
   const stateDuration = input.duration ?? template.duration;
   // Подавленные состояния не дают иммунитетов через blocks.
   if (entity.states.some(state => !state.suppressed && (state.blocks ?? []).includes(input.id))) return false;
@@ -313,6 +323,7 @@ window.removeCasterEffects = function(casterId) {
 };
 
 window.applySpellOnEntity = function(entity, spellOnMe) {
+  if (spellOnMe.stateId && spiritBlocksState(entity, spellOnMe.stateId, spellOnMe.casterId)) return;
   if (spellOnMe.stateId === 'light' && blocksWeightlessness(entity)) return;
   const hadMpBonus = (entity.mpBonuses ?? []).some(bonus => bonus.turnsLeft > 0);
   // Каждый наложенный бафф имеет собственный срок и источник.
@@ -579,7 +590,7 @@ window.damageBreakdown = function(spell, entity, attacker = null, detailed = fal
     const blocked = isMagicalDamage(part.damageType) ? Math.min(remainingES, afterResistance) : 0;
     remainingES -= blocked;
     absorbed += blocked;
-    if (part.damageType === 'will') wpDamage += afterResistance - blocked;
+    if (part.damageType === 'will' && !hasActiveState(entity, 'spirit')) wpDamage += afterResistance - blocked;
     else hpDamage += afterResistance - blocked;
     contributions.push({ amount: afterResistance - blocked, rawDamage: part.damage,
       resistance: Math.min(damageAfterBlock, resistance), absorbed: blocked, blockReduction,
@@ -666,7 +677,9 @@ window.applyDamage = function(spell, entity, attacker = null) {
 
 window.getRawHitChance = function(spell, caster, target) {
   const exposed = window.isExposedAttack(spell, caster, target);
-  const evasion = exposed ? (target.baseEVA ?? 0) : getEffectiveStat(target, 'eva');
+  const evasion = exposed ? (target.baseEVA ?? 0) + (target.states ?? [])
+    .reduce((sum, state) => sum + (state.innate && !state.suppressed ? state.evaBonus ?? 0 : 0), 0)
+    : getEffectiveStat(target, 'eva');
   // База принадлежит атаке; ATT и бонусы действуют на оружие и выстрелы.
   const negativeLuck = Math.max(0, -getEffectiveStat(caster, 'luc'));
   return (spell.baseAccuracy ?? 0) + (spell.maneuverAccuracy ?? window.Maneuvers?.accuracy(caster,spell) ?? 0)

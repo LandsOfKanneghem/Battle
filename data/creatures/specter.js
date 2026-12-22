@@ -17,7 +17,7 @@
   };
   window.CREATURE_TEMPLATES.specter = {
     ...base, name: 'Спектр', type: 'specter', ai: 'specter', attributes: { ...base.attributes },
-    innateStates: [...base.innateStates],
+    innateStates: [...base.innateStates, 'spirit'],
     appearance: {
       ...base.appearance,
       sprite: 'assets/map-editor/mobs/specter-clean.png', portrait: 'assets/homm2/portraits/portrait-specter.png',

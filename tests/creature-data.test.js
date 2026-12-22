@@ -15,7 +15,8 @@ test('Ghost Monk has Shadow stats and its own renamed spectral strike', () => {
     if (typeof value === 'number') assert.equal(ctx.CREATURE_TEMPLATES['ghost-monk'][key], value, key);
   }
   assert.deepEqual(JSON.parse(JSON.stringify(ghost.attributes)), JSON.parse(JSON.stringify(shadow.attributes)));
-  for (const key of ['maxHP', 'maxWP', 'maxAP', 'maxMP', 'maxHitCount', 'maxSpellCasts']) assert.equal(ghost[key], shadow[key], key);
+  for (const key of ['maxHP', 'maxAP', 'maxMP', 'maxHitCount', 'maxSpellCasts']) assert.equal(ghost[key], shadow[key], key);
+  assert.equal(ghost.maxWP, 0);
   assert.equal(ghost.availableSpells.length, 1);
   const strike = ghost.availableSpells[0], original = shadow.availableSpells.find(s => s.id === 'spectral-strike');
   assert.equal(strike.name, 'Призрачный удар');
@@ -635,9 +636,10 @@ test('Vision copies Zombie stats, owns a physical melee grasp and disappears wit
     if (typeof value === 'number') assert.equal(template[key], value, key);
   }
   assert.deepEqual(JSON.parse(JSON.stringify(vision.attributes)), JSON.parse(JSON.stringify(zombie.attributes)));
-  for (const key of ['level', 'maxHP', 'maxWP', 'maxAP', 'maxMP', 'maxHitCount', 'maxSpellCasts']) {
+  for (const key of ['level', 'maxHP', 'maxAP', 'maxMP', 'maxHitCount', 'maxSpellCasts']) {
     assert.equal(vision[key], zombie[key], key);
   }
+  assert.equal(vision.maxWP, 0);
   assert.equal(vision.name, 'Видение');
   assert.equal(vision.availableSpells.length, 1);
   const grasp = vision.availableSpells[0], bite = zombie.availableSpells[0];
@@ -645,7 +647,7 @@ test('Vision copies Zombie stats, owns a physical melee grasp and disappears wit
   for (const key of ['abilityType', 'damageBase', 'damagePerStr', 'damageType', 'baseAccuracy',
     'baseCritChance', 'range', 'minRange', 'apCost', 'maxUsesPerTurn']) assert.equal(grasp[key], bite[key], key);
   assert.equal(grasp.abilityType, 'weapon-strike'); assert.equal(grasp.stateId, undefined);
-  assert.equal(grasp.bleedChance, undefined); assert.equal(vision.states.length, 0);
+  assert.equal(grasp.bleedChance, undefined); assert.ok(vision.states.some(s => s.id === 'spirit'));
   assert.notEqual(grasp, bite); assert.notEqual(grasp, other.availableSpells[0]);
   grasp.usesThisTurn = 1;
   assert.equal(other.availableSpells[0].usesThisTurn, 0);

@@ -150,7 +150,7 @@ const SHADOW_INVISIBILITY = {
   iconPath: 'assets/homm2/spells/spell-turn-invisible.png'
 };
 const PHOTOPHOBIA = {
-  id: 'photophobia', name: 'Светобоязнь', duration: 0, mpBonus: 0, initiativeBonus: 0,
+  id: 'photophobia', name: 'Спектральная сущность', duration: 0, mpBonus: 0, initiativeBonus: 0,
   description: 'Существо получает в 1,5 раза больше урона от Света. При яркости клетки ниже 100% получает +50% к процентному уклонению; на свету этот бонус не действует.',
   casterName: '', suppressed: false, overrides: [], neutralizes: [], blocks: [],
   permanent: true, unremovable: true, innate: false,
@@ -221,6 +221,13 @@ stateTypes.set('rooted', {
   description: 'Цель не может тратить ОП, перемещаться или быть перемещённой.',
   duration: 0, mpBonus: 0, initiativeBonus: 0, suppressed: false, overrides: [], neutralizes: [], blocks: [],
   icon: '<svg viewBox="0 0 64 64"><image href="assets/homm2/states/state-rooted.png" width="64" height="64"/></svg>'
+});
+
+stateTypes.set('spirit', {
+  id: 'spirit', name: 'Дух', permanent: true, innate: true, unremovable: true, duration: 0,
+  description: 'Существо имеет бонус к уклонению 50% и не имеет Очков Воли. Заклинания, отнимающие Очки Воли, отнимают у Духов эквивалентное количество Очков Здоровья. Иммунитет к любым неврождённым состояниям.',
+  evaBonus: 50, mpBonus: 0, initiativeBonus: 0, overrides: [], neutralizes: [], blocks: [],
+  icon: '<svg viewBox="0 0 64 64"><image href="assets/homm2/portraits/portrait-ghost-monk.png" width="64" height="64"/></svg>'
 });
 
 stateTypes.set('all-around-vision', {

@@ -138,6 +138,7 @@ window.captureInitialStats = function(creature) {
         neutralizes: [...(overrides.neutralizes ?? templateState.neutralizes)],
         blocks: [...(overrides.blocks ?? templateState.blocks)] });
     }
+    if (creature.states.some(state => state.id === 'spirit')) creature.wp = creature.maxWP = 0;
     window.setCreatureFacing?.(creature, creature.facing);
     creature.svg.setAttribute('aria-label', creature.name);
     window.recalculateStateStats?.(creature);

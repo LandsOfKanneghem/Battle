@@ -48,7 +48,7 @@
     const count = magical ? 'spellCastCount' : 'hitCount', limit = magical ? 'maxSpellCasts' : 'maxHitCount';
     actor[count] = Math.min(actor[limit] ?? Infinity, (actor[count] ?? 0) + 1);
     const id = magical ? 'exhaustion' : 'weakness';
-    if (actor[count] >= actor[limit] && !active(actor, id) && !active(actor, 'adrenaline')
+    if (!active(actor, 'spirit') && actor[count] >= actor[limit] && !active(actor, id) && !active(actor, 'adrenaline')
       && (magical || !active(actor, 'vigor'))) {
       actor.states.push({ id, duration: 0, permanent: true, accuracyBonus: magical ? 0 : -30, sfcBonus: magical ? 30 : 0 });
     }
@@ -193,7 +193,7 @@
           actor.maxAP--;
           actor.ap--;
         }
-        if (spell.fearWPThreshold !== undefined && target.wp < spell.fearWPThreshold && target.hp > 0) {
+        if (spell.fearWPThreshold !== undefined && !active(target, 'spirit') && target.wp < spell.fearWPThreshold && target.hp > 0) {
           target.states.push({ id: 'fear', duration: window.getSpellDuration(spell, actor) });
         }
         if (spell.id === 'crushing-strike' && !window.isFrozen(target)) {
@@ -204,7 +204,7 @@
         if (damage > 0 && spell.abilityType === 'weapon-strike' && !spell.isShot && active(target, 'sharp-shell')) {
           hurt({ damage: 3, damageType: 'physical' }, actor);
         }
-        if (spell.stateId === 'weak-poison' && target.hp > 0 && !active(target, 'weak-poison')) {
+        if (spell.stateId === 'weak-poison' && target.hp > 0 && !active(target, 'spirit') && !active(target, 'weak-poison')) {
           target.states.push({ id: 'weak-poison', duration: window.getSpellDuration(spell, actor) });
         }
         hit.probability *= probability * blockProbability;

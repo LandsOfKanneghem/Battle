@@ -304,7 +304,7 @@ window.showEffectPreview = function(area, spell, center = area[0]) {
         badge.textContent = `${direction}Урон: ${damage} [Крит: ${damage}]
 Попадание: ${hitChance}%
 Крит: ${critChance}%`;
-      } else badge.textContent = `-${damage}${spell.damageType === 'will' ? ' WP' : ''}`;
+      } else badge.textContent = `-${damage}${spell.damageType === 'will' && !window.hasActiveState(entity, 'spirit') ? ' WP' : ''}`;
     }
     window.gameState.cells[entity.position.y * window.gameState.SIZE + entity.position.x].appendChild(badge);
     window.gameState.effectBadges.push(badge);

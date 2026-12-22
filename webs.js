@@ -1,11 +1,12 @@
 // Each tile has an independent set of sources. A map web never expires on a turn.
 window.Webs = (() => {
   const state = window.gameState;
-  const has = (point, unit) => !!point && state.webs.has(state.keyOf(point)) && !state.isFlying(unit);
+  const has = (point, unit) => !!point && state.webs.has(state.keyOf(point)) && !state.isFlying(unit)
+    && !window.hasActiveState?.(unit, 'spirit');
   function sync(unit) {
     if (!unit || unit.hp <= 0) return;
     const rooted = unit.states.find(s => s.id === 'rooted');
-    if (has(unit.position, unit) || window.GelatinousCube?.holds(unit)) {
+    if (has(unit.position, unit) || (window.GelatinousCube?.holds(unit) && !window.hasActiveState(unit, 'spirit'))) {
       if (rooted) return;
       // Webs and engulf share a single root until the last source disappears.
       const effect = { ...stateTypes.get('rooted'), appliedOrder: ++state.effectOrder };

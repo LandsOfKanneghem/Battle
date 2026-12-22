@@ -164,7 +164,7 @@ test('Light vulnerability shows its multiplier before ES and integer rounding', 
   const { log, wolf, lines } = setup();
   log.damage(wolf, 6, 4, false, [{ amount: 6, rawDamage: 9, resistance: 2,
     receivedMultiplier: 1.5, absorbed: 4, damageType: 'light', kind: 'base' }]);
-  assert(lines().at(-1).includes('⌊(9 - 2) × 1,5⌋ [Светобоязнь] - 4 [ES]'));
+  assert(lines().at(-1).includes('⌊(9 - 2) × 1,5⌋ [Спектральная сущность] - 4 [ES]'));
 });
 
 test('block logs distinguish blocked physical damage from armor and elemental modifiers',()=>{

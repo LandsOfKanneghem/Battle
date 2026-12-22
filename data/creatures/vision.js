@@ -8,6 +8,7 @@
     svg: '<svg viewBox="0 0 64 64" aria-hidden="true"><image href="assets/homm2/spells/spell-maiming-strike.png" width="64" height="64"/></svg>'};
   window.CREATURE_TEMPLATES.vision = {
     ...base, name: 'Видение', type: 'vision', ai: 'vision', attributes: {...base.attributes},
+    innateStates: [...(base.innateStates ?? []), 'spirit'],
     appearance: {
       ...base.appearance, sprite: 'assets/map-editor/mobs/vision.png',
       portrait: 'assets/homm2/portraits/portrait-vision.png',

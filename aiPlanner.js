@@ -86,7 +86,7 @@
       for (const [dx, dy] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) {
         const point = { x: node.point.x + dx, y: node.point.y + dy };
         if (!traversable(point, world)) continue;
-        const step = world.map.stepCost(node.point, point, actor, occupants(world)), water = !landing(point, world);
+        const step = world.map.stepCost(node.point, point, actor, occupants(world), node.facing), water = !landing(point, world);
         if (node.cost + step > actor.mp) continue;
         let slide = window.Surfaces?.slide(actor, node.point, point, p => landing(p, world));
         if (slide && runeAt(point, world, node.snapshot ?? actor)) slide = null;
@@ -94,7 +94,7 @@
         const commands = node.commands.slice(), last = commands.at(-1);
         if (last?.kind === 'move') commands[commands.length - 1] = { kind: 'move', path: [...last.path, ...steps] };
         else commands.push({ kind: 'move', path: steps });
-        add({ ...node, point: slide || point, cost: node.cost + step, water: water ? node.water + step : 0, commands });
+        add({ ...node, point: slide || point, facing: window.directionTo(node.point, point), cost: node.cost + step, water: water ? node.water + step : 0, commands });
       }
       if (node.jump || !landing(node.point, world)) continue;
       for (const jump of jumps) {
@@ -104,7 +104,7 @@
             const point = { x, y }, d = distance(point, node.point);
             if (d < (jump.minRange ?? 1) || d > range || !free(point, world) || !land(point, world)
               || (!jump.noLOS && !los(node.point, point, world))) continue;
-            add({ point, cost: node.cost, water: 0, jump, snapshot: node.snapshot,
+            add({ point, facing: window.directionTo(node.point, point), cost: node.cost, water: 0, jump, snapshot: node.snapshot,
               commands: [...node.commands, { kind: 'jump', spellId: jump.id, point }] });
           }
         }
@@ -115,6 +115,7 @@
   function relocate(world, commands) {
     const next = copy(world);
     function arrive(point) {
+      next.actor.facing = window.directionTo(next.actor.position, point, next.actor.facing);
       next.actor = window.Surfaces?.previewPoison(next.actor, point) ?? next.actor;
       const after = runeAt(point, next);
       if (after) next.actor = after.position === point ? after : window.Surfaces?.previewPoison(after, after.position) ?? after;
@@ -175,7 +176,7 @@
     }
     world = attempt;
     const probability = spell.isShot || spell.abilityType === 'weapon-strike'
-      ? window.getHitChance(spell, world.actor, world.target) / 100 : 1;
+      ? window.getHitChance(spell, world.actor, world.target, occupants(world)) / 100 : 1;
     if (probability < 1) outcomes.push({ ...copy(world), probability: world.probability * (1 - probability) });
     if (probability > 0) {
       const blockChance = window.getBlockChance(spell, world.actor, world.target) / 100;

@@ -9,6 +9,7 @@ window.gameState.isAlly ??= entity => entity.isSummon === true || entity.team ==
 
 // Состояния: наложение, подавление, пересчёт характеристик и сроки источника.
 window.hasActiveState = function(entity, id) {
+  if (id === 'surrounded') return window.isSurrounded(entity);
   if (entity.tactics?.mode === 'limit' && (id === 'weakness' || id === 'exhaustion')) return false;
   return entity.states.some(state => state.id === id && !state.suppressed
     && (state.duration > 0 || state.permanent || state.innate));
@@ -122,7 +123,7 @@ window.applyState = function(entity, stateOrId, duration, casterName) {
   // Поддерживаем объект состояния; форма с id удобна для ручной отладки.
   const input = typeof stateOrId === 'string' ? { id: stateOrId, duration, casterName } : stateOrId;
   const template = stateTypes.get(input.id);
-  if (!template || window.blocksState(entity, input.id, input.casterId)) return false;
+  if (!template || template.positional || window.blocksState(entity, input.id, input.casterId)) return false;
   const stateDuration = input.duration ?? template.duration;
   // Перманентное состояние не тикает и может иметь нулевую длительность.
   const isPermanent = input.permanent ?? template.permanent;
@@ -724,11 +725,16 @@ window.applyDamage = function(spell, entity, attacker = null) {
   }
 };
 
-window.getRawHitChance = function(spell, caster, target) {
+function surroundedEvasion(unit, units) {
+  return window.isSurrounded?.(unit, units) ? stateTypes.get('surrounded').evaBonus : 0;
+}
+
+window.getRawHitChance = function(spell, caster, target, units) {
   const exposed = window.isExposedAttack(spell, caster, target);
   const evasion = exposed ? (target.baseEVA ?? 0) + (target.states ?? [])
     .reduce((sum, state) => sum + (state.innate && !state.suppressed ? state.evaBonus ?? 0 : 0), 0)
-    : getEffectiveStat(target, 'eva');
+    + surroundedEvasion(target, units)
+    : getEffectiveStat(target, 'eva', units);
   // База принадлежит атаке; ATT и бонусы действуют на оружие и выстрелы.
   const negativeLuck = Math.max(0, -getEffectiveStat(caster, 'luc'));
   return (spell.baseAccuracy ?? 0) + (spell.maneuverAccuracy ?? window.Maneuvers?.accuracy(caster,spell) ?? 0)
@@ -778,10 +784,10 @@ window.consumeGuaranteedEvasion = function(spell, caster, target) {
   return true;
 };
 
-window.getHitChance = function(spell, caster, target) {
+window.getHitChance = function(spell, caster, target, units) {
   if (window.isAlliedTonguePull(spell, caster, target)) return 100;
   if (window.canEvadeAttack(spell, caster, target) && window.getGuaranteedEvasions(target) > 0) return 0;
-  return Math.max(0, Math.min(100, window.getRawHitChance(spell, caster, target)));
+  return Math.max(0, Math.min(100, window.getRawHitChance(spell, caster, target, units)));
 };
 
 window.getCritChance = function(spell, caster, target) {
@@ -807,7 +813,7 @@ window.isFrozen = function(entity) {
 
 window.isFeared = entity => !!entity && window.hasActiveState(entity, 'fear');
 
-window.getEffectiveStat = function(entity, statName) {
+window.getEffectiveStat = function(entity, statName, units) {
   if (!entity) return 0;
   if (statName === 'es') return getCurrentES(entity);
   const valueAt = object => statName.split('.').reduce((value, key) => value?.[key], object);
@@ -842,7 +848,7 @@ window.getEffectiveStat = function(entity, statName) {
   if (statName === 'ini') return total + (entity.maxMP ?? 0) + getEffectiveStat(entity, 'cha');
   // Удача дополняет существующие модификаторы CRI и все бонусы уклонения.
   if (statName === 'cri') return total + getEffectiveStat(entity, 'luc') * 2;
-  if (statName === 'eva') return total + getEffectiveStat(entity, 'luc');
+  if (statName === 'eva') return total + getEffectiveStat(entity, 'luc') + surroundedEvasion(entity, units);
   if (statName === 'guaranteedEvasions') return total + ((window.HeroSkillRules?.fencingRank(entity) ?? 0) >= 2 ? 1 : 0);
   return total;
 };

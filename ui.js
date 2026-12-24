@@ -475,7 +475,7 @@ window.showEffectTooltip = function(icon, effect, kind = 'spell') {
   if (effect.stacks) tooltip.classList.add('stack-tooltip');
   const lines = effect.stacks ? stackTooltipLines(effect.stacks) : kind === 'maneuver' ? [effect.description] : kind === 'state'
     ? [...(effect.description === undefined ? [] : [effect.description]),
-      ...(effect.permanent ? [] : [`Длительность: ${spellTurnLabel(n)}`]),
+      ...(effect.permanent || effect.positional ? [] : [`Длительность: ${spellTurnLabel(n)}`]),
       ...(effect.innate ? ['Врождённое'] : []), ...(effect.permanent ? ['Перманентное'] : []), ...(effect.unremovable ? [effect.id === 'weakness' ? 'Неснимаемая' : 'Неснимаемое'] : [])]
     : [...(spellDescription === undefined ? [] : [spellDescription]), `Длительность: ${spellTurnLabel(n)}${effect.isSkyShot ? ' или до первого применения' : ''}`,
       ...(effect.charges ? [`Осталось зарядов: ${effect.charges}`, `Урон за заряд: ${effect.damage} воздухом`] : []),
@@ -515,7 +515,9 @@ window.renderEffectPanel = function() {
   const tactics = t ? [...t.pending,t.mode,t.reaction?.id,t.saved ? 'save' : null]
     .filter(id => id && !['gear','withdraw'].includes(id))
     .map(id => window.ManeuverCatalog.byId.get(id)) : [];
-  const key = JSON.stringify([entity.id, effects, entity.states, tactics.map(m => m.id)]);
+  const states = window.hasActiveState(entity, 'surrounded')
+    ? [...entity.states, stateTypes.get('surrounded')] : entity.states;
+  const key = JSON.stringify([entity.id, effects, states, tactics.map(m => m.id)]);
   // Не пересоздаём иконки на каждом mousemove: тултип остаётся стабильным.
   if (effectPanelKey === key) return;
   effectPanelKey = key;
@@ -526,7 +528,7 @@ window.renderEffectPanel = function() {
   stateEffects.replaceChildren();
   for (const { effect, kind } of [
     ...effects.filter(item => item.sourceId).map(effect => ({ effect, kind: 'spell' })),
-    ...groupedStates(entity.states).map(effect => ({ effect, kind: 'state' })),
+    ...groupedStates(states).map(effect => ({ effect, kind: 'state' })),
     ...tactics.map(effect => ({ effect, kind: 'maneuver' }))
   ]) {
     const icon = document.createElement('button');

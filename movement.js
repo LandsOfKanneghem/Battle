@@ -38,7 +38,8 @@ window.buildPath = function(start, target, entity = window.gameState.activeEntit
       const slide = window.Surfaces?.slide(entity, current, entry, p => window.gameState.canStop(p, entity, true));
       // Clicking an ice tile requests entry there, including its forced landing.
       const next = slide && (entry.x !== target.x || entry.y !== target.y) ? slide : entry;
-      const g = current.g + window.gameState.stepCost(current, entry, entity);
+      const facing = current.parent ? window.directionTo(current.parent, current) : entity.facing;
+      const g = current.g + window.gameState.stepCost(current, entry, entity, undefined, facing);
       const key = window.gameState.keyOf(next), previous = best.get(key);
       if (previous && previous.g <= g) continue;
       const axis = dx ? 'x' : 'y';

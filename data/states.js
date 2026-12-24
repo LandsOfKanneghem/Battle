@@ -248,10 +248,17 @@ stateTypes.set('spirit', {
   icon: '<svg viewBox="0 0 64 64"><image href="assets/homm2/states/state-spirit.png" width="64" height="64"/></svg>'
 });
 
+stateTypes.set('surrounded', {
+  id: 'surrounded', name: 'Окружен', positional: true, evaBonus: -20,
+  description: '−20% к уклонению, если перед целью и за её спиной стоит по врагу. Штраф за шаг в сторону составляет 2 ОП.',
+  overrides: [], neutralizes: [], blocks: [],
+  icon: '<svg viewBox="0 0 64 64"><image href="assets/homm2/states/state-surrounded.png" width="64" height="64"/></svg>'
+});
+
 stateTypes.set('all-around-vision', {
   id: 'all-around-vision', name: 'Круговой обзор', permanent: true, innate: true, duration: 0,
-  description: 'Защищает от атак со спины и затрудняет обход со всех четырёх сторон. Не действует при беспомощности.',
-  mpBonus: 0, initiativeBonus: 0, overrides: [], neutralizes: [], blocks: [],
+  description: 'Защищает от атак со спины и затрудняет обход со всех четырёх сторон. Не действует при беспомощности. Иммунитет к Окружению.',
+  mpBonus: 0, initiativeBonus: 0, overrides: [], neutralizes: [], blocks: ['surrounded'],
   iconPath: 'assets/homm2/states/state-all-around-vision.png?v=2',
   icon: '<svg viewBox="0 0 64 64"><image href="assets/homm2/states/state-all-around-vision.png?v=2" width="64" height="64"/></svg>'
 });

@@ -351,7 +351,8 @@
       for (const [dx, dy] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) {
         const point = { x: node.point.x + dx, y: node.point.y + dy };
         if (blocked?.has(state().keyOf(point)) || !state().canTraverse(point, entity, true)) continue;
-        const stepCost = state().stepCost(node.point, point, entity);
+        const facing = node.parent ? window.directionTo(node.parent.point, node.entry) : entity.facing;
+        const stepCost = state().stepCost(node.point, point, entity, undefined, facing);
         const cost = node.cost + stepCost;
         if (cost > limit) continue;
         const water = !state().canStop(point, entity, true);
@@ -395,7 +396,7 @@
     path.reverse();
     let cost = 0, steps = 0;
     for (let i = 0; i < path.length; i++) {
-      cost += state().stepCost(path[i-1] ?? entity.position, path[i], entity);
+      cost += state().pathStepCost(path, i, entity);
       if (cost > entity.mp) break;
       // Даже с Левитацией промежуточная остановка должна быть на суше.
       if (state().canStop(path[i], entity, true)) steps = i + 1;

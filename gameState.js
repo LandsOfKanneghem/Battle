@@ -68,8 +68,13 @@ window.gameState = {
     if (gameState.surfaces.get(gameState.keyOf(point)) !== 'mire') return base;
     return gameState.isFlying(entity) ? base : base + 1;
   },
+  pathStepCost(path, index, entity) {
+    const from = path[index - 1] ?? entity.position;
+    const facing = index ? window.directionTo(path[index - 2] ?? entity.position, from, entity.facing) : entity.facing;
+    return gameState.stepCost(from, path[index], entity, gameState.entities, facing);
+  },
   pathCost: (path, entity = gameState.activeEntity()) => window.Surfaces?.pathCost(path, entity) ?? path.reduce((cost, point, index) =>
-    cost + gameState.stepCost(path[index - 1] ?? entity.position, point, entity), 0),
+    cost + gameState.pathStepCost(path, index, entity), 0),
   isFullyLit(point) {
     return (window.BattleLighting?.at(gameState.lighting, point.x, point.y) ?? 1) >= 1;
   },
@@ -104,11 +109,10 @@ window.gameState = {
   // Before entering a non-stopping stretch, reserve enough MP to get out.
   // This also handles a hidden occupant at the planned landing cell.
   canFinishCrossing(path, entity) {
-    let cost = 0, previous = entity.position;
-    for (const point of path) {
+    let cost = 0;
+    for (const [index, point] of path.entries()) {
       if (!gameState.canTraverse(point, entity)) return false;
-      cost += gameState.stepCost(previous, point, entity);
-      previous = point;
+      cost += gameState.pathStepCost(path, index, entity);
       if (cost > entity.mp) return false;
       if (gameState.canStop(point, entity)) return true;
     }

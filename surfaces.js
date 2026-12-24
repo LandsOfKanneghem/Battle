@@ -156,11 +156,10 @@ window.Surfaces = (() => {
   }
 
   function pathCost(path, unit, paint) {
-    let spent = 0, from = unit.position;
-    for (const point of path) {
-      spent += state.stepCost(from, point, unit);
+    let spent = 0;
+    for (const [index, point] of path.entries()) {
+      spent += state.pathStepCost(path, index, unit);
       paint?.(point, spent);
-      from = point;
     }
     return spent;
   }

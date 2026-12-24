@@ -205,6 +205,9 @@ svg, svg image, #creature-portrait { image-rendering: auto; }
   background: var(--panel-frame-color); box-shadow: 0 1px #d2b77933; pointer-events: none;
 }
 .stat-column > span { min-height: 15px; }
+.stats { --stat-label-width: 3em; font-variant-numeric: tabular-nums; }
+.stat-label { display: inline-block; width: var(--stat-label-width); }
+.stats .resistance-stat { gap: calc(var(--stat-label-width) - 16px); }
 .resistance-stat svg { width: 16px; height: 16px; flex-basis: 16px; }
 button { -webkit-tap-highlight-color: transparent; }
 #action-books button, .spell-pages button, .close-effects {

@@ -617,6 +617,12 @@ window.updatePanel = function() {
   document.getElementById('character-name').textContent = displayed ? `${displayed.name} ${displayed.level} ур. ${facingArrow}` : (window.turnQueue.effect(window.gameState.activeEntityId)?.name
     ?? window.GelatinousCube?.bound.get(window.gameState.activeEntityId)?.name ?? '—');
   // Максимумы сравниваем со стартовыми; текущие AP/MP сохраняют подсветку бонуса хода.
+  function statLabel(label) {
+    const span = document.createElement('span');
+    span.className = 'stat-label';
+    span.textContent = label + ': ';
+    return span;
+  }
   for (const [stat, label, bonus] of [['hp', 'HP'], ['wp', 'WP'], ['ap', 'AP', 'bonusAP'], ['mp', 'MP', 'bonusMP']]) {
     const element = document.getElementById(stat);
     element.textContent = '';
@@ -624,41 +630,42 @@ window.updatePanel = function() {
       const maxKey = `max${label}`;
       const maxValue = stat === 'wp' ? window.getEffectiveStat(displayed, maxKey) : displayed[maxKey];
       const current = document.createElement('span');
-      current.textContent = `${label}: ${stat === 'wp' ? window.getEffectiveStat(displayed, stat) : displayed[stat]}`;
+      current.textContent = `${stat === 'wp' ? window.getEffectiveStat(displayed, stat) : displayed[stat]}`;
       if (bonus && displayed[bonus] > 0) current.style.color = '#166534';
       const maximum = document.createElement('span');
       maximum.textContent = String(maxValue);
       maximum.style.color = statColor(maxValue, maxKey) ?? '';
-      element.append(current, document.createTextNode(' / '), maximum);
+      element.append(statLabel(label), current, document.createTextNode(' / '), maximum);
       if (bonus) element.append(' (' + (displayed[stat + 'Progress'] ?? 0) + '%)');
     } else element.textContent = '—';
   }
   const attributes = displayed?.attributes;
   const writeAttribute = (id, text, color) => {
     const element = document.getElementById(id);
-    element.textContent = attributes ? text : '—';
+    if (attributes && !id.startsWith('res-')) element.replaceChildren(statLabel(id.toUpperCase()), String(text));
+    else element.textContent = attributes ? text : '—';
     // Сбрасываем прежний цвет при возврате к норме, смене цели или пустой панели.
     element.style.color = attributes ? color ?? '' : '';
   };
   for (const key of ['ra', 'vs', 'es', 'vit', 'str', 'att', 'int', 'wis', 'cha', 'luc', 'ini']) {
     const value = window.getEffectiveStat(displayed, key);
-    writeAttribute(key, `${key.toUpperCase()}: ${value}`, statColor(value, key));
+    writeAttribute(key, `${value}`, statColor(value, key));
   }
   for (const key of ['cri', 'sfc', 'eva', 'blo']) {
     const value = window.getEffectiveStat(displayed, key);
     const base = key === 'eva' ? ` / ${window.getGuaranteedEvasions(displayed)}`
       : key === 'blo' ? ` / ${window.getGuaranteedBlocks(displayed)}` : '';
-    writeAttribute(key, `${key.toUpperCase()}: ${value}%${base}`, statColor(value, key));
+    writeAttribute(key, `${value}%${base}`, statColor(value, key));
   }
   const sccEl = document.getElementById('scc');
   const spellCastCount = displayed?.spellCastCount ?? 0;
   const maxSpellCasts = displayed?.maxSpellCasts ?? 0;
-  sccEl.textContent = displayed ? `SCC: ${spellCastCount} / ${maxSpellCasts}` : '—';
+  writeAttribute('scc', `${spellCastCount} / ${maxSpellCasts}`);
   sccEl.style.color = displayed && spellCastCount >= maxSpellCasts ? '#ff4d4d' : '';
   const hcEl = document.getElementById('hc');
   const hitCount = displayed?.hitCount ?? 0;
   const maxHitCount = displayed?.maxHitCount ?? 0;
-  hcEl.textContent = displayed ? `HC: ${hitCount} / ${maxHitCount}` : '—';
+  writeAttribute('hc', `${hitCount} / ${maxHitCount}`);
   hcEl.style.color = displayed && hitCount >= maxHitCount ? '#ff4d4d' : '';
   for (const [key, label] of Object.entries({ ac: 'Броня', physical: 'Физика', fire: 'Огонь', water: 'Вода', air: 'Воздух', earth: 'Земля', mind: 'Разум', poison: 'Яд' })) {
     const id = `res-${key}`;

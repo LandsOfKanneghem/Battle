@@ -119,6 +119,7 @@ function spiritBlocksState(entity, id, casterId, innate = stateTypes.get(id)?.in
 window.applyState = function(entity, stateOrId, duration, casterName) {
   // Поддерживаем объект состояния; форма с id удобна для ручной отладки.
   const input = typeof stateOrId === 'string' ? { id: stateOrId, duration, casterName } : stateOrId;
+  if (input.id === 'weak-poison' && window.isDamageImmune(entity, 'poison')) return false;
   const template = stateTypes.get(input.id);
   if (!template || spiritBlocksState(entity, input.id, input.casterId, input.innate ?? template.innate)) return false;
   const stateDuration = input.duration ?? template.duration;
@@ -557,7 +558,7 @@ window.getStoneEnchantment = function(spell, caster) {
 window.isDamageImmune = (entity, type) => !!entity && (
   (type === 'water' && window.hasActiveState(entity, 'water-entity'))
   || (type === 'fire' && window.hasActiveState(entity, 'fire-entity'))
-  || (type === 'poison' && window.hasActiveState(entity, 'poison-entity'))
+  || (type === 'poison' && entity.type === 'poison-ooze')
 );
 
 window.damageBreakdown = function(spell, entity, attacker = null, detailed = false,
@@ -577,13 +578,14 @@ window.damageBreakdown = function(spell, entity, attacker = null, detailed = fal
   if (fireDamage) parts.push({ damage: fireDamage, damageType: 'fire', kind: 'modifier' });
   if (hasModifier) parts.push({ damage: enchantment.damage, damageType: 'earth', kind: 'modifier' });
   const contributions = [];
+  const ignoresWeaponDamage = spell.abilityType === 'weapon-strike' && hasActiveState(entity, 'amorphous');
   const defense = physicalDefense(spell, entity, attacker, block);
   let remainingES = getCurrentES(entity), absorbed = 0, hpDamage = 0, wpDamage = 0;
   for (const part of parts) {
-    const { armor, blockReduction } = part.damageType === 'physical'
+    const immune = (ignoresWeaponDamage && part.damageType === 'physical') || window.isDamageImmune(entity, part.damageType);
+    const { armor, blockReduction } = !immune && part.damageType === 'physical'
       ? defense.absorb(Math.max(0, part.damage)) : { armor: 0, blockReduction: 0 };
     const damageAfterBlock = part.damage - blockReduction;
-    const immune = window.isDamageImmune(entity, part.damageType);
     const resistance = immune ? damageAfterBlock : getEffectiveStat(entity, part.damageType) + armor;
     const receivedMultiplier = part.damageType === 'light' && hasActiveState(entity, 'photophobia') ? 1.5 : 1;
     const resisted = Math.max(0, damageAfterBlock - resistance);

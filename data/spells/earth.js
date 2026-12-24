@@ -1,7 +1,8 @@
 // Земля.
 SPELL_SCHOOLS.earth = [{
   id: 'enchant-stones', name: 'Зачаровать камни', abilityType: 'spell', level: 1, magicSchool: 'earth',
-  description: 'Зачаровывает метательные камни в руках цели, давая им дополнительный урон землей и увеличивая дальность метания.',
+  description: 'Временно зачаровывает метательные камни в руках союзника, давая им дополнительный урон землей и увеличивая дальность метания. Нельзя применить на оружие, у которого уже есть зачарование.',
+  restriction: 'действует только на союзную цель, у которой в руках есть оружие, метающее камни, без зачарования.',
   durationBase: 3, durationPerInt: 0.05, stackable: false,
   apCost: 2, maxUsesPerTurn: 1, maxCooldown: 3,
   range: 4, minRange: 0, modifiable: false, noLOS: false, isAOE: false, aoeSize: 1,

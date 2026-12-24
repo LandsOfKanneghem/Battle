@@ -150,8 +150,8 @@ const SHADOW_INVISIBILITY = {
   iconPath: 'assets/homm2/spells/spell-turn-invisible.png'
 };
 const PHOTOPHOBIA = {
-  id: 'photophobia', name: 'Спектральная сущность', duration: 0, mpBonus: 0, initiativeBonus: 0,
-  description: 'Существо получает в 1,5 раза больше урона от Света. При яркости клетки ниже 100% получает +50% к процентному уклонению; на свету этот бонус не действует.',
+  id: 'photophobia', name: 'Светобоязнь', duration: 0, mpBonus: 0, initiativeBonus: 0,
+  description: 'Существо получает в 1,5 раза больше урона от Света.',
   casterName: '', suppressed: false, overrides: [], neutralizes: [], blocks: [],
   permanent: true, unremovable: true, innate: false,
   iconPath: 'assets/homm2/spells/spell-light-flash.png',
@@ -230,10 +230,17 @@ stateTypes.set('rooted', {
   icon: '<svg viewBox="0 0 64 64"><image href="assets/homm2/states/state-rooted.png" width="64" height="64"/></svg>'
 });
 
+stateTypes.set('undead', {
+  id: 'undead', name: 'Нежить', permanent: true, innate: true, unremovable: true, duration: 0,
+  description: '', mpBonus: 0, initiativeBonus: 0, overrides: [], neutralizes: [], blocks: [],
+  iconPath: 'assets/homm2/portraits/portrait-skeleton.png',
+  icon: '<svg viewBox="0 0 64 64"><image href="assets/homm2/portraits/portrait-skeleton.png" width="64" height="64"/></svg>'
+});
+
 stateTypes.set('spirit', {
   id: 'spirit', name: 'Дух', permanent: true, innate: true, unremovable: true, duration: 0,
-  description: 'Существо имеет бонус к уклонению 50% и не имеет Очков Воли. Заклинания, отнимающие Очки Воли, отнимают у Духов эквивалентное количество Очков Здоровья. Иммунитет к любым неврождённым состояниям.',
-  evaBonus: 50, mpBonus: 0, initiativeBonus: 0, overrides: [], neutralizes: [], blocks: [],
+  description: 'Существо не имеет Очков Воли. Заклинания, отнимающие Очки Воли, отнимают у Духов эквивалентное количество Очков Здоровья. Иммунитет к любым источникам урона, кроме Света, Тьмы и Разума. Иммунитет к любым состояниям (искл.: состояния, источником которых является сам Дух).',
+  mpBonus: 0, initiativeBonus: 0, overrides: [], neutralizes: [], blocks: [],
   iconPath: 'assets/homm2/states/state-spirit.png',
   icon: '<svg viewBox="0 0 64 64"><image href="assets/homm2/states/state-spirit.png" width="64" height="64"/></svg>'
 });
@@ -296,7 +303,7 @@ const STATE_INTERACTION_NOTES = {
   invisibility: ['Горение, Кровотечение и Слабый яд продолжают наносить урон, не снимая Невидимость.'],
   'shadow-invisibility': ['Свет факелов, в том числе магического Факела, делает цель видимой без снятия состояния. В темноте невидимость восстанавливается.',
     'Горение, Кровотечение и Слабый яд продолжают наносить урон, не снимая состояние.'],
-  photophobia: ['Перманентное неснимаемое состояние. Бонус к процентному уклонению действует только при яркости клетки ниже 100%.',
+  photophobia: ['Перманентное неснимаемое состояние.',
     'Уязвимость к Свету действует при любом освещении: урон после сопротивления усиливается в 1,5 раза с округлением вниз, затем поглощается ES.'],
   maimed: ['Штраф ОП складывается со штрафом Медлительности.'],
   slowness: ['Штраф ОП складывается со штрафом Увечья.']

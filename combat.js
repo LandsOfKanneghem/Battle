@@ -110,10 +110,8 @@ function removeLatestStack(entity, stateId) {
   entity.states = entity.states.filter(state => state !== latest);
 }
 
-function spiritBlocksState(entity, id, casterId, innate = stateTypes.get(id)?.innate) {
-  if (innate || !hasActiveState(entity, 'spirit')) return false;
-  // «Уйти в тень» самого Спектра остаётся доступным.
-  return !(entity.type === 'specter' && id === 'shadow-invisibility' && casterId === entity.id);
+function spiritBlocksState(entity, casterId) {
+  return hasActiveState(entity, 'spirit') && (!casterId || casterId !== entity.id);
 }
 
 window.applyState = function(entity, stateOrId, duration, casterName) {
@@ -121,7 +119,7 @@ window.applyState = function(entity, stateOrId, duration, casterName) {
   const input = typeof stateOrId === 'string' ? { id: stateOrId, duration, casterName } : stateOrId;
   if (input.id === 'weak-poison' && window.isDamageImmune(entity, 'poison')) return false;
   const template = stateTypes.get(input.id);
-  if (!template || spiritBlocksState(entity, input.id, input.casterId, input.innate ?? template.innate)) return false;
+  if (!template || spiritBlocksState(entity, input.casterId)) return false;
   const stateDuration = input.duration ?? template.duration;
   // Подавленные состояния не дают иммунитетов через blocks.
   if (entity.states.some(state => !state.suppressed && (state.blocks ?? []).includes(input.id))) return false;
@@ -258,7 +256,17 @@ window.tickTemporaryBonuses = function(entity, casterId) {
     .filter(bonus => bonus.turnsLeft > 0);
 };
 
+function updateStoredEnchantments(casterId, remove = false) {
+  for (const item of window.gameState.backpack ?? []) {
+    const effect = item?.temporaryEnchantment;
+    if (effect && effect.casterId === casterId && (remove || --effect.duration <= 0)) {
+      delete item.temporaryEnchantment;
+    }
+  }
+}
+
 window.tickCasterEffects = function(casterId) {
+  updateStoredEnchantments(casterId);
   window.GelatinousCube?.tickSummons(casterId);
   // Общая точка отсчёта: эффекты источника на всех целях и эффекты личного хода.
   for (const target of window.gameState.entities) {
@@ -300,6 +308,7 @@ window.tickCasterEffects = function(casterId) {
 };
 
 window.removeCasterEffects = function(casterId) {
+  updateStoredEnchantments(casterId, true);
   window.Cyclones.clear(casterId);
   for (const target of window.gameState.entities) {
     if (target.isSummon && target.ownerId === casterId && target.hp > 0) {
@@ -324,7 +333,7 @@ window.removeCasterEffects = function(casterId) {
 };
 
 window.applySpellOnEntity = function(entity, spellOnMe) {
-  if (spellOnMe.stateId && spiritBlocksState(entity, spellOnMe.stateId, spellOnMe.casterId)) return;
+  if (spellOnMe.stateId && spiritBlocksState(entity, spellOnMe.casterId)) return;
   if (spellOnMe.stateId === 'light' && blocksWeightlessness(entity)) return;
   const hadMpBonus = (entity.mpBonuses ?? []).some(bonus => bonus.turnsLeft > 0);
   // Каждый наложенный бафф имеет собственный срок и источник.
@@ -530,14 +539,20 @@ function physicalDefense(spell, target, attacker, blocked) {
   }};
 }
 
-window.canEnchantWeapon = unit => unit?.Equipment?.rightHand?.attack?.abilityType === 'weapon-strike';
+window.isWeaponEnchantment = effect => effect.id === 'fire-weapon' || effect.isEnchantStones;
+window.canEnchantWeapon = (unit, spell) => {
+  const weapon = unit?.Equipment?.rightHand;
+  return weapon?.attack?.abilityType === 'weapon-strike' && !weapon.enchantment
+    && (!spell?.isEnchantStones || weapon.attack.projectileType === 'sling-stone')
+    && !unit.appliedEffects?.some(window.isWeaponEnchantment);
+};
 window.weaponFireAmount = (spell, caster) => Math.max(0, Math.floor(
   spell.weaponFireBase + spell.effectValuePerLvl * (caster?.level ?? 1)));
 
 // Врождённые удары тоже имеют тип weapon-strike. Нужна именно атака предметом.
 window.weaponFireBonus = function(spell, attacker) {
   if (spell.abilityType !== 'weapon-strike' || !(spell.fromEquipment || spell.requiresWeapon)
-      || spell.isShieldBash || !window.canEnchantWeapon(attacker)) return 0;
+      || spell.isShieldBash || !attacker?.Equipment?.rightHand?.attack) return 0;
   return attacker.appliedEffects?.find(effect => effect.id === 'fire-weapon'
     && effect.duration > 0 && !effect.suppressed)?.weaponFireDamage ?? 0;
 };
@@ -555,8 +570,9 @@ window.getStoneEnchantment = function(spell, caster) {
 };
 
 // Immunity is independent of numeric resistance and applies per damage component.
-window.isDamageImmune = (entity, type) => !!entity && (
-  (type === 'water' && window.hasActiveState(entity, 'water-entity'))
+window.isDamageImmune = (entity, type, enchantment) => !!entity && (
+  (enchantment !== 'spirit' && type !== 'ac' && !['light', 'dark', 'mind', 'will'].includes(type) && window.hasActiveState(entity, 'spirit'))
+  || (type === 'water' && window.hasActiveState(entity, 'water-entity'))
   || (type === 'fire' && window.hasActiveState(entity, 'fire-entity'))
   || (type === 'poison' && entity.type === 'poison-ooze')
 );
@@ -565,7 +581,7 @@ window.damageBreakdown = function(spell, entity, attacker = null, detailed = fal
   block = window.getBlockChance(spell, attacker, entity) === 100) {
   // Здесь damage уже вычислен вызывающим кодом: INT и штрафы повторно не применяем.
   if (isFrozen(entity)) return { absorbed: 0, hpDamage: 0 };
-  if (spell.damageType === 'water' && window.isDamageImmune(entity, spell.damageType) && !spell.pairedDamageType && !spell.bonusDamage?.length && !window.weaponFireBonus(spell, attacker)) {
+  if (spell.damageType === 'water' && hasActiveState(entity, 'water-entity') && !spell.pairedDamageType && !spell.bonusDamage?.length && !window.weaponFireBonus(spell, attacker)) {
     return { absorbed: 0, hpDamage: 0 }; // Иммунитет сохраняет и HP, и ES.
   }
   const enchantment = window.getStoneEnchantment(spell, attacker);
@@ -577,16 +593,19 @@ window.damageBreakdown = function(spell, entity, attacker = null, detailed = fal
   const fireDamage = window.weaponFireBonus(spell, attacker);
   if (fireDamage) parts.push({ damage: fireDamage, damageType: 'fire', kind: 'modifier' });
   if (hasModifier) parts.push({ damage: enchantment.damage, damageType: 'earth', kind: 'modifier' });
+  if (spell.enchantment === 'undead' && hasActiveState(entity, 'undead')) {
+    parts.push({ damage: 3, damageType: 'pure', kind: 'modifier' });
+  }
   const contributions = [];
   const ignoresWeaponDamage = spell.abilityType === 'weapon-strike' && hasActiveState(entity, 'amorphous');
   const defense = physicalDefense(spell, entity, attacker, block);
   let remainingES = getCurrentES(entity), absorbed = 0, hpDamage = 0, wpDamage = 0;
   for (const part of parts) {
-    const immune = (ignoresWeaponDamage && part.damageType === 'physical') || window.isDamageImmune(entity, part.damageType);
+    const immune = (ignoresWeaponDamage && part.damageType === 'physical') || window.isDamageImmune(entity, part.damageType, spell.enchantment);
     const { armor, blockReduction } = !immune && part.damageType === 'physical'
       ? defense.absorb(Math.max(0, part.damage)) : { armor: 0, blockReduction: 0 };
     const damageAfterBlock = part.damage - blockReduction;
-    const resistance = immune ? damageAfterBlock : getEffectiveStat(entity, part.damageType) + armor;
+    const resistance = immune ? damageAfterBlock : part.damageType === 'pure' ? 0 : getEffectiveStat(entity, part.damageType) + armor;
     const receivedMultiplier = part.damageType === 'light' && hasActiveState(entity, 'photophobia') ? 1.5 : 1;
     const resisted = Math.max(0, damageAfterBlock - resistance);
     const afterResistance = receivedMultiplier === 1 ? resisted : Math.floor(resisted * receivedMultiplier);
@@ -629,7 +648,7 @@ window.applyDamage = function(spell, entity, attacker = null) {
     window.Webs?.burn(fireDamage ? { damageType: 'fire', damage: fireDamage } : spell, [entity.position]);
   }
   if (isFrozen(entity)) return; // Не расходуем ни HP, ни ES, ни бонусы защиты.
-  if (spell.damageType === 'water' && window.isDamageImmune(entity, spell.damageType) && !spell.pairedDamageType && !spell.bonusDamage?.length && !window.weaponFireBonus(spell, attacker)) return;
+  if (spell.damageType === 'water' && hasActiveState(entity, 'water-entity') && !spell.pairedDamageType && !spell.bonusDamage?.length && !window.weaponFireBonus(spell, attacker)) return;
   const wasAlive = entity.hp > 0;
   if (wasAlive && attacker?.hp > 0 && spell.abilityType === 'weapon-strike' && !spell.isShot
       && window.gameState.isAlly(attacker) !== window.gameState.isAlly(entity)) {
@@ -796,8 +815,7 @@ window.getEffectiveStat = function(entity, statName) {
   if (statName === 'ini') return total + (entity.maxMP ?? 0) + getEffectiveStat(entity, 'cha');
   // Удача дополняет существующие модификаторы CRI и все бонусы уклонения.
   if (statName === 'cri') return total + getEffectiveStat(entity, 'luc') * 2;
-  if (statName === 'eva') return total + getEffectiveStat(entity, 'luc')
-    + (hasActiveState(entity, 'photophobia') && !(window.gameState.isFullyLit?.(entity.position) ?? true) ? 50 : 0);
+  if (statName === 'eva') return total + getEffectiveStat(entity, 'luc');
   if (statName === 'guaranteedEvasions') return total + ((window.HeroSkillRules?.fencingRank(entity) ?? 0) >= 2 ? 1 : 0);
   return total;
 };

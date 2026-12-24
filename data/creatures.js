@@ -72,6 +72,7 @@ window.captureInitialStats = function(creature) {
     const equipmentDefinition = loadout.equipment === undefined ? template.Equipment
       : Object.fromEntries(Object.entries(loadout.equipment).map(([slot, id]) => [slot, id === null ? null : window.EQUIPMENT_ITEMS[id]]));
     const Equipment = window.createEquipment(equipmentDefinition);
+    if (loadout.weaponEnchantment) Equipment.rightHand = window.MapEquipment.enchanted(Equipment.rightHand, loadout.weaponEnchantment);
     const skills = [...(loadout.skills ?? template.skills ?? [])];
     for (const slot of Object.keys(Equipment)) if (!window.HeroSkillRules.canEquip({ type: templateId, skills }, Equipment[slot])) Equipment[slot] = null;
     const consumables = (loadout.consumables ?? Array(6).fill(null))
@@ -127,7 +128,9 @@ window.captureInitialStats = function(creature) {
     }
     window.rebuildEquipmentSpells(creature);
     // Врождённые состояния имеют отдельные экземпляры и источник — само существо.
-    for (const entry of template.innateStates ?? []) {
+    const innateStates = [...(template.innateStates ?? [])];
+    if (['skeleton', 'zombie', 'vampire'].includes(templateId)) innateStates.push('undead');
+    for (const entry of innateStates) {
       const id = typeof entry === 'string' ? entry : entry.id;
       const overrides = typeof entry === 'string' ? {} : entry;
       const templateState = stateTypes.get(id);

@@ -17,7 +17,11 @@ window.appendEquipmentDetails = function(tooltip, item, hero) {
   }
   const shield = item.equipmentType === 'shield';
   const enoughStrength = rules.meetsStrength(hero, item);
-  if (item.requiredStr !== undefined && (!shield || enoughStrength)) {
+  if (item.attack && item.requiredStr !== undefined) {
+    const row = document.createElement('p');
+    row.textContent = `Требуется: ${item.requiredStr} STR`;
+    tooltip.append(row);
+  } else if (item.requiredStr !== undefined && (!shield || enoughStrength)) {
     const row = document.createElement('p');
     const sfc = document.createElement('span'), requirement = document.createElement('span');
     sfc.textContent = `SFC: ${item.spellFailure}%`;
@@ -37,4 +41,13 @@ window.appendEquipmentDetails = function(tooltip, item, hero) {
     if (!enoughStrength && item.spellFailure) addPenalty(`+${item.spellFailure}% SFC`, strength);
   }
   if (penalty) addPenalty(penalty, `навык ${skill}`);
+  const temporary = item.temporaryEnchantment ?? (hero?.Equipment?.rightHand === item
+    ? hero.appliedEffects?.find(effect => effect.isEnchantStones || effect.id === 'fire-weapon') : null);
+  const effect = window.MapEquipment.enchantments[item.enchantment] ?? temporary?.description;
+  if (effect) {
+    const row = document.createElement('p');
+    row.style.color = '#66aaff';
+    row.textContent = `Зачаровано: ${effect}`;
+    tooltip.append(row);
+  }
 };

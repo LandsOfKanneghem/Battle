@@ -389,7 +389,7 @@ window.applySpellEffect = function(spell, target, caster, deps, sparkTargets = n
       description: `+${weaponFireDamage} урона огнём при попадании экипированным оружием.`
     });
   } else if (spell.isEnchantStones) {
-    if (directTarget && isAlly(directTarget) === isAlly(caster)) applySpellOnEntity(directTarget, {
+    if (window.canEnchantWeapon(directTarget, spell) && isAlly(directTarget) === isAlly(caster)) applySpellOnEntity(directTarget, {
       id: spell.id, sourceId: spell.id, name: spell.name, icon: spell.svg, stackable: false,
       duration, casterId: caster.id, casterName: caster.name, description: spell.effectDescription,
       isEnchantStones: true, stoneDamageBonus: spell.stoneDamageBonus, stoneRangeBonus: spell.stoneRangeBonus

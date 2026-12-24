@@ -1,7 +1,12 @@
 // Hero actions are shared with the map editor so gear changes resolve the same way.
 window.equipmentAttack = function(equipment) {
   const item = equipment.rightHand;
-  return item?.attack ? {...item.attack, weaponType:item.weaponType} : null;
+  if (!item?.attack) return null;
+  const attack = { ...item.attack, weaponType: item.weaponType };
+  if (['water', 'air', 'earth', 'fire', 'poison'].includes(item.enchantment)) {
+    attack.bonusDamage = [...(attack.bonusDamage ?? []), { damageType: item.enchantment, damage: 2 }];
+  }
+  return attack;
 };
 const expertStrikes = {
   slashing: { id: 'slashing-strike', name: 'Рубящий удар', durationBase: 2,
@@ -72,7 +77,7 @@ window.equipmentSpellDefinitions = function(template, equipment, defaults, entit
   });
   return definitions.map(spell => {
     if (!weapon || (!spell.isMaimingStrike && !spell.isCharge)) return spell;
-    const properties = Object.fromEntries(['damagePerStr','damageType','baseAccuracy','baseCritChance','isShot','bonusDamage','weaponType'].map(key => [key,weapon[key]]));
+    const properties = Object.fromEntries(['damagePerStr','damageType','baseAccuracy','baseCritChance','isShot','bonusDamage','weaponType','enchantment'].map(key => [key,weapon[key]]));
     return {...spell,...properties,damageBase:spell.isMaimingStrike ? 0 : weapon.damageBase,
       apCost:weapon.apCost+(spell.isCharge ? 1 : 0),
       ...(spell.isMaimingStrike ? {range:weapon.range,minRange:weapon.minRange,modifiable:weapon.modifiable,rangeShape:weapon.rangeShape} : {})};

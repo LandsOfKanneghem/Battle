@@ -92,11 +92,25 @@ window.changeEquipment = function(entity, index, slot) {
   if(index===null&&slot==='leftHand'&&entity.Equipment.rightHand?.hands===2)slot='rightHand';
   const old=entity.Equipment[slot];
   if(!item&&!old)return false;
+  const previousWeapon = entity.Equipment.rightHand;
   const store=value=>{if(!value)return;let free=bag.indexOf(null);if(free<0)free=bag.length;bag[free]=value;};
   if(item){bag[index]=old??null;entity.Equipment[slot]=item;}
   else {entity.Equipment[slot]=null;store(old);}
   if(item?.hands===2&&slot==='rightHand'){store(entity.Equipment.leftHand);entity.Equipment.leftHand=null;}
   if(item&&slot==='leftHand'&&entity.Equipment.rightHand?.hands===2){store(entity.Equipment.rightHand);entity.Equipment.rightHand=null;}
+  // The equipped effect ticks with the wearer. In the bag it travels with the item.
+  const weapon = entity.Equipment.rightHand;
+  if (previousWeapon !== weapon) {
+    const effect = entity.appliedEffects.find(window.isWeaponEnchantment);
+    if (previousWeapon && effect) {
+      previousWeapon.temporaryEnchantment = effect;
+      entity.appliedEffects = entity.appliedEffects.filter(entry => entry !== effect);
+    }
+    if (weapon?.temporaryEnchantment) {
+      entity.appliedEffects.push(weapon.temporaryEnchantment);
+      delete weapon.temporaryEnchantment;
+    }
+  }
   window.normalizeConsumableSlots(entity);
   entity.armorSources=window.equippedArmorSources(entity.Equipment);
   window.rebuildEquipmentSpells(entity);

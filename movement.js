@@ -204,7 +204,7 @@ window.beginTurn = function() {
     }
   }
   // Каждый активный стак обходит защиты и ES, но Заморозка сохраняет иммунитет к урону.
-  if (!window.isFrozen(entity)) {
+  if (!window.isFrozen(entity) && !window.isDamageImmune(entity, 'pure')) {
     for (const bleed of entity.states.filter(state => state.id === 'bleeding' && !state.suppressed
       && (state.duration > 0 || state.permanent || state.innate))) {
       entity.hp = Math.max(0, entity.hp - 2);

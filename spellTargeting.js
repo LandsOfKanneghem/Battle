@@ -180,11 +180,11 @@ window.canTarget = function(target, spell) {
       && (!spell.requiresIce || window.Surfaces.onIce(unit))
       && (!spell.costsChill || window.shortestChill(unit)));
   }
-  if (spell?.removesState || spell?.id === 'ice-armor' || spell?.id === 'fire-weapon' || spell?.id === 'static-charge') {
+  if (spell?.removesState || spell?.id === 'ice-armor' || spell?.id === 'fire-weapon' || spell?.isEnchantStones || spell?.id === 'static-charge') {
     const state = window.gameState, caster = state.activeEntity();
     return window.inSpellReach(target, spell) && state.entities.some(unit => unit.hp > 0
       && state.isAlly(unit) === state.isAlly(caster) && state.keyOf(unit.position) === state.keyOf(target)
-      && (spell.id !== 'fire-weapon' || window.canEnchantWeapon(unit)));
+      && ((spell.id !== 'fire-weapon' && !spell.isEnchantStones) || window.canEnchantWeapon(unit, spell)));
   }
   if (spell?.isWaveStep) {
     const state = window.gameState, caster = state.activeEntity();
@@ -223,6 +223,7 @@ window.isSpellPreviewTarget = function(entity, spell, caster, center) {
   if (!entity || entity.hp <= 0 || !caster || state.isHiddenFromPlayer(entity)
     || spell.isSummon || spell.isTeleport || (spell.target === 'none' && !spell.isCyclone)) return false;
   const sameTeam = state.isAlly(entity) === state.isAlly(caster);
+  if ((spell.id === 'fire-weapon' || spell.isEnchantStones) && !window.canEnchantWeapon(entity, spell)) return false;
   if ((spell.target === 'ally' && !sameTeam) || (spell.target === 'enemy' && sameTeam)) return false;
   if (spell.isWindRose && Math.abs(entity.position.x - center.x) + Math.abs(entity.position.y - center.y) !== 1) return false;
   return true;

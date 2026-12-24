@@ -106,6 +106,7 @@ window.captureInitialStats = function(creature) {
       baseAir: template.baseAir, air: template.baseAir,
       baseEarth: template.baseEarth, earth: template.baseEarth,
       baseMind: template.baseMind, mind: template.baseMind,
+      damageImmunities: [...(template.damageImmunities ?? [])],
       basePoison: template.basePoison, poison: template.basePoison,
       elementalShields: [],
       appliedEffects: [],

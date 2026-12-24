@@ -110,19 +110,20 @@ function removeLatestStack(entity, stateId) {
   entity.states = entity.states.filter(state => state !== latest);
 }
 
-function spiritBlocksState(entity, casterId) {
-  return hasActiveState(entity, 'spirit') && (!casterId || casterId !== entity.id);
-}
+const mindStates = new Set(['fear', 'sleep', 'paralysis']);
+window.blocksState = function(entity, id, casterId) {
+  if (hasActiveState(entity, 'spirit') && (!casterId || casterId !== entity.id)) return true;
+  if (mindStates.has(id) && window.isDamageImmune(entity, 'mind')) return true;
+  if (stateTypes.get(id)?.damageType === 'poison' && window.isDamageImmune(entity, 'poison')) return true;
+  return entity.states.some(state => !state.suppressed && state.blocks?.includes(id));
+};
 
 window.applyState = function(entity, stateOrId, duration, casterName) {
   // Поддерживаем объект состояния; форма с id удобна для ручной отладки.
   const input = typeof stateOrId === 'string' ? { id: stateOrId, duration, casterName } : stateOrId;
-  if (input.id === 'weak-poison' && window.isDamageImmune(entity, 'poison')) return false;
   const template = stateTypes.get(input.id);
-  if (!template || spiritBlocksState(entity, input.casterId)) return false;
+  if (!template || window.blocksState(entity, input.id, input.casterId)) return false;
   const stateDuration = input.duration ?? template.duration;
-  // Подавленные состояния не дают иммунитетов через blocks.
-  if (entity.states.some(state => !state.suppressed && (state.blocks ?? []).includes(input.id))) return false;
   // Перманентное состояние не тикает и может иметь нулевую длительность.
   const isPermanent = input.permanent ?? template.permanent;
   if (stateDuration < 0 || (stateDuration === 0 && !isPermanent)) return false;
@@ -206,6 +207,9 @@ window.removeState = function(entity, stateId) {
   recalculateStateStats(entity);
   window.updatePanel?.();
 };
+
+window.spellHealAmount = (entity, spell) => hasActiveState(entity, 'undead') ? 0
+  : Math.min(spell.healAmount, Math.max(0, entity.maxHP - entity.hp));
 
 // Общая точка лечения: даже лечение при полном HP снимает слабый яд.
 window.healEntity = function(entity, amount, caster = null) {
@@ -333,7 +337,7 @@ window.removeCasterEffects = function(casterId) {
 };
 
 window.applySpellOnEntity = function(entity, spellOnMe) {
-  if (spellOnMe.stateId && spiritBlocksState(entity, spellOnMe.casterId)) return;
+  if (spellOnMe.stateId && window.blocksState(entity, spellOnMe.stateId, spellOnMe.casterId)) return;
   if (spellOnMe.stateId === 'light' && blocksWeightlessness(entity)) return;
   const hadMpBonus = (entity.mpBonuses ?? []).some(bonus => bonus.turnsLeft > 0);
   // Каждый наложенный бафф имеет собственный срок и источник.
@@ -570,12 +574,16 @@ window.getStoneEnchantment = function(spell, caster) {
 };
 
 // Immunity is independent of numeric resistance and applies per damage component.
-window.isDamageImmune = (entity, type, enchantment) => !!entity && (
-  (enchantment !== 'spirit' && type !== 'ac' && !['light', 'dark', 'mind', 'will'].includes(type) && window.hasActiveState(entity, 'spirit'))
-  || (type === 'water' && window.hasActiveState(entity, 'water-entity'))
-  || (type === 'fire' && window.hasActiveState(entity, 'fire-entity'))
-  || (type === 'poison' && entity.type === 'poison-ooze')
-);
+window.isDamageImmune = function(entity, type, enchantment) {
+  if (!entity) return false;
+  // Потеря ОВ относится к Разуму, но сохраняет отдельный расчёт урона.
+  const school = type === 'will' ? 'mind' : type;
+  return !!entity.damageImmunities?.includes(school)
+    || entity.states.some(state => state.damageImmunities?.includes(school) && hasActiveState(entity, state.id))
+    || (enchantment !== 'spirit' && type !== 'ac' && !['light', 'dark', 'mind'].includes(school) && hasActiveState(entity, 'spirit'))
+    || (type === 'water' && hasActiveState(entity, 'water-entity'))
+    || (type === 'fire' && hasActiveState(entity, 'fire-entity'));
+};
 
 window.damageBreakdown = function(spell, entity, attacker = null, detailed = false,
   block = window.getBlockChance(spell, attacker, entity) === 100) {

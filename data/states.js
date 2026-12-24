@@ -232,7 +232,10 @@ stateTypes.set('rooted', {
 
 stateTypes.set('undead', {
   id: 'undead', name: 'Нежить', permanent: true, innate: true, unremovable: true, duration: 0,
-  description: '', mpBonus: 0, initiativeBonus: 0, overrides: [], neutralizes: [], blocks: [],
+  description: 'Заклинания лечения не восстанавливают ОЗ. Иммунитет к яду. Иммунитет к: Слабости, Бодрости, Истощению, Адреналину, Кровотечению, Болезни, Старости.',
+  mpBonus: 0, initiativeBonus: 0, overrides: [], neutralizes: [],
+  damageImmunities: ['poison'],
+  blocks: ['weakness', 'vigor', 'exhaustion', 'adrenaline', 'bleeding', 'disease', 'old-age'],
   iconPath: 'assets/homm2/portraits/portrait-skeleton.png',
   icon: '<svg viewBox="0 0 64 64"><image href="assets/homm2/portraits/portrait-skeleton.png" width="64" height="64"/></svg>'
 });

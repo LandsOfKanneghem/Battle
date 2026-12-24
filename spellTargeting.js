@@ -288,7 +288,7 @@ window.showEffectPreview = function(area, spell, center = area[0]) {
     if (spell.isHealHarm && window.gameState.isAlly(entity)) {
       // Показываем только недостающее HP, включая +0 при полном здоровье.
       badge.className = 'effect-preview heal';
-      badge.textContent = `+${Math.min(spell.healAmount, entity.maxHP - entity.hp)}`;
+      badge.textContent = `+${window.spellHealAmount(entity, spell)}`;
     } else {
       // Защита учитывается как в настоящем уроне; текущий HP не ограничивает превью.
       badge.className = 'effect-preview damage';

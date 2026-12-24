@@ -35,7 +35,7 @@
     if (spell.id === 'backstab' && !window.isExposedAttack(spell, world.actor, world.target)) return false;
     return world.actor.hp > 0 && world.target.hp > 0 && usable(world.actor, spell)
       && spell.target !== 'none' && spell.target !== 'ally' && window.getSpellDamage(spell, world.actor) > 0
-      && !(spell.fearWPThreshold !== undefined && active(world.target, 'fear'))
+      && !(spell.fearWPThreshold !== undefined && (active(world.target, 'fear') || window.isDamageImmune(world.target, 'mind')))
       && d >= (spell.minRange ?? 1) && d <= range && landing(world.actor.position, world)
       && !window.Fog?.obscures(world.actor.position, world.target.position)
       && (spell.noLOS || los(world.actor.position, world.target.position, world));
@@ -48,7 +48,7 @@
     const count = magical ? 'spellCastCount' : 'hitCount', limit = magical ? 'maxSpellCasts' : 'maxHitCount';
     actor[count] = Math.min(actor[limit] ?? Infinity, (actor[count] ?? 0) + 1);
     const id = magical ? 'exhaustion' : 'weakness';
-    if (!active(actor, 'spirit') && actor[count] >= actor[limit] && !active(actor, id) && !active(actor, 'adrenaline')
+    if (actor[count] >= actor[limit] && !window.blocksState(actor, id, actor.id) && !active(actor, id) && !active(actor, 'adrenaline')
       && (magical || !active(actor, 'vigor'))) {
       actor.states.push({ id, duration: 0, permanent: true, accuracyBonus: magical ? 0 : -30, sfcBonus: magical ? 30 : 0 });
     }
@@ -193,7 +193,7 @@
           actor.maxAP--;
           actor.ap--;
         }
-        if (spell.fearWPThreshold !== undefined && !active(target, 'spirit') && target.wp < spell.fearWPThreshold && target.hp > 0) {
+        if (spell.fearWPThreshold !== undefined && !window.blocksState(target, 'fear', actor.id) && target.wp < spell.fearWPThreshold && target.hp > 0) {
           target.states.push({ id: 'fear', duration: window.getSpellDuration(spell, actor) });
         }
         if (spell.id === 'crushing-strike' && !window.isFrozen(target)) {
@@ -204,7 +204,7 @@
         if (damage > 0 && spell.abilityType === 'weapon-strike' && !spell.isShot && active(target, 'sharp-shell')) {
           hurt({ damage: 3, damageType: 'physical' }, actor);
         }
-        if (spell.stateId === 'weak-poison' && target.hp > 0 && !active(target, 'spirit') && !window.isDamageImmune(target, 'poison') && !active(target, 'weak-poison')) {
+        if (spell.stateId === 'weak-poison' && target.hp > 0 && !window.blocksState(target, 'weak-poison', actor.id) && !active(target, 'weak-poison')) {
           target.states.push({ id: 'weak-poison', duration: window.getSpellDuration(spell, actor) });
         }
         hit.probability *= probability * blockProbability;

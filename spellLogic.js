@@ -475,7 +475,7 @@ window.applySpellEffect = function(spell, target, caster, deps, sparkTargets = n
     }
   } else if (spell.isHealHarm) {
     if (directTarget && isAlly(directTarget)) {
-      window.healEntity(directTarget, spell.healAmount, caster);
+      window.healEntity(directTarget, window.spellHealAmount(directTarget, spell), caster);
       const last = directTarget.states.filter(state => state.id === 'bleeding' && !state.suppressed)
         .reduce((latest, state) => !latest || state.appliedOrder > latest.appliedOrder ? state : latest, null);
       directTarget.states = directTarget.states.filter(state => state !== last);

@@ -32,6 +32,8 @@ window.CREATURE_TEMPLATES['bat'] = {
   },
   spells: [{
     id: 'bite', name: 'Укус летучей мыши', abilityType: 'weapon-strike', magicSchool: null, isShot: false,
+    lifeSteal: true,
+    description: 'Летучая мышь восстанавливает 100% ОЗ, потерянных врагом от этой атаки.',
     damageBase: 4, damagePerStr: 1, damageType: 'physical', baseAccuracy: 95, baseCritChance: 0,
     stackable: false,
     apCost: 3, maxUsesPerTurn: 2, maxCooldown: 0,

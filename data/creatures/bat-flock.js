@@ -1,7 +1,10 @@
-// Один игровой юнит из трёх маленьких мышей. Боевые правила совпадают с bat.
+// Один игровой юнит из трёх маленьких мышей. В отличие от мыши-вампира, стая не восстанавливает ОЗ при укусе.
 (() => {
   // Definitions contain data only; keep all arrays and counters independent.
   const flock = JSON.parse(JSON.stringify(window.CREATURE_TEMPLATES.bat));
+  const bite = flock.spells.find(spell => spell.id === 'bite');
+  delete bite.lifeSteal;
+  delete bite.description;
   flock.name = 'Летучие мыши';
   flock.type = 'bat-flock';
   flock.ai = 'bat-flock';

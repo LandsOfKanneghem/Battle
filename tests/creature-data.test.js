@@ -610,7 +610,7 @@ test('Skeleton has level-one Warrior base stats and its own sword strike without
   assert.equal(b.availableSpells[0].cooldown, 0);
 });
 
-test('Zombie has Skeleton stats and an independent ordinary bite without status effects', () => {
+test('Zombie has Skeleton stats and an independent bite that inflicts disease', () => {
   const ctx = setup(), base = ctx.CREATURE_TEMPLATES.skeleton, template = ctx.CREATURE_TEMPLATES.zombie;
   for (const [key, value] of Object.entries(base)) if (typeof value === 'number') assert.equal(template[key], value, key);
   assert.deepEqual(JSON.parse(JSON.stringify(template.attributes)), JSON.parse(JSON.stringify(base.attributes)));
@@ -622,7 +622,7 @@ test('Zombie has Skeleton stats and an independent ordinary bite without status 
   const bite = zombie.availableSpells[0];
   assert.equal(bite.id, 'zombie-bite'); assert.equal(bite.name, 'Укус зомби');
   for (const key of ['abilityType', 'damageBase', 'damagePerStr', 'damageType', 'baseAccuracy', 'baseCritChance', 'apCost', 'maxUsesPerTurn', 'range']) assert.equal(bite[key], skeleton.availableSpells[0][key], key);
-  assert.equal(bite.abilityType, 'weapon-strike'); assert.equal(bite.stateId, undefined); assert.equal(bite.bleedChance, undefined);
+  assert.equal(bite.abilityType, 'weapon-strike'); assert.equal(bite.stateId, 'disease'); assert.equal(bite.durationBase, 3); assert.equal(bite.bleedChance, undefined);
   assert.notEqual(bite, other.availableSpells[0]); assert.notEqual(bite, skeleton.availableSpells[0]);
 });
 
@@ -659,13 +659,13 @@ test('Vision copies Zombie stats, owns a physical melee grasp and disappears wit
   }
 });
 
-test('Vampire has Zombie stats and ordinary bite, with bat travel and settled ash',()=>{
+test('Vampire has Zombie stats and a life-stealing bite, with bat travel and settled ash',()=>{
   const ctx=setup(),a=ctx.createCreature('vampire',{x:1,y:1}),b=ctx.createCreature('zombie',{x:2,y:1});
   for(const key of ['level','maxHP','maxWP','maxAP','maxMP','maxHitCount','maxSpellCasts'])assert.equal(a[key],b[key],key);
   assert.deepEqual(JSON.parse(JSON.stringify(a.attributes)),JSON.parse(JSON.stringify(b.attributes)));
   const hit=a.availableSpells[0],base=b.availableSpells[0];
   for(const key of ['abilityType','damageBase','damagePerStr','damageType','baseAccuracy','baseCritChance','range','apCost','maxUsesPerTurn'])assert.equal(hit[key],base[key],key);
-  assert.equal(hit.id,'vampire-bite');assert.equal(hit.stateId,undefined);assert.notEqual(hit,base);
+  assert.equal(hit.id,'vampire-bite');assert.equal(hit.lifeSteal,true);assert.equal(hit.stateId,undefined);assert.notEqual(hit,base);
   assert.equal(Object.keys(ctx.CREATURE_TEMPLATES.vampire.appearance.death.corpseSprites).length,3);
   assert.equal(ctx.CREATURE_TEMPLATES.vampire.appearance.death.mode,'animation');
 });

@@ -2,7 +2,7 @@
 (() => {
   const base = window.CREATURE_TEMPLATES.zombie;
   const frames = start => Array.from({length: 8}, (_, i) => start + i);
-  const grasp = {...base.spells[0], id: 'ghostly-grasp', name: 'Призрачная хватка',
+  const grasp = {...window.CREATURE_TEMPLATES.skeleton.spells[0], id: 'ghostly-grasp', name: 'Призрачная хватка',
     description: 'Наносит физический урон как обычный удар оружием.',
     iconPath: 'assets/homm2/spells/spell-maiming-strike.png',
     svg: '<svg viewBox="0 0 64 64" aria-hidden="true"><image href="assets/homm2/spells/spell-maiming-strike.png" width="64" height="64"/></svg>'};

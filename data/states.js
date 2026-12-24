@@ -210,8 +210,8 @@ stateTypes.set('corrosion', {
   duration: 2, apBonus: -1, mpBonus: 0, initiativeBonus: 0, overrides: [], neutralizes: [], blocks: [],
   icon: '<svg viewBox="0 0 64 64"><image href="assets/homm2/states/state-sticky-gel.png" width="64" height="64"/></svg>'
 });
-// Длительность и модификаторы задаёт источник болезни.
 stateTypes.set('disease', {
+  description: 'Цель восстанавливает лишь 25% ОЗ от лечения.',
   id: 'disease', name: 'Болезнь', stackable: false, mpBonus: 0, initiativeBonus: 0,
   overrides: [], neutralizes: [], blocks: [],
   icon: '<svg viewBox="0 0 64 64"><image href="assets/homm2/states/state-disease.png" width="64" height="64"/></svg>'

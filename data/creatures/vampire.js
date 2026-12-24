@@ -1,4 +1,4 @@
-// Вампир: характеристики и обычный физический укус Зомби.
+// Вампир: характеристики и физический укус с вампиризмом.
 (() => {
   const base = window.CREATURE_TEMPLATES.zombie;
   const frames = (start, count = 8) => Array.from({length: count}, (_, i) => start+i);
@@ -6,8 +6,9 @@
     idle: 72+direction, walk: frames(direction*8, 6), attack: frames(24+direction*8),
     travelStart: frames(80+direction*18,18), travelEnd: frames(80+direction*18,18).reverse(), mirror
   });
-  const bite = {...base.spells[0], id: 'vampire-bite', name: 'Удар вампира',
-    description: 'Одновременно бьёт двумя руками сверху вниз и кусает цель. Наносит физический урон как обычный удар оружием.'};
+  const bite = {...window.CREATURE_TEMPLATES.skeleton.spells[0], id: 'vampire-bite', name: 'Удар вампира',
+    lifeSteal: true,
+    description: 'Наносит физический урон. Вампир восстанавливает 100% ОЗ, потерянных врагом от этой атаки.'};
   window.CREATURE_TEMPLATES.vampire = {
     ...base, name: 'Вампир', type: 'vampire', ai: 'vampire', attributes: {...base.attributes},
     innateStates: ['polymorph-bat'],

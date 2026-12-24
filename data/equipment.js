@@ -162,7 +162,7 @@ window.useConsumable = function(entity,slot){
   entity.ap-=cost;entity.consumables[slot]=null;
   window.battleLog?.cast(entity,{name:item.name,target:'ally'},entity);
   if(item.consumable.torchDuration)window.applyTorchLight(entity,item.consumable.torchDuration);
-  if(item.consumable.heal)window.healEntity(entity,item.consumable.heal,entity);
+  if(item.consumable.heal)window.healEntity(entity,window.treatmentAmount(entity,item.consumable.heal),entity);
   if(item.consumable.cleansePoison){
     for(const state of [...entity.states].filter(state=>state.damageType==='poison'||state.id.includes('poison')))window.removeState(entity,state.id);
   }

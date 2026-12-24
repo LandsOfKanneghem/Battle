@@ -144,7 +144,9 @@
   function hurt(spell, target, attacker = null, blocked = false, firstLayer) {
     const damage = window.damageBreakdown(spell, target, attacker, false, blocked);
     window.consumeES(target, damage.absorbed);
-    target.hp = Math.max(0, target.hp - damage.hpDamage);
+    const hpBefore = target.hp;
+    target.hp = Math.max(0, hpBefore - damage.hpDamage);
+    if (spell.lifeSteal && attacker) attacker.hp += window.lifeStealAmount(spell, attacker, target, hpBefore - target.hp);
     if (damage.wpDamage) target.wp = Math.max(0, target.wp - damage.wpDamage);
     window.wearArmor(target, damage.wear, firstLayer);
     return damage.absorbed + damage.hpDamage;

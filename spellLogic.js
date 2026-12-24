@@ -513,7 +513,7 @@ window.applySpellEffect = function(spell, target, caster, deps, sparkTargets = n
         id: spell.stateId, duration, casterId: caster.id, casterName: caster.name
       });
     }
-  } else if (spell.id === 'poison-bite' || spell.id === 'ooze-strike' || spell.id === 'assassin-crossbow-shot') {
+  } else if (spell.id === 'zombie-bite' || spell.id === 'poison-bite' || spell.id === 'ooze-strike' || spell.id === 'assassin-crossbow-shot') {
     if (directTarget) {
       applyDamage(adjustedSpell, directTarget, caster);
       if (directTarget.hp > 0) applyState(directTarget, {

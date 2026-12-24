@@ -165,8 +165,8 @@ window.applyState = function(entity, stateOrId, duration, casterName) {
   const sameInstance = state => template.stackable !== true && state.id === input.id;
   const existing = entity.states.find(sameInstance);
   if (existing && (existing.unremovable || existing.permanent || existing.innate || (!isPermanent && (existing.duration > stateDuration
-    || (existing.duration === stateDuration && input.id !== 'burning'))))) return false;
-  // Равное по длительности Горение обновляет источник; меньшая длительность игнорируется.
+    || (existing.duration === stateDuration && !['burning', 'disease'].includes(input.id)))))) return false;
+  // При равном сроке Горение и Болезнь обновляют источник; меньшая длительность игнорируется.
   if (input.id === 'adrenaline' || input.id === 'vigor') {
     entity.states = entity.states.filter(state => {
       if (state.unremovable) return true;
@@ -208,8 +208,19 @@ window.removeState = function(entity, stateId) {
   window.updatePanel?.();
 };
 
+// Болезнь снижает силу зелья или заклинания до ограничения по недостающим ОЗ.
+window.treatmentAmount = (entity, amount) =>
+  entity && hasActiveState(entity, 'disease') ? Math.floor(amount / 4) : amount;
+
 window.spellHealAmount = (entity, spell) => hasActiveState(entity, 'undead') ? 0
-  : Math.min(spell.healAmount, Math.max(0, entity.maxHP - entity.hp));
+  : Math.min(window.treatmentAmount(entity, spell.healAmount), Math.max(0, entity.maxHP - entity.hp));
+
+// Вампиризм не снимает яд и не зависит от модификаторов лечения.
+window.lifeStealAmount = function(spell, attacker, target, lostHP) {
+  if (!spell.lifeSteal || !attacker || attacker.hp <= 0 ||
+      window.gameState.isAlly(attacker) === window.gameState.isAlly(target)) return 0;
+  return Math.max(0, Math.min(lostHP, attacker.maxHP - attacker.hp));
+};
 
 // Общая точка лечения: даже лечение при полном HP снимает слабый яд.
 window.healEntity = function(entity, amount, caster = null) {
@@ -681,7 +692,9 @@ window.applyDamage = function(spell, entity, attacker = null) {
   const critChance = window.getCritChance(spell, attacker, entity);
   const critical = critChance > 0 && Math.random() * 100 < critChance;
   consumeES(entity, absorbed);
-  entity.hp = Math.max(0, entity.hp - hpDamage);
+  const hpBefore = entity.hp;
+  entity.hp = Math.max(0, hpBefore - hpDamage);
+  const stolen = window.lifeStealAmount(spell, attacker, entity, hpBefore - entity.hp);
   if (wpDamage) entity.wp = Math.max(0, entity.wp - wpDamage);
   if (wasAlive && entity.hp === 0 && entity.position) entity.deathPosition = { ...entity.position };
   // Этот удар использует защиту до износа. Ломается только источник, его запись остаётся.
@@ -696,6 +709,12 @@ window.applyDamage = function(spell, entity, attacker = null) {
   if (wpDamage) window.playBonusAnimation?.(cell, `-${wpDamage} WP`);
   if (hpDamage || absorbed || !wpDamage) window.playDamageAnimation?.(cell, absorbed + hpDamage);
   if (critical) window.playCritAnimation?.(cell);
+  if (stolen > 0) {
+    attacker.hp += stolen;
+    window.battleLog?.heal(attacker, stolen, attacker);
+    const origin = window.gameState.cells[attacker.position.y * window.gameState.SIZE + attacker.position.x];
+    window.playBonusAnimation?.(origin, `+${stolen} ОЗ`);
+  }
   if (reflectsMelee && parts.some(part => part.rawDamage > 0)) {
     // Контакт с панцирем уже произошёл: броня/сопротивление могут обнулить урон,
     // но не отменяют отражение успешно попавшего ближнего удара.

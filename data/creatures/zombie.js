@@ -3,7 +3,8 @@
   const base = window.CREATURE_TEMPLATES.skeleton;
   const sequence = start => Array.from({length: 8}, (_, i) => start + i);
   const bite = { ...base.spells[0], id: 'zombie-bite', name: 'Укус зомби',
-    description: 'Наносит физический урон как обычный удар оружием.',
+    description: 'Наносит физический урон и накладывает Болезнь.',
+    stateId: 'disease', durationBase: 3, durationPerInt: 0,
     iconPath: 'assets/homm2/spells/spell-bite.png',
     svg: '<svg viewBox="0 0 64 64" aria-hidden="true"><image href="assets/homm2/spells/spell-bite.png" width="64" height="64"/></svg>' };
   window.CREATURE_TEMPLATES.zombie = {

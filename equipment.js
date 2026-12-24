@@ -42,7 +42,7 @@
     for(const part of item?.attack?.bonusDamage??[])line('Дополнительный урон',`+${part.damage} ${damageNames[part.damageType]??part.damageType}`);
     if(item?.consumable){
       const use=item.consumable;
-      if(use.heal)line('Лечение',`+${use.heal} ОЗ`);
+      if(use.heal)line('Лечение',`+${window.treatmentAmount(entity,use.heal)} ОЗ`);
       if(use.cleansePoison)line('Эффект','Снимает яд');
       if(use.removeBleedingStacks)line('Эффект','Снимает 1 стак Кровотечения');
       if(use.torchDuration){line('Эффект','Освещает область в радиусе 2 клеток вокруг владельца');line('Длительность',`${use.torchDuration} хода`);}

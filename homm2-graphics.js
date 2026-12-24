@@ -32,7 +32,7 @@
     ...Object.values(templates).flatMap(template => template.spells ?? [])])) {
     if (spell.iconPath || spellArt.has(spell.id)) spell.svg = icon(spell.iconPath ?? `${artRoot}spells/spell-${spell.id}.png`);
   }
-  const stateVersions = { disease: 'rotten-heart-1', rooted: 'thorn-vine-1' };
+  const stateVersions = { surrounded: 'four-arrows-1', disease: 'rotten-heart-1', rooted: 'thorn-vine-1' };
   for (const state of stateTypes.values()) {
     if (['undead', 'fire-entity', 'corrosive-gel', 'corrosion', 'icebound'].includes(state.id) || state.id === 'petrification' || state.id === 'sleep' || state.id === 'all-around-vision') continue;
     state.icon = icon(`${artRoot}states/state-${state.id}.png?v=${stateVersions[state.id] ?? '20261207-black'}`);

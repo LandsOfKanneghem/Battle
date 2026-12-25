@@ -3,7 +3,7 @@
   'use strict';
   const node = typeof module !== 'undefined' && module.exports;
   const Equipment = node ? require('./mapEquipment.js') : root.MapEquipment;
-  const ATTRIBUTES = Object.freeze(['vit', 'str', 'att', 'int', 'wis', 'cha', 'luc']);
+  const ATTRIBUTES = Object.freeze(['end', 'str', 'att', 'int', 'wis', 'cha', 'luc']);
   const MIN_LEVEL = 1, MAX_LEVEL = 30;
   const ATTRIBUTE_SOFT_CAP = 16;
   const BONUSES = Object.freeze({
@@ -54,6 +54,11 @@
     return Object.fromEntries(ATTRIBUTES.map(stat => [stat, investment(progression, stat).value]));
   }
   function normalizeAllocation(value, cap, two, one) {
+    // Maps saved before Endurance used vit for the same allocation.
+    if (record(value) && Object.hasOwn(value, 'vit') && !Object.hasOwn(value, 'end')) {
+      const { vit, ...rest } = value;
+      value = { ...rest, end: vit };
+    }
     if (!record(value) || Object.keys(value).some(stat => !ATTRIBUTES.includes(stat))) invalid();
     const result = empty();
     for (const stat of ATTRIBUTES) {

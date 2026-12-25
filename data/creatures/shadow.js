@@ -5,7 +5,7 @@ window.CREATURE_TEMPLATES['shadow'] = {
   baseCRI: 0, baseEVA: 0, baseGuaranteedEvasions: 0, baseSFC: 0, baseBLO: 0, baseGuaranteedBlocks: 0, baseINI: 0,
   baseAC: 0, basePhysical: 0, baseFire: 0, baseWater: 0, baseAir: 0,
   baseEarth: 0, baseMind: 0, basePoison: 0,
-  attributes: { vit: 2, str: 2, att: 1, int: 2, wis: 2, cha: 1, luc: 0 },
+  attributes: { end: 2, str: 2, att: 1, int: 2, wis: 2, cha: 1, luc: 0 },
   innateStates: ['photophobia'],
   appearance: {
     // Black fill has 0.7 alpha in the PNG; the blue rim and red flash retain their alpha.

@@ -18,7 +18,7 @@ window.CREATURE_TEMPLATES['monk'] = {
     other1: null,
     other2: null,
   },
-  attributes: { vit: 0, str: 0, att: 0, int: 0, wis: 0, cha: 0, luc: 0 },
+  attributes: { end: 0, str: 0, att: 0, int: 0, wis: 0, cha: 0, luc: 0 },
   appearance: {
     sprite: 'assets/map-editor/mobs/monk.png',
     portrait: 'assets/homm2/portraits/portrait-monk.png',

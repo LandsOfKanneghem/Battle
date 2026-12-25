@@ -5,7 +5,7 @@
   const schools = { fire: ['fire-magic', 'Магия огня'], water: ['water-magic', 'Магия воды'],
     earth: ['earth-magic', 'Магия земли'], air: ['air-magic', 'Магия воздуха'], light: ['light-magic', 'Магия света'],
     dark: ['dark-magic', 'Магия тьмы'], order: ['order-magic', 'Магия порядка'], chaos: ['chaos-magic', 'Магия хаоса'],
-    nature: ['nature-magic', 'Магия природы'], body: ['body-magic', 'Магия тела'], war: ['warfare', 'Военное дело'] };
+    nature: ['nature-magic', 'Магия природы'], body: ['body-magic', 'Магия тела'], mind: ['mind-magic', 'Магия разума'], war: ['warfare', 'Военное дело'] };
   const ranks = ['Ученик', 'Эксперт', 'Мастер', 'Грандмастер'];
   const isHero = entity => HEROES.includes(entity?.type);
   const has = (entity, id) => Array.isArray(entity?.skills) && entity.skills.includes(id);

@@ -10,7 +10,7 @@ window.isCasterSpell = function(caster,spell){
 
 window.canPrepareSpell = function(spell) {
   const caster = window.gameState.activeEntity();
-  return !!spell && !!caster && caster.hp > 0 && window.isCasterSpell(caster,spell) && !window.gameState.isMoving && !window.gameState.isCasting && !window.gameState.isSkippingTurn && !window.isFrozen(caster) && !window.isFeared?.(caster) && !window.isJumpBlocked(spell, caster)
+  return !!spell && !!caster && window.Mind?.canCast(caster, spell) !== false && caster.hp > 0 && window.isCasterSpell(caster,spell) && !window.gameState.isMoving && !window.gameState.isCasting && !window.gameState.isSkippingTurn && !window.isFrozen(caster) && !window.isFeared?.(caster) && !window.isJumpBlocked(spell, caster)
     && !(spell.minRange > 1 && spell.minRange > window.effectiveSpellRange(spell, caster))
     && (!spell.requiresWeapon || !!caster.Equipment?.rightHand?.attack)
     && !window.isWeaponActionBlocked(spell, caster)
@@ -149,6 +149,7 @@ window.getWavePath = function(caster, target, spell) {
 };
 
 window.canTarget = function(target, spell) {
+  if (spell?.magicSchool === 'mind') return window.Mind.canTarget(target, spell);
   if (spell?.isCyclone) {
     return window.inSpellReach(target, spell) && window.Cyclones.canPlace(target, window.gameState.activeEntity(), true);
   }
@@ -235,7 +236,8 @@ window.highlightSpellRange = function(center = null) {
   if (!spell) return;
   // Зелёный фон показывает дальность заклинания независимо от наличия подходящей
   // цели. Для превью области и самого каста нужна полная проверка canTarget.
-  const inRange = spell.abilityType === 'spell' ? window.inSpellReach : window.canTarget;
+  const stepping = spell.id === 'suggestion' && window.gameState.suggestionTarget;
+  const inRange = !stepping && spell.abilityType === 'spell' ? window.inSpellReach : window.canTarget;
   for (let y = 0; y < window.gameState.HEIGHT; y++) for (let x = 0; x < window.gameState.SIZE; x++) {
     const point = {x,y};
     if (!inRange(point, spell) && !(spell.maneuver && window.Maneuvers.emptyInRange(window.gameState.activeEntity(),spell,point))) continue;
@@ -243,6 +245,7 @@ window.highlightSpellRange = function(center = null) {
     cell.classList.add('spell-range');
     window.gameState.rangeHighlightedCells.push(cell);
   }
+  if (center && !stepping) window.Mind?.preview(center, spell);
   if (center && window.canTarget(center, spell)) {
     window.gameState.spellPreviewCenter = { ...center };
     // Превью строится по видимым существам; настоящий каст использует полный список.
@@ -285,7 +288,10 @@ window.showEffectPreview = function(area, spell, center = area[0]) {
     if (spell.isTonguePull && caster && window.gameState.isAlly(entity) === window.gameState.isAlly(caster)) continue;
     if (spell.target === 'enemy' && window.gameState.isAlly(entity) === window.gameState.isAlly(caster)) continue;
     const badge = document.createElement('span');
-    if (spell.isHealHarm && window.gameState.isAlly(entity)) {
+    if (spell.willTransfer && window.gameState.isAlly(entity)) {
+      badge.className = 'effect-preview heal';
+      badge.textContent = '+' + Math.max(0, Math.min(entity.maxWP - entity.wp, dmgSpell.damage)) + ' ОВ';
+    } else if (spell.isHealHarm && window.gameState.isAlly(entity)) {
       // Показываем только недостающее HP, включая +0 при полном здоровье.
       badge.className = 'effect-preview heal';
       badge.textContent = `+${window.spellHealAmount(entity, spell)}`;

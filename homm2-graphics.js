@@ -34,7 +34,11 @@
   }
   const stateVersions = { surrounded: 'four-arrows-2', disease: 'rotten-heart-1', rooted: 'thorn-vine-1' };
   for (const state of stateTypes.values()) {
-    if (['undead', 'fire-entity', 'corrosive-gel', 'corrosion', 'icebound'].includes(state.id) || state.id === 'petrification' || state.id === 'sleep' || state.id === 'all-around-vision') continue;
+    if (state.id === 'fear' || state.id === 'sleep') {
+      state.icon = sprite('spell-mind-' + state.id);
+      continue;
+    }
+    if (['feeblemind', 'silence-mark', 'silence', 'second-wind', 'undead', 'fire-entity', 'corrosive-gel', 'corrosion', 'icebound'].includes(state.id) || state.id === 'petrification' || state.id === 'all-around-vision') continue;
     state.icon = icon(`${artRoot}states/state-${state.id}.png?v=${stateVersions[state.id] ?? '20261207-black'}`);
   }
 

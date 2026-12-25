@@ -109,7 +109,7 @@ Object.assign(window.EQUIPMENT_ITEMS, {
     "name": "Кольцо древних корней",
     "allowedSlots": ["other1", "other2"],
     "iconPath": "assets/equipment/ancient-root-ring.png",
-    "modifiers": {"vit": 3, "earth": 4, "maxHP": 8},
+    "modifiers": {"end": 3, "earth": 4, "maxHP": 8},
     "itemType": "Кольцо",
   },
   "moon-seal": {

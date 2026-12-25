@@ -12,7 +12,7 @@
       availableSpells: (unit.availableSpells ?? []).map(s => ({ ...s })), baseES: unit.baseES ?? 0 };
   }
   const copy = world => ({ ...world, actor: clone(world.actor), target: clone(world.target) });
-  const usable = (actor, spell) => spell && !window.isWeaponActionBlocked(spell, actor) && !window.isJumpBlocked(spell, actor) && spell.apCost > 0 && actor.ap >= window.coldActionCost(actor, spell.apCost, spell) && !(spell.cooldown > 0)
+  const usable = (actor, spell) => spell && window.Mind?.canCast(actor, spell) !== false && !window.isWeaponActionBlocked(spell, actor) && !window.isJumpBlocked(spell, actor) && spell.apCost > 0 && actor.ap >= window.coldActionCost(actor, spell.apCost, spell) && !(spell.cooldown > 0)
     && (spell.usesThisTurn ?? 0) < (spell.maxUsesPerTurn ?? Infinity)
     && (spell.usesTotal ?? 0) < (spell.maxUsesPerBattle ?? Infinity);
   const occupants = world => [world.actor, world.target, ...world.others].filter(unit => unit.hp > 0);
@@ -48,7 +48,7 @@
     const count = magical ? 'spellCastCount' : 'hitCount', limit = magical ? 'maxSpellCasts' : 'maxHitCount';
     actor[count] = Math.min(actor[limit] ?? Infinity, (actor[count] ?? 0) + 1);
     const id = magical ? 'exhaustion' : 'weakness';
-    if (actor[count] >= actor[limit] && !window.blocksState(actor, id, actor.id) && !active(actor, id) && !active(actor, 'adrenaline')
+    if (actor[count] >= actor[limit] && !window.blocksState(actor, id, actor.id) && !active(actor, id) && !active(actor, 'adrenaline') && !active(actor, 'second-wind')
       && (magical || !active(actor, 'vigor'))) {
       actor.states.push({ id, duration: 0, permanent: true, accuracyBonus: magical ? 0 : -30, sfcBonus: magical ? 30 : 0 });
     }
@@ -196,7 +196,7 @@
           actor.maxAP--;
           actor.ap--;
         }
-        if (spell.fearWPThreshold !== undefined && !window.blocksState(target, 'fear', actor.id) && target.wp < spell.fearWPThreshold && target.hp > 0) {
+        if (spell.fearWPThreshold !== undefined && !window.blocksState(target, 'fear', actor.id) && window.Mind.susceptible(actor, target, spell.fearWPThreshold)) {
           target.states.push({ id: 'fear', duration: window.getSpellDuration(spell, actor) });
         }
         if (spell.id === 'crushing-strike' && !window.isFrozen(target)) {

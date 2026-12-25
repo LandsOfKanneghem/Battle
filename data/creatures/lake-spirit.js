@@ -5,7 +5,7 @@ window.CREATURE_TEMPLATES['lake-spirit'] = {
   baseCRI: 0, baseEVA: 0, baseGuaranteedEvasions: 0, baseSFC: 0, baseBLO: 0, baseGuaranteedBlocks: 0, baseINI: 0,
   baseAC: 0, basePhysical: 0, baseFire: 0, baseWater: 0, baseAir: 0,
   baseEarth: 0, baseMind: 0, basePoison: 0,
-  attributes: { vit: 0, str: 0, att: 0, int: 0, wis: 0, cha: 0, luc: 0 },
+  attributes: { end: 0, str: 0, att: 0, int: 0, wis: 0, cha: 0, luc: 0 },
   innateStates: ['water-entity', { id: 'levitation', permanent: true }],
   appearance: {
     sprite: 'assets/map-editor/mobs/lake-spirit.png',

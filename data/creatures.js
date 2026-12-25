@@ -20,7 +20,7 @@ window.preparePartyOrder = function(entities) {
 window.captureInitialStats = function(creature) {
   if (creature.initialStats || !window.getEffectiveStat || !window.getCurrentES) return;
   const keys = ['ra', 'cri', 'sfc', 'eva', 'blo', 'vs', 'es', 'ini',
-    'str', 'vit', 'att', 'int', 'wis', 'cha', 'luc',
+    'str', 'end', 'att', 'int', 'wis', 'cha', 'luc',
     'ac', 'physical', 'fire', 'water', 'air', 'earth', 'mind', 'poison'];
   creature.initialStats = {
     ...Object.fromEntries(keys.map(key => [key, key === 'es'
@@ -33,7 +33,7 @@ window.captureInitialStats = function(creature) {
 (() => {
   window.createAttributes = function(overrides = {}) {
     // Только врождённые атрибуты; боевые характеристики хранятся у существа.
-    return { vit: 0, str: 0, att: 0, int: 0, wis: 0, cha: 0, luc: 0, ...overrides };
+    return { end: 0, str: 0, att: 0, int: 0, wis: 0, cha: 0, luc: 0, ...overrides };
   };
 
   const CREATURE_TEMPLATES = window.CREATURE_TEMPLATES = {};
@@ -63,12 +63,12 @@ window.captureInitialStats = function(creature) {
       ? template.type : `${template.type}-${next}`;
     const attributes = window.createAttributes(loadout.progression
       ? window.HeroProgression.attributes(loadout.progression) : template.attributes);
-    // При создании учитываем только гарантированную часть; шанс бросается в начале хода.
+    // При создании учитываем только гарантированную часть; остаток накапливается в начале хода.
     const wisBonus = Math.floor(attributes.wis / 20);
-    const strBonus = Math.floor(attributes.str / 20);
+    const endBonus = Math.floor(attributes.end / 20);
     const level = loadout.progression?.level ?? template.level ?? 1;
-    const maxHP = template.baseHP + template.hpPerLevel * (level + attributes.vit);
-    const maxWP = template.baseWP + template.wpPerLevel * (level + attributes.cha);
+    const maxHP = template.baseHP + template.hpPerLevel * level;
+    const maxWP = template.baseWP + template.wpPerLevel * level;
     const equipmentDefinition = loadout.equipment === undefined ? template.Equipment
       : Object.fromEntries(Object.entries(loadout.equipment).map(([slot, id]) => [slot, id === null ? null : window.EQUIPMENT_ITEMS[id]]));
     const Equipment = window.createEquipment(equipmentDefinition);
@@ -86,7 +86,7 @@ window.captureInitialStats = function(creature) {
       baseWP: template.baseWP, wpPerLevel: template.wpPerLevel, wp: maxWP, maxWP,
       apProgress: 0, mpProgress: 0,
       baseAP: template.baseAP, ap: template.baseAP + wisBonus, maxAP: template.baseAP + wisBonus,
-      baseMP: template.baseMP, mp: template.baseMP + strBonus, maxMP: template.baseMP + strBonus,
+      baseMP: template.baseMP, mp: template.baseMP + endBonus, maxMP: template.baseMP + endBonus,
       baseES: template.baseES, esBonuses: [], evaBonuses: [],
       baseVS: template.baseVS, vs: template.baseVS, maxVS: template.baseVS,
       baseINI: template.baseINI, ini: template.baseINI,
@@ -116,8 +116,8 @@ window.captureInitialStats = function(creature) {
       // Лимит фиксируется по базовой WIS при создании и не пересчитывается в бою.
       maxSpellCasts: (window.BASE_SPELL_CASTS ?? 5) + attributes.wis,
       hitCount: 0,
-      // Как и SCC, лимит ударов фиксируется по базовому атрибуту при создании.
-      maxHitCount: (window.BASE_HIT_COUNT ?? 5) + attributes.vit,
+      // После надевания экипировки лимит пересчитается по эффективной END.
+      maxHitCount: Math.max(1, (window.BASE_HIT_COUNT ?? 10) + attributes.end),
       attributes,
       position: { x: position.x, y: position.y }, svg: window.createCreatureSvg(template.type)
     };

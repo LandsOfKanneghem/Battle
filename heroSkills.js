@@ -28,7 +28,7 @@
       ['fire-magic', 'Магия огня'], ['water-magic', 'Магия воды'], ['earth-magic', 'Магия земли'],
       ['air-magic', 'Магия воздуха'], ['light-magic', 'Магия света'], ['dark-magic', 'Магия тьмы'],
       ['order-magic', 'Магия порядка'], ['chaos-magic', 'Магия хаоса'], ['nature-magic', 'Магия природы'],
-      ['warfare', 'Военное дело'], ['body-magic', 'Магия тела']
+      ['warfare', 'Военное дело'], ['body-magic', 'Магия тела'], ['mind-magic', 'Магия разума']
     ] },
     { name: 'Оружие ближнего боя', branches: [
       ['slashing', 'Рубящее'], ['spear', 'Копье'], ['blunt', 'Дробящее'], ['dagger', 'Кинжал']

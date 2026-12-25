@@ -125,7 +125,7 @@ const POLYMORPH_BAT = {
 const OLD_AGE = {
   id: 'old-age', name: 'Старость', duration: 2, mpBonus: 0, initiativeBonus: 0,
   description: 'Понижает все базовые характеристики живого существа на 2 ед.',
-  modifiers: { vit: -2, str: -2, att: -2, int: -2, wis: -2, cha: -2, luc: -2 },
+  modifiers: { end: -2, str: -2, att: -2, int: -2, wis: -2, cha: -2, luc: -2 },
   casterName: '', suppressed: false, overrides: [], neutralizes: [], blocks: [], permanent: false, innate: false,
   icon: `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M12 3 H28 V7 H12 Z M12 37 H28 V33 H12 Z" fill="#8a6f4a"/><path d="M13 7 H27 L27 14 Q27 18 20 20 Q13 18 13 14 Z M13 33 H27 L27 26 Q27 22 20 20 Q13 22 13 26 Z" fill="#d5b98a" stroke="#8a6f4a" stroke-width="1.5"/><path d="M20 20 V26 M20 20 V14" stroke="#8a6f4a" stroke-width="1.5"/></svg>`
 };
@@ -178,7 +178,7 @@ const MAIMED = {
   icon: '<svg viewBox="0 0 64 64" aria-hidden="true"><image href="assets/homm2/states/state-maimed.png" width="64" height="64"/></svg>'
 };
 const FEAR = {
-  id: 'fear', name: 'Страх', description: 'Цель автоматически пропускает ход.',
+  id: 'fear', name: 'Страх', description: 'Цель тратит ОП, чтобы максимально удалиться от источника Страха, и пропускает остальные действия. После окончания восстанавливает 40% + CHA% максимальных ОВ.',
   duration: 1, tickOnTargetTurn: true, stackable: false, mpBonus: 0, initiativeBonus: 0,
   casterName: '', suppressed: false, overrides: [], neutralizes: [], blocks: [], permanent: false, innate: false,
   icon: '<svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" fill="#000"/><path d="M10 10Q20 1 30 10L32 25Q29 36 20 37Q11 36 8 25Z" fill="#6d617e"/><ellipse cx="14" cy="16" rx="4" ry="5" fill="#fff"/><ellipse cx="26" cy="16" rx="4" ry="5" fill="#fff"/><ellipse cx="20" cy="28" rx="5" ry="7" fill="#150c22"/></svg>'
@@ -269,9 +269,9 @@ stateTypes.set('petrification', {
   icon: '<svg viewBox="0 0 32 32"><path fill="#aca6ab" stroke="#483f48" d="M11 3L20 2L23 10L20 15L27 19L28 29H4L5 19L12 15L9 10Z"/><path stroke="#514b57" fill="none" d="M18 3L14 9L18 11L13 16M19 18L15 22L20 25L17 29"/></svg>'
 });
 
-// Состояние для «Привести в чувство». Источник сна задаётся отдельно.
+// Сон отсчитывается по личным ходам цели.
 stateTypes.set('sleep', {
-  id:'sleep', name:'Сон', tickOnTargetTurn:true, description:'Пропускает ход. Соседний союзник может привести в чувство.',
+  id:'sleep', name:'Сон', tickOnTargetTurn:true, description:'Пропускает ход. Потеря ОЗ или помощь союзника пробуждает цель. При пробуждении восстанавливает 30% + CHA% максимальных ОВ.',
   duration:1, mpBonus:0, initiativeBonus:0, overrides:[], neutralizes:[], blocks:[],
   icon:'<svg viewBox="0 0 32 32"><path fill="#d9daff" d="M21 3A14 14 0 1 0 29 23 14 14 0 0 1 21 3Z"/></svg>'
 });
@@ -344,3 +344,15 @@ window.getStateInteractionNotes = function(id) {
   notes.push(...(STATE_INTERACTION_NOTES[id] ?? []));
   return [...new Set(notes.length ? notes : ['Особых взаимодействий с другими состояниями нет.'])];
 };
+
+for (const [id, name, description, art] of [
+  ['feeblemind', 'Слабоумие', '−3 INT.', 'feeblemind'],
+  ['silence-mark', 'Метка Молчания', 'После двух заклинаний наступает Молчание на 2 хода.', 'silence-mark'],
+  ['silence', 'Молчание', 'Нельзя использовать заклинания.', 'silence-mark'],
+  ['second-wind', 'Второе дыхание', 'Штрафы Слабости и Истощения временно не действуют.', 'second-wind']
+]) {
+  const iconPath = 'assets/homm2/spells/spell-' + art + '.png';
+  stateTypes.set(id, { id, name, description, iconPath, duration: 0, mpBonus: 0, initiativeBonus: 0,
+    overrides: id === 'second-wind' ? ['weakness', 'exhaustion'] : [], neutralizes: [], blocks: [],
+    icon: `<svg viewBox="0 0 64 64"><image href="${iconPath}" width="64" height="64"/></svg>` });
+}

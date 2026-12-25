@@ -42,7 +42,7 @@ Object.assign(window.EQUIPMENT_ITEMS, {
     "allowedSlots": ["belt"],
     "itemType": "Пояс",
     "iconPath": "assets/equipment/starter/hunter-belt.png",
-    "modifiers": {"vit": 1},
+    "modifiers": {"end": 1},
     "consumableSlots": 5,
   },
   "starter-belt": {

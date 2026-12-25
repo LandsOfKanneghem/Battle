@@ -123,6 +123,7 @@ window.showSpellTooltip = function(icon, spell) {
     description.textContent = spell.description;
     tooltip.appendChild(description);
   }
+  if (spell.placeholder) return positionSpellTooltip(icon,spell,tooltip);
   const addLine = (label, value, color) => {
     const line = document.createElement('p');
     const caption = document.createElement('strong');
@@ -176,16 +177,18 @@ window.showSpellTooltip = function(icon, spell) {
         : showFormula && spell.id === 'slashing-strike' ? `125% × (${spell.damageBase} + ${strCoefficient}*STR${fencingFormula})`
         : showFormula && !spell.fixedDamage && !spell.isRune && !spell.isCyclone ? (isNonSpell ? `${spell.damageBase} + ${strCoefficient}*STR${fencingFormula}`
         : spell.damagePerCha !== undefined ? `${spell.damageBase} + ${spell.damagePerCha}*CHA` : `${spell.damageBase} + ${spell.damagePerInt ?? 0}*INT`)
-        : `${finalDamage} ${elements[spell.damageType] ?? spell.damageType}`;
+        : spell.willTransfer ? String(finalDamage) : `${finalDamage} ${elements[spell.damageType] ?? spell.damageType}`;
       const isDamageModifiable = spell.damageBase !== undefined;
       const damageColor = showFormula || spell.fixedDamage ? '' : !isDamageModifiable ? '' : hasDebuff || isNonSpell && !window.getWeaponProficiency(spell,caster).strength ? '#ff4d4d' : '#4ade80';
       if (spell.pairedDamageType) {
         const amount = showFormula ? `(${damageText})` : finalDamage;
         addLine('Урон', [spell.damageType, spell.pairedDamageType].map(type => `${amount} ${elements[type]}`).join(' + '), damageColor);
-      } else addLine(spell.charges ? 'Урон за заряд' : 'Урон', damageText, damageColor);
+      } else addLine(spell.willTransfer ? 'Урон / восстановление ОВ' : spell.charges ? 'Урон за заряд' : 'Урон', damageText, damageColor);
     }
   }
-  if (spell.fearWPThreshold !== undefined) addLine('Эффект', `Страх на ${spell.durationBase} ход, если после урона WP < ${spell.fearWPThreshold}`);
+  if (spell.fearWPThreshold !== undefined) addLine('Эффект', `Страх на ${spell.durationBase} ход, если пройден порог после урона`);
+  if (spell.threshold || spell.fearWPThreshold) addLine('Порог ОВ',
+    `≤ ${spell.threshold ?? spell.fearWPThreshold}% от максимума, поправка за разницу CHA по 2 п.п. (до ±20 п.п.)`);
   if (spell.baseAccuracy !== undefined && (spell.abilityType === 'weapon-strike' || spell.isShot)) {
     const accuracy = window.shiftHeld ? spell.baseAccuracy : Math.max(0, window.getRawHitChance(spell, caster, null));
     const color = window.shiftHeld || accuracy === spell.baseAccuracy ? ''
@@ -278,7 +281,7 @@ window.showSpellTooltip = function(icon, spell) {
   const rangeColor = window.shiftHeld ? ''
     : finalRange > spell.range ? '#4ade80' : finalRange < spell.range ? '#ff4d4d' : '';
   addLine('Дальность', `${range} [${spell.modifiable ? 'изменяемая' : 'неизменяемая'}]${spell.rangeShape === 'square' ? ' [включая диагональ]' : ''}${spell.isCharge || spell.isWaveStep || spell.isFireWall ? ' [прямая линия]' : ''}`, rangeColor);
-  const areaLabel = spell.isStoneWall ? 'пустая проходимая клетка' : spell.isFireWall ? `перпендикулярная линия D${spell.aoeSize}` : spell.isCyclone || ['gelatinous-cube', 'ifrit'].includes(spell.summonType) ? 'пустая клетка' : spell.isRune ? 'проходимая клетка' : spell.isRing ? `кольцо D${spell.aoeSize}` : spell.isWaveStep ? 'пустая клетка'
+  const areaLabel = spell.id === 'phantom' ? 'клетка суши' : spell.isStoneWall ? 'пустая проходимая клетка' : spell.isFireWall ? `перпендикулярная линия D${spell.aoeSize}` : spell.isCyclone || ['gelatinous-cube', 'ifrit'].includes(spell.summonType) ? 'пустая клетка' : spell.isRune ? 'проходимая клетка' : spell.isRing ? `кольцо D${spell.aoeSize}` : spell.isWaveStep ? 'пустая клетка'
     : spell.isGlobal ? 'вся карта' : spell.isCone ? `конус D${spell.aoeSize}` : spell.isDiamond ? `ромб D${spell.aoeSize}` : spell.aoeSize === 1 ? '1 клетка' : `квадрат D${spell.aoeSize}`;
   addLine('АОЕ', areaLabel);
   addLine('Цель', spell.id === 'cauterize' ? 'заклинатель' : spell.isWaveStep ? 'враги' : spell.id === 'lake-spirit' ? 'незанятая клетка суши'
@@ -385,6 +388,7 @@ window.renderSpellPanel = function(resetPage = true) {
       if (spell.maneuver) return window.Maneuvers.select(spell);
       if (!canPrepareSpell(spell)) return;
       hideSpellTooltip();
+      window.gameState.suggestionTarget = null;
       window.gameState.preparedSpellId = spell.id;
       highlightSpellRange();
       updatePanel();
@@ -650,7 +654,7 @@ window.updatePanel = function() {
     // Сбрасываем прежний цвет при возврате к норме, смене цели или пустой панели.
     element.style.color = attributes ? color ?? '' : '';
   };
-  for (const key of ['ra', 'vs', 'es', 'vit', 'str', 'att', 'int', 'wis', 'cha', 'luc', 'ini']) {
+  for (const key of ['ra', 'vs', 'es', 'end', 'str', 'att', 'int', 'wis', 'cha', 'luc', 'ini']) {
     const value = window.getEffectiveStat(displayed, key);
     writeAttribute(key, `${value}`, statColor(value, key));
   }

@@ -13,7 +13,7 @@
   };
   window.CREATURE_TEMPLATES.thorvald = {
     ...base, name: 'Король гномов Торвальд', type: 'thorvald', ai: 'thorvald',
-    level: 4, baseMP: 3, attributes: { vit: 4, str: 5, att: 4, int: 2, wis: 2, cha: 3, luc: 1 },
+    level: 4, baseMP: 3, attributes: { end: 4, str: 5, att: 4, int: 2, wis: 2, cha: 3, luc: 1 },
     skills: ['shield-2'],
     Equipment: { leftHand: window.EQUIPMENT_ITEMS['iron-rim-shield'], chest: window.EQUIPMENT_ITEMS['short-chainmail'] },
     appearance: {

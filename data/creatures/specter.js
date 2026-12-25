@@ -7,9 +7,9 @@
       gaze: name === 'up' ? [26] : Array.from({ length: 12 }, (_, i) => (name === 'down' ? 52 : 40) + i) }]));
   const gaze = {
     id: 'terrifying-gaze', name: 'Ужасающий взгляд', abilityType: 'spell', magicSchool: 'dark', isShot: false,
-    description: 'Отнимает у вражеской цели Очки Воли и, если после урона у неё осталось менее 20 WP, накладывает Страх на 1 ход.',
+    description: 'Отнимает у вражеской цели Очки Воли и, если после урона её Воля достаточно подавлена, накладывает Страх на 1 ход.',
     damageBase: 8, damagePerCha: 1, damageType: 'will', noCrit: true,
-    fearWPThreshold: 20, durationBase: 1, durationPerInt: 0, effectDescription: 'Страх [если WP < 20]',
+    fearWPThreshold: SPELL_SCHOOLS.mind.find(s => s.control === 'fear').threshold, durationBase: 1, durationPerInt: 0,
     apCost: 3, maxUsesPerTurn: 1, maxCooldown: 0,
     range: 5, minRange: 1, modifiable: false, noLOS: false, isAOE: false, aoeSize: 1, target: 'enemy',
     iconPath: 'assets/homm2/spells/spell-terrifying-gaze.png',

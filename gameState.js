@@ -37,6 +37,7 @@ window.gameState = {
   highlightedCells: [],
   rangeHighlightedCells: [],
   effectBadges: [],
+  suggestionTarget: null,
   previewKey: null,
   spellPreviewCenter: null,
   aoeOverlay: null,

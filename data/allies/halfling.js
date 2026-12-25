@@ -19,7 +19,7 @@ window.CREATURE_TEMPLATES.halfling = {
     other1: null,
     other2: null,
   },
-  attributes: { vit: 0, str: 0, att: 0, int: 0, wis: 0, cha: 0, luc: 0 },
+  attributes: { end: 0, str: 0, att: 0, int: 0, wis: 0, cha: 0, luc: 0 },
   appearance: {
     sprite: 'assets/map-editor/mobs/halfling.png', portrait: 'assets/homm2/portraits/portrait-halfling.png',
     displaySize: { width: 72, height: 86 }, padding: { top: 4, right: 4, bottom: 4, left: 4 },

@@ -18,7 +18,7 @@ window.CREATURE_TEMPLATES['wizard'] = {
     other1: null,
     other2: null,
   },
-  attributes: { vit: 0, str: 0, att: 0, int: 0, wis: 0, cha: 0, luc: 0 },
+  attributes: { end: 0, str: 0, att: 0, int: 0, wis: 0, cha: 0, luc: 0 },
   appearance: {
     sprite: 'assets/map-editor/mobs/wizard.png',
     portrait: 'assets/homm2/portraits/portrait-wizard.png',
@@ -44,6 +44,6 @@ window.CREATURE_TEMPLATES['wizard'] = {
       'fire-cube', 'lightning-bolt', 'clay-ball', 'frost-ring', 'wave-step',
       'blazing-runes', 'cyclone', 'weightlessness', 'stone-to-flesh', 'geyser',
       'summon-gelatinous-cube', 'ice-armor', 'fire-wall', 'summon-ifrit', 'turn-to-mud'],
-    ['cauterize', 'static-charge', 'armor-corrosion', 'icing', 'frozen-ground', 'stone-wall', 'fire-weapon', 'fog', ...Array(12).fill(null)]
+    ['cauterize', 'static-charge', 'armor-corrosion', 'icing', 'frozen-ground', 'stone-wall', 'fire-weapon', 'fog', ...SPELL_SCHOOLS.mind.map(spell => spell.id), null]
   ]
 };

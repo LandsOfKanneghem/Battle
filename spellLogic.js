@@ -150,6 +150,8 @@ window.applySpellEffect = function(spell, target, caster, deps, sparkTargets = n
   const { entities, cells, SIZE, HEIGHT, keyOf, obstacles, terrain, isAlly } = window.gameState;
   if (terrain?.get(keyOf(target)) === 'void' || window.isJumpBlocked(spell, caster)) return;
   if (window.isWeaponActionBlocked(spell, caster)) return;
+  // SFC has succeeded. Instant spells and projectiles that miss still count.
+  if (spell.abilityType === 'spell') window.Mind?.onCast(caster, spell);
   const {
     stateTypes, applyState, applyDamage, applySpellOnEntity, hasActiveState, shotHits, playMissAnimation,
     renderPosition, findSparkTargets, affectedCells, addElementalShield,
@@ -279,10 +281,16 @@ window.applySpellEffect = function(spell, target, caster, deps, sparkTargets = n
   }
   window.applyTorchSpell?.(effectArea, spell, caster);
   if (!targetsCreature) window.Webs?.burn(adjustedSpell, effectArea);
+  if (spell.magicSchool === 'mind') {
+    window.Mind.apply(adjustedSpell, caster, directTarget, target, duration);
+    if (spell.target !== 'none' && directTarget) window.ManeuverReactions?.counter(directTarget, caster, spell);
+    return;
+  }
+  if (spell.isAOE && spell.damageBase !== undefined) window.Mind?.hitArea(caster, effectArea);
   if (spell.fearWPThreshold !== undefined) {
     if (directTarget && isAlly(directTarget) !== isAlly(caster)) {
       applyDamage(adjustedSpell, directTarget, caster);
-      if (directTarget.hp > 0 && directTarget.wp < spell.fearWPThreshold) applyState(directTarget, {
+      if (window.Mind.susceptible(caster, directTarget, spell.fearWPThreshold)) applyState(directTarget, {
         id: 'fear', duration, casterId: caster.id, casterName: caster.name
       });
     }
@@ -364,7 +372,7 @@ window.applySpellEffect = function(spell, target, caster, deps, sparkTargets = n
       if (victim.hp > 0 && isAlly(victim) && area.has(keyOf(victim.position))) {
         applySpellOnEntity(victim, {
           id: spell.id, name: spell.name, icon: spell.svg, stackable: spell.stackable,
-          modifiers: { vit: 3, str: 3, att: 3, int: 3, wis: 3, cha: 3, luc: 3 },
+          modifiers: { end: 3, str: 3, att: 3, int: 3, wis: 3, cha: 3, luc: 3 },
           duration, casterId: caster.id, casterName: caster.name,
           description: spell.effectDescription
         });
@@ -902,11 +910,20 @@ window.castSpell = function(targetCell, deps) {
     cancelSpell, getEffectiveStat, hasActiveState, applyState, playFailureAnimation, setTimeout, queueMicrotask
   } = deps;
   if (gameState.isCasting) return false;
-  const target = { x: Number(targetCell.dataset.x), y: Number(targetCell.dataset.y) };
+  let target = { x: Number(targetCell.dataset.x), y: Number(targetCell.dataset.y) };
   const caster = activeEntity();
   let spell = window.getPreparedSpell?.(caster) ?? caster?.availableSpells.find(item => item.id === gameState.preparedSpellId);
   if (spell?.maneuver) return window.Maneuvers.use(spell,target);
   if (!canPrepareSpell(spell) || !canTarget(target, spell)) return false;
+  if (spell.id === 'suggestion') {
+    if (!gameState.suggestionTarget) {
+      gameState.suggestionTarget = window.Mind.at(target);
+      window.highlightSpellRange();
+      return true;
+    }
+    // Preserve the actual target for facing, logging, reactions and resistance checks.
+    target = { ...gameState.suggestionTarget.position, destination: target };
+  }
   // Единое правило: новые заклинания с требованием пустой клетки помечаются requiresEmptyCell.
   const requiresEmptyCell = spell.requiresEmptyCell || spell.isSummon || spell.isTeleport;
   const occupant = requiresEmptyCell && entities.find(entity => entity.hp > 0
@@ -994,6 +1011,12 @@ window.castSpell = function(targetCell, deps) {
     if (caster.type === 'dwarf-mage' && spell.magicSchool === 'earth'
       && window.playCreatureAttack?.(caster, target, () => handler(ctx))) return true;
     handler(ctx);
+  } else if (spell.magicSchool === 'mind') {
+    const flash = document.createElement('span');
+    flash.className = 'mind-flash';
+    flash.innerHTML = spell.svg;
+    targetCell.append(flash);
+    setTimeout(() => { flash.remove(); finishCast(); }, 320);
   } else if (spell.isRaiseShield || spell.createsFog || spell.createsWeb || spell.isRune || spell.isFireWall || spell.isStoneWall || spell.isCyclone) {
     setTimeout(finishCast, 0);
   } else if (spell.consumableCast) {

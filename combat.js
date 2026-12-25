@@ -57,7 +57,7 @@ window.recalculateStateStats = function(entity) {
     .reduce((sum, bonus) => sum + bonus.amount, 0);
   entity.maxMP = entity.baseMP - chill.mp + entity.states.filter(state => !state.suppressed)
     .reduce((sum, state) => sum + state.mpBonus, 0) + tempMpBonus
-    + Math.floor(window.getEffectiveStat(entity, 'str') / 20) + window.getEquipmentBonus(entity,'mp') + window.getEquipmentBonus(entity,'maxMP');
+    + Math.floor(Math.max(0, window.getEffectiveStat(entity, 'end')) / 20) + window.getEquipmentBonus(entity,'mp') + window.getEquipmentBonus(entity,'maxMP');
   entity.ini = entity.baseINI + entity.states.filter(state => !state.suppressed).reduce((sum, state) => sum + state.initiativeBonus, 0);
   // ОП и их максимум не ограничены снизу; сохраняем уже потраченные очки.
   // Перекрытие Скорости Медлительностью, например, даёт сразу -4 MP.
@@ -67,8 +67,20 @@ window.recalculateStateStats = function(entity) {
     entity.mp = adjusted;
   }
   const oldMaxHP = entity.maxHP;
-  const effectiveVit = window.getEffectiveStat(entity, 'vit');
-  entity.maxHP = entity.baseHP + entity.hpPerLevel * (entity.level + effectiveVit) + window.getEquipmentBonus(entity,'maxHP');
+  const previousLimit = entity.maxHitCount;
+  entity.maxHitCount = Math.max(1, (window.BASE_HIT_COUNT ?? 10) + window.getEffectiveStat(entity, 'end'));
+  // An END change can move existing fatigue across the threshold in either direction.
+  if (previousLimit !== entity.maxHitCount && entity.hitCount > 0) {
+    const fatigue = s => s.id === 'weakness' && s.permanent && !s.innate && s.casterId === entity.id;
+    if (entity.hitCount >= entity.maxHitCount && !entity.states.some(fatigue)) {
+      window.applyState(entity, { id: 'weakness', duration: 0, permanent: true,
+        casterId: entity.id, casterName: entity.name });
+    } else if (entity.hitCount < entity.maxHitCount && entity.states.some(fatigue)) {
+      entity.states = entity.states.filter(s => !fatigue(s));
+      resolveStateSuppression(entity);
+    }
+  }
+  entity.maxHP = entity.baseHP + entity.hpPerLevel * entity.level + window.getEquipmentBonus(entity,'maxHP');
   const hpDelta = entity.maxHP - oldMaxHP;
   // Сохраняем полученные ранения; снятие дебаффа не оживляет погибшее существо.
   if (hpDelta !== 0 && entity.hp > 0) {
@@ -79,7 +91,7 @@ window.recalculateStateStats = function(entity) {
     return;
   }
   const oldMaxWP = entity.maxWP;
-  entity.maxWP = entity.baseWP + entity.wpPerLevel * (entity.level + window.getEffectiveStat(entity, 'cha')) + window.getEquipmentBonus(entity,'maxWP');
+  entity.maxWP = entity.baseWP + entity.wpPerLevel * entity.level + window.getEquipmentBonus(entity,'maxWP');
   const wpDelta = entity.maxWP - oldMaxWP;
   // Сохраняем потраченный WP; долг ресурса допустим и не означает смерть.
   if (wpDelta !== 0) entity.wp += wpDelta;
@@ -111,7 +123,7 @@ function removeLatestStack(entity, stateId) {
   entity.states = entity.states.filter(state => state !== latest);
 }
 
-const mindStates = new Set(['fear', 'sleep', 'paralysis']);
+const mindStates = new Set(['fear', 'sleep', 'paralysis', 'feeblemind', 'silence-mark', 'silence']);
 window.blocksState = function(entity, id, casterId) {
   if (hasActiveState(entity, 'spirit') && (!casterId || casterId !== entity.id)) return true;
   if (mindStates.has(id) && window.isDamageImmune(entity, 'mind')) return true;
@@ -199,6 +211,8 @@ window.applyState = function(entity, stateOrId, duration, casterName) {
 };
 
 window.removeState = function(entity, stateId) {
+  const removed = entity.states.find(state => state.id === stateId && !state.permanent && !state.innate && !state.unremovable);
+  window.Mind?.released(entity, removed);
   if (stateTypes.get(stateId)?.stackable === true) {
     removeLatestStack(entity, stateId);
   } else {
@@ -283,10 +297,16 @@ function updateStoredEnchantments(casterId, remove = false) {
 
 window.tickCasterEffects = function(casterId) {
   updateStoredEnchantments(casterId);
+  window.Mind?.tick(casterId);
   window.GelatinousCube?.tickSummons(casterId);
   // Общая точка отсчёта: эффекты источника на всех целях и эффекты личного хода.
   for (const target of window.gameState.entities) {
     // Сначала тикают старые состояния. Новый откат не теряет ход в этом же проходе.
+    if (target.id === casterId) {
+      for (const effect of target.states) {
+        if (effect.tickOnTargetTurn && !effect.permanent && !effect.innate && effect.duration === 1) window.Mind?.released(target, effect);
+      }
+    }
     const expiredAdrenaline = target.states.filter(state => state.id === 'adrenaline'
       && state.casterId === casterId && !state.permanent && !state.innate && state.duration <= 1);
     // Обычно состояния тикают у источника; tickOnTargetTurn — у получателя хода.
@@ -304,7 +324,6 @@ window.tickCasterEffects = function(casterId) {
     target.appliedEffects = target.appliedEffects.map(effect => effect.casterId === casterId
       ? { ...effect, duration: effect.duration - 1 } : effect)
       .filter(effect => effect.duration > 0);
-    // VIT из заклинания должен исчезнуть из maxHP в том же тике, что и сам эффект.
     recalculateStateStats(target);
     // Единственный тик — у appliedEffect; поле для очереди лишь отражает его срок.
     if (target.isSummon && target.ownerId === casterId && !target.permanentSummon) {
@@ -325,6 +344,7 @@ window.tickCasterEffects = function(casterId) {
 
 window.removeCasterEffects = function(casterId) {
   updateStoredEnchantments(casterId, true);
+  window.Mind?.tick(casterId, true);
   window.Cyclones.clear(casterId);
   for (const target of window.gameState.entities) {
     if (target.isSummon && target.ownerId === casterId && target.hp > 0) {
@@ -334,6 +354,7 @@ window.removeCasterEffects = function(casterId) {
   }
   // Смерть источника снимает его эффекты сразу, даже если сейчас ход другой цели.
   for (const target of window.gameState.entities) {
+    for (const effect of target.states) if (effect.casterId === casterId) window.Mind?.released(target, effect);
     target.states = target.states.filter(state => state.casterId !== casterId);
     resolveStateSuppression(target);
     target.appliedEffects = target.appliedEffects.filter(effect => effect.casterId !== casterId);
@@ -384,7 +405,7 @@ window.applySpellOnEntity = function(entity, spellOnMe) {
     id: applied.stateId, duration: applied.duration,
     casterId: applied.casterId, casterName: applied.casterName
   });
-  if (applied.modifiers?.vit || applied.modifiers?.cha) recalculateStateStats(entity);
+  if (applied.modifiers?.end || applied.modifiers?.cha) recalculateStateStats(entity);
   window.updatePanel?.();
 };
 
@@ -555,7 +576,7 @@ function physicalDefense(spell, target, attacker, blocked) {
   }};
 }
 
-window.isWeaponEnchantment = effect => effect.id === 'fire-weapon' || effect.isEnchantStones;
+window.isWeaponEnchantment = effect => effect.id === 'fire-weapon' || effect.id === 'ghost-touch' || effect.isEnchantStones;
 window.canEnchantWeapon = (unit, spell) => {
   const weapon = unit?.Equipment?.rightHand;
   return weapon?.attack?.abilityType === 'weapon-strike' && !weapon.enchantment
@@ -616,16 +637,19 @@ window.damageBreakdown = function(spell, entity, attacker = null, detailed = fal
   if (spell.enchantment === 'undead' && hasActiveState(entity, 'undead')) {
     parts.push({ damage: 3, damageType: 'pure', kind: 'modifier' });
   }
+  const ghostTouch = spell.abilityType === 'weapon-strike' && (spell.fromEquipment || spell.requiresWeapon)
+    && !spell.isShieldBash && attacker?.Equipment?.rightHand?.attack
+    && attacker.appliedEffects.some(effect => effect.id === 'ghost-touch' && effect.duration > 0 && !effect.suppressed);
   const contributions = [];
   const ignoresWeaponDamage = spell.abilityType === 'weapon-strike' && hasActiveState(entity, 'amorphous');
   const defense = physicalDefense(spell, entity, attacker, block);
   let remainingES = getCurrentES(entity), absorbed = 0, hpDamage = 0, wpDamage = 0;
   for (const part of parts) {
-    const immune = (ignoresWeaponDamage && part.damageType === 'physical') || window.isDamageImmune(entity, part.damageType, spell.enchantment);
+    const immune = (ignoresWeaponDamage && part.damageType === 'physical') || window.isDamageImmune(entity, part.damageType, ghostTouch ? 'spirit' : spell.enchantment);
     const { armor, blockReduction } = !immune && part.damageType === 'physical'
       ? defense.absorb(Math.max(0, part.damage)) : { armor: 0, blockReduction: 0 };
     const damageAfterBlock = part.damage - blockReduction;
-    const resistance = immune ? damageAfterBlock : part.damageType === 'pure' ? 0 : getEffectiveStat(entity, part.damageType) + armor;
+    const resistance = immune ? damageAfterBlock : part.damageType === 'pure' ? 0 : getEffectiveStat(entity, part.damageType === 'will' ? 'mind' : part.damageType) + armor;
     const receivedMultiplier = part.damageType === 'light' && hasActiveState(entity, 'photophobia') ? 1.5 : 1;
     const resisted = Math.max(0, damageAfterBlock - resistance);
     const afterResistance = receivedMultiplier === 1 ? resisted : Math.floor(resisted * receivedMultiplier);
@@ -696,6 +720,7 @@ window.applyDamage = function(spell, entity, attacker = null) {
   const hpBefore = entity.hp;
   entity.hp = Math.max(0, hpBefore - hpDamage);
   const stolen = window.lifeStealAmount(spell, attacker, entity, hpBefore - entity.hp);
+  if (hpBefore > entity.hp) window.Mind?.wake(entity);
   if (wpDamage) entity.wp = Math.max(0, entity.wp - wpDamage);
   if (wasAlive && entity.hp === 0 && entity.position) entity.deathPosition = { ...entity.position };
   // Этот удар использует защиту до износа. Ломается только источник, его запись остаётся.
@@ -817,7 +842,7 @@ window.getEffectiveStat = function(entity, statName, units) {
   if (!entity) return 0;
   if (statName === 'es') return getCurrentES(entity);
   const valueAt = object => statName.split('.').reduce((value, key) => value?.[key], object);
-  const innate = ['vit', 'str', 'att', 'int', 'wis', 'cha', 'luc'];
+  const innate = ['end', 'str', 'att', 'int', 'wis', 'cha', 'luc'];
   const protectionStats = ['ac', 'physical', 'fire', 'water', 'air', 'earth', 'mind', 'poison'];
   const base = ((innate.includes(statName) ? entity.attributes?.[statName] : entity[statName]) ?? 0)
     + (statName === 'ac' ? window.armorLayers(entity).reduce((sum, layer) => sum + layer.ac, 0) : 0);

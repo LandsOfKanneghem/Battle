@@ -69,6 +69,7 @@
       // Warfare strikes count by school, even though their action type is weapon-strike.
       if (!spell?.magicSchool || !spell.level || spell.scrollCast) return id;
       if (!root.HeroSkillRules.canUseSpell(hero, spell)) return null;
+      if (spell.placeholder) return id;
       const {magicSchool, level} = spell;
       if (!schools.has(magicSchool)) schools.set(magicSchool, schoolSlots(hero, magicSchool));
       const local = schools.get(magicSchool)[level - 1];

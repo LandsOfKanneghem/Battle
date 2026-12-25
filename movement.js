@@ -141,6 +141,7 @@ window.beginTurn = function() {
   if (document.getElementById('defeat-overlay')?.hidden === false) return;
   window.gameState.isSkippingTurn = false;
   const entity = window.turnQueue.activate();
+  window.gameState.suggestionTarget = null;
   window.gameState.maneuverBook = false;
   window.gameState.pendingConsumable = null;
   if (entity && !entity.automatic && !entity.engulfed) window.Maneuvers?.begin(entity);
@@ -209,6 +210,7 @@ window.beginTurn = function() {
     for (const bleed of entity.states.filter(state => state.id === 'bleeding' && !state.suppressed
       && (state.duration > 0 || state.permanent || state.innate))) {
       entity.hp = Math.max(0, entity.hp - 2);
+      window.Mind?.wake(entity);
       window.battleLog?.damage(entity, 2);
       const bleedCell = window.gameState.cells[entity.position.y * window.gameState.SIZE + entity.position.x];
       window.playDamageAnimation?.(bleedCell, 2);
@@ -219,6 +221,8 @@ window.beginTurn = function() {
     }
   }
   // Проверяем ДО тика: последний ход Заморозки и Страха тоже пропускается.
+  const fear = entity.states.find(effect => effect.id === 'fear' && !effect.suppressed);
+  const fearSource = fear && window.gameState.entities.find(unit => unit.id === fear.casterId);
   window.gameState.isSkippingTurn = window.mustSkipTurn(entity);
   // Обычно тикают эффекты источника; Страх истекает в личный ход цели.
   window.tickCasterEffects(entity.id);
@@ -248,9 +252,9 @@ window.beginTurn = function() {
   }
   entity.guaranteedEvasionsUsed = 0;
   entity.guaranteedBlocksUsed = 0;
-  // Каждые 20 WIS или STR уже дают +1 к maxAP или maxMP соответственно.
+  // Каждые 20 WIS или END уже дают +1 к maxAP или maxMP соответственно.
   // Остаток даёт по 5 единиц прогресса за очко в начале каждого личного хода.
-  for (const [resource, stat, bonus] of [['ap', 'wis', 'bonusAP'], ['mp', 'str', 'bonusMP']]) {
+  for (const [resource, stat, bonus] of [['ap', 'wis', 'bonusAP'], ['mp', 'end', 'bonusMP']]) {
     const key = resource + 'Progress';
     const remainder = Math.max(0, window.getEffectiveStat(entity, stat)) % 20;
     const total = (entity[key] ?? 0) + remainder * 5;
@@ -268,6 +272,10 @@ window.beginTurn = function() {
   window.battleLog?.finishTurnStart();
   window.clearHighlight();
   window.updatePanel(); // HP не является ресурсом хода.
+  if (fearSource && fearSource.hp > 0 && !window.mustSkipTurn(entity) && !window.isRooted(entity) && entity.mp > 0) {
+    window.fleeFrom(entity, fearSource, version);
+    return;
+  }
   if (entity.ai && !window.gameState.isSkippingTurn) {
     window.runAI(entity);
     return;
@@ -359,6 +367,7 @@ window.clearHighlight = function() {
 };
 
 window.cancelSpell = function() {
+  window.gameState.suggestionTarget = null;
   window.gameState.pendingConsumable = null;
   window.gameState.preparedSpellId = null;
   window.clearHighlight();

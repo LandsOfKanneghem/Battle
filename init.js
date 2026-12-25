@@ -206,6 +206,7 @@
     }
     window.preparePartyOrder(state.entities);
     window.battleLog?.reset();
+    window.Mind?.reset();
     window.BlazingRunes.reset();
     window.Cyclones.clear();
     window.FireWall.clear();

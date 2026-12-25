@@ -42,7 +42,7 @@ window.appendEquipmentDetails = function(tooltip, item, hero) {
   }
   if (penalty) addPenalty(penalty, `навык ${skill}`);
   const temporary = item.temporaryEnchantment ?? (hero?.Equipment?.rightHand === item
-    ? hero.appliedEffects?.find(effect => effect.isEnchantStones || effect.id === 'fire-weapon') : null);
+    ? hero.appliedEffects?.find(effect => effect.isEnchantStones || effect.id === 'fire-weapon' || effect.id === 'ghost-touch') : null);
   const effect = window.MapEquipment.enchantments[item.enchantment] ?? temporary?.description;
   if (effect) {
     const row = document.createElement('p');

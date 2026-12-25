@@ -33,7 +33,7 @@
     damageImmunities: ['poison'],
     name: 'Ядовитая слизь', level: 2, baseHP: 14, hpPerLevel: 5, baseWP: 0, wpPerLevel: 0,
     baseMP: 3, basePhysical: 1, baseFire: -2, innateStates: ['amorphous', 'all-around-vision'],
-    attributes: {vit: 2, str: 1, att: 1, int: 0, wis: 0, cha: 0, luc: 0}
+    attributes: {end: 2, str: 1, att: 1, int: 0, wis: 0, cha: 0, luc: 0}
   }, [{
     ...templates['giant-toad'].spells.find(s => s.id === 'poison-bite'),
     ...window.weaponActionIcon('ooze-strike'),
@@ -42,7 +42,7 @@
 
   register('dwarf-soldier', {
     name: 'Гном-солдат', level: 2, baseMP: 3, baseEarth: 2, baseHP: 16, hpPerLevel: 6,
-    attributes: {vit: 3, str: 4, att: 3, int: 0, wis: 1, cha: 1, luc: 1},
+    attributes: {end: 3, str: 4, att: 3, int: 0, wis: 1, cha: 1, luc: 1},
     Equipment: {leftHand: window.EQUIPMENT_ITEMS['iron-rim-shield'], chest: window.EQUIPMENT_ITEMS['short-chainmail']}
   }, [{
     ...base.spells[0], ...window.weaponActionIcon('thorvald-hammer'),
@@ -52,7 +52,7 @@
 
   register('dwarf-mage', {
     name: 'Гном-маг', level: 3, baseMP: 3, baseHP: 12, hpPerLevel: 5, baseEarth: 3,
-    attributes: {vit: 1, str: 1, att: 1, int: 4, wis: 3, cha: 2, luc: 1}
+    attributes: {end: 1, str: 1, att: 1, int: 4, wis: 3, cha: 2, luc: 1}
   }, ['clay-ball', 'stone-skin', 'slow'].map(id => {
     const spell = SPELL_SCHOOLS.earth.find(s => s.id === id);
     return id === 'clay-ball' ? {...spell} : {...spell, ...spell.expert};

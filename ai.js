@@ -52,7 +52,7 @@
   }
 
   function usableSpells(entity) {
-    return entity.availableSpells.filter(spell => (!spell.requiresWeapon || !!entity.Equipment?.rightHand?.attack) && !window.isWeaponActionBlocked(spell, entity) && !window.isJumpBlocked(spell, entity) && entity.ap >= window.coldActionCost(entity, spell.apCost, spell) && spell.cooldown <= 0
+    return entity.availableSpells.filter(spell => window.Mind?.canCast(entity, spell) !== false && (!spell.requiresWeapon || !!entity.Equipment?.rightHand?.attack) && !window.isWeaponActionBlocked(spell, entity) && !window.isJumpBlocked(spell, entity) && entity.ap >= window.coldActionCost(entity, spell.apCost, spell) && spell.cooldown <= 0
       && (spell.maxUsesPerTurn === undefined || spell.usesThisTurn < spell.maxUsesPerTurn)
       && (spell.maxUsesPerBattle === undefined || (spell.usesTotal ?? 0) < spell.maxUsesPerBattle));
   }
@@ -189,6 +189,8 @@
     if (!current(entity, version)) return;
     window.syncAISight();
     if (window.isFrozen(entity) || window.isFeared?.(entity)) { finishAITurn(entity, version); return; }
+    const phantom = window.Mind?.lure(entity);
+    if (phantom && pursuePhantom(entity, phantom, version, turn)) return;
     if (entity.type === 'dwarf-mage') return runDwarfMage(entity, version, turn);
     const invisibility = usableSpells(entity).find(spell => spell.id === 'turn-invisible'
       && !window.hasActiveState(entity, spell.stateId));
@@ -338,7 +340,7 @@
     advanceTowards(entity, best.node, version, turn, { pursuit: turn });
   }
 
-  function reachablePositions(entity, blocked, limit = Infinity) {
+  function reachablePositions(entity, blocked, limit = Infinity, ignoreHidden = true) {
     // Дейкстра учитывает цену песка/болота, препятствия, существ и Левитацию.
     const start = { point: { ...entity.position }, cost: 0, waterCost: 0, runes: 0, parent: null };
     const keyOfNode = node => `${state().keyOf(node.point)}:${node.waterCost}`;
@@ -350,25 +352,25 @@
       if (nodes.get(keyOfNode(node)) !== node || window.Webs?.has(node.point, entity)) continue;
       for (const [dx, dy] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) {
         const point = { x: node.point.x + dx, y: node.point.y + dy };
-        if (blocked?.has(state().keyOf(point)) || !state().canTraverse(point, entity, true)) continue;
+        if (blocked?.has(state().keyOf(point)) || !state().canTraverse(point, entity, ignoreHidden)) continue;
         const facing = node.parent ? window.directionTo(node.parent.point, node.entry) : entity.facing;
         const stepCost = state().stepCost(node.point, point, entity, undefined, facing);
         const cost = node.cost + stepCost;
         if (cost > limit) continue;
-        const water = !state().canStop(point, entity, true);
+        const water = !state().canStop(point, entity, ignoreHidden);
         const crossingCost = node.waterCost + stepCost;
         // Шаг или переправа должны помещаться в один ход; на воде ждать нельзя.
         const turnCost = water || node.waterCost > 0 ? crossingCost : stepCost;
         if (turnCost > (entity.maxMP ?? entity.mp) && cost > entity.mp) continue;
         // Pay for the entry tile, but expand the search from the actual exit.
-        const slide = window.Surfaces?.slide(entity, node.point, point, p => state().canStop(p, entity, true));
+        const slide = window.Surfaces?.slide(entity, node.point, point, p => state().canStop(p, entity, ignoreHidden));
         const entryRune = slide && window.BlazingRunes?.preview(point, node.snapshot ?? entity,
-          exit => state().canStop(exit, entity, true));
+          exit => state().canStop(exit, entity, ignoreHidden));
         const landing = entryRune ? point : (slide ?? point);
         const poisoned = window.Surfaces?.previewPoison(node.snapshot ?? entity, landing);
         if (poisoned?.hp <= 0) continue;
         const after = entryRune || window.BlazingRunes?.preview(landing, poisoned ?? node.snapshot ?? entity,
-          exit => state().canStop(exit, entity, true));
+          exit => state().canStop(exit, entity, ignoreHidden));
         if (after && after.hp <= 0) continue;
         const snapshot = after && after.position !== landing
           ? window.Surfaces?.previewPoison(after, after.position) ?? after
@@ -382,10 +384,48 @@
         open.push(next);
       }
     }
-    return [...nodes.values()].filter(node => state().canStop(node.point, entity, true));
+    return [...nodes.values()].filter(node => state().canStop(node.point, entity, ignoreHidden));
   }
 
-  function advanceTowards(entity, destination, version, turn, options) {
+  function pursuePhantom(entity, phantom, version, turn) {
+    const attacks = usableSpells(entity).filter(s => s.damageBase !== undefined && !s.isCharge
+      && !s.requiresEmptyCell && s.target !== 'ally' && !s.isJump);
+    const attackAt = point => attacks.find(s => canAttackFrom(entity, s, phantom, point));
+    const attack = attackAt(entity.position);
+    if (attack) {
+      aiCast(entity, attack, phantom, version, () => runCombatAI(entity, version, turn));
+      return true;
+    }
+    if (!attacks.length || !entity.mp || window.isRooted(entity)) return false;
+    const goal = reachablePositions(entity, turn.blocked).filter(n => n.parent && attackAt(n.point))
+      .sort(routeOrder)[0];
+    if (!goal) return false;
+    advanceTowards(entity, goal, version, turn, { stopForAttack: false, pursuit: turn });
+    return true;
+  }
+
+  window.fleeFrom = function(entity, source, version) {
+    if (!current(entity, version)) return;
+    const distance = node => manhattan(node.point, source.position);
+    const goal = reachablePositions(entity, null, entity.mp, false)
+      .sort((a,b) => distance(b) - distance(a) || routeOrder(a,b))[0];
+    const finish = () => {
+      entity.mp = 0;
+      window.updatePanel();
+      finishAITurn(entity, version);
+    };
+    if (!goal?.parent || window.isRooted(entity)) return finish();
+    const path = routeTo(goal);
+    const before = entity.mp;
+    aiMove(entity, path, version, () => {
+      // A rune can interrupt a route before the planned destination.
+      if (entity.mp < before && entity.mp > 0 && manhattan(entity.position, goal.point)) {
+        window.fleeFrom(entity, source, version);
+      } else finish();
+    }, { stopForAttack: false });
+  };
+
+  function routeTo(destination) {
     const path = [];
     // Execution replans on teleport. Send only adjacent steps up to the first portal.
     for (let node = destination; node.parent; node = node.parent) {
@@ -393,7 +433,11 @@
       if (node.slide) path.push(node.slide);
       path.push(node.entry);
     }
-    path.reverse();
+    return path.reverse();
+  }
+
+  function advanceTowards(entity, destination, version, turn, options) {
+    const path = routeTo(destination);
     let cost = 0, steps = 0;
     for (let i = 0; i < path.length; i++) {
       cost += state().pathStepCost(path, i, entity);
@@ -474,7 +518,16 @@
     function applyEffect() {
       if (!current(caster, version) || effectApplied) return;
       effectApplied = true;
-      if (spell.id === 'clay-ball' || (!spell.requiresEmptyCell && state().entities.includes(target) && target.hp > 0)
+      if (target.illusion && spell.isAOE && !spell.isShot) {
+        // A real area attack can also hit occupants and affect the surface.
+        window.applySpellEffect(spell, target.position, caster, window.spellDeps);
+        window.removeDefeatedEntities();
+      } else if (target.illusion) {
+        window.Mind.onCast(caster, spell);
+        const roll = spell.isShot || spell.abilityType === 'weapon-strike';
+        if (!roll || Math.random() * 100 < window.getHitChance(spell, caster, null)) window.Mind.vanish(target);
+        else window.playMissAnimation(cell);
+      } else if (spell.id === 'clay-ball' || (!spell.requiresEmptyCell && state().entities.includes(target) && target.hp > 0)
         || (spell.requiresEmptyCell && !blockedLanding)) {
         window.applySpellEffect(spell, target.position, caster, window.spellDeps);
         window.removeDefeatedEntities();
@@ -496,6 +549,8 @@
     } else if (window.Fog?.hidden(caster)) {
       // Do not trace a projectile or a movement animation back to a concealed unit.
       setTimeout(finish, 100);
+    } else if (target.illusion) {
+      if (!window.playCreatureAttack?.(caster, target.position, finish)) setTimeout(finish, 250);
     } else if (caster.type === 'dwarf-mage') {
       const release = () => {
         if (!current(caster, version)) return;

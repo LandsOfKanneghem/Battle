@@ -348,7 +348,7 @@ window.getStateInteractionNotes = function(id) {
 for (const [id, name, description, iconPath] of [
   ['silence-mark', 'Метка Молчания', 'После двух заклинаний наступает Молчание на 2 хода.', 'assets/homm2/spells/spell-silence-mark.png?v=2'],
   ['silence', 'Молчание', 'Нельзя использовать заклинания.', 'assets/homm2/states/state-silence.png'],
-  ['second-wind', 'Второе дыхание', 'Штрафы Слабости и Истощения временно не действуют.', 'assets/homm2/spells/spell-second-wind.png']
+  ['second-wind', 'Второе дыхание', 'Штрафы Слабости и Истощения временно не действуют.', 'assets/homm2/spells/spell-second-wind.png?v=2']
 ]) {
   stateTypes.set(id, { id, name, description, iconPath, duration: 0, mpBonus: 0, initiativeBonus: 0,
     overrides: id === 'second-wind' ? ['weakness', 'exhaustion'] : [], neutralizes: [], blocks: [],

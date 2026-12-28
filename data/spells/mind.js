@@ -2,7 +2,7 @@
 (() => {
   function entry(id, name, level, description, rules) {
     const version = ['will-surge', 'will-pulse'].includes(id) ? '?v=3'
-      : ['silence-mark', 'mind-fear', 'suggestion', 'feeblemind'].includes(id) ? '?v=2' : '';
+      : ['silence-mark', 'mind-fear', 'suggestion', 'feeblemind', 'second-wind'].includes(id) ? '?v=2' : '';
     const iconPath = 'assets/homm2/spells/spell-' + id + '.png' + version;
     return { id, name, level, description, magicSchool: 'mind', abilityType: 'spell',
       iconPath, svg: `<svg viewBox="0 0 64 64"><image href="${iconPath}" width="64" height="64"/></svg>`,

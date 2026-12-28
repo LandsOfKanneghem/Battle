@@ -37,7 +37,7 @@
     entry('will-surge', 'Подавление / Воодушевление', 2, will,
       cast(3, 2, 5, 'any', { willTransfer: true, damageType: 'will', damageBase: 8, damagePerCha: 1, noCrit: true })),
     entry('silence-mark', 'Метка Молчания', 2,
-      'После второго успешно сотворённого под меткой заклинания цель получает Молчание на 2 хода.',
+      'После второго успешно сотворённого под меткой заклинания цель получает Безмолвие на 2 хода.',
       cast(2, 4, 5, 'enemy', { durationBase: 3, effectDescription: 'Метка Молчания', casts: 2, silenceTurns: 2 })),
     entry('second-wind', 'Второе дыхание', 2, 'Позволяет союзнику временно игнорировать штрафы Слабости и Истощения.',
       cast(2, 4, 5, 'ally', { durationBase: 3, effectDescription: 'Второе дыхание' }))

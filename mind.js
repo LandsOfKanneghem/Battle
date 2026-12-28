@@ -39,7 +39,7 @@ window.Mind = (() => {
     if (spell.abilityType !== 'spell' || !unit || !active(unit, 'silence-mark')) return;
     const mark = unit.states.find(e => e.id === 'silence-mark');
     if (--mark.remaining > 0) {
-      mark.description = 'До Молчания осталось заклинаний: ' + mark.remaining;
+      mark.description = 'До Безмолвия осталось заклинаний: ' + mark.remaining;
       return;
     }
     window.removeState(unit, mark.id);

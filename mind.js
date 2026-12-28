@@ -5,6 +5,7 @@ window.Mind = (() => {
   const sameSide = (a, b) => board.isAlly(a) === board.isAlly(b);
   const at = point => board.entities.find(unit => unit.hp > 0 && board.keyOf(unit.position) === board.keyOf(point));
   const cha = unit => window.getEffectiveStat(unit, 'cha');
+  const mindImmune = unit => window.isDamageImmune(unit, 'mind') || active(unit, 'spirit');
   const controls = ['sleep', 'fear', 'paralysis'];
   const recovery = { sleep: 30, fear: 40 };
   function limit(caster, target, base) {
@@ -12,7 +13,7 @@ window.Mind = (() => {
     return Math.floor(target.maxWP * (base + shift) / 100);
   }
   function susceptible(caster, target, base) {
-    return target.hp > 0 && !window.isDamageImmune(target, 'mind') && !active(target, 'spirit')
+    return target.hp > 0 && !mindImmune(target)
       && target.wp <= limit(caster, target, base) && !controls.some(id => active(target, id));
   }
   function restore(target, amount) {
@@ -69,6 +70,7 @@ window.Mind = (() => {
     if (spell.id === 'suggestion') return !ally && susceptible(caster, unit, spell.threshold)
       && neighbors(unit.position).some(point => canStep(unit, point));
     if (spell.id === 'ghost-touch') return ally && window.canEnchantWeapon(unit, spell);
+    if (spell.id === 'feeblemind') return !ally && !mindImmune(unit);
     return ally === (spell.target === 'ally') && !window.blocksState(unit, spell.id, caster.id);
   }
   function preview(p, spell) {
@@ -79,7 +81,7 @@ window.Mind = (() => {
     const badge = document.createElement('span');
     badge.className = 'effect-preview detailed-preview';
     badge.style.color = canTarget(p, spell) ? '#86fa8d' : '#ff8585';
-    badge.textContent = window.isDamageImmune(unit, 'mind') || active(unit, 'spirit')
+    badge.textContent = mindImmune(unit)
       ? 'Иммунитет' : `ОВ: ${unit.wp}\nПорог: ${limit(caster, unit, spell.threshold)}`;
     board.cells[p.y * board.SIZE + p.x].append(badge);
     board.effectBadges.push(badge);
@@ -133,7 +135,10 @@ window.Mind = (() => {
       if (window.canEnchantWeapon(unit, spell)) window.applySpellOnEntity(unit, {...source,
         id:spell.id, name:spell.name, icon:spell.svg, description:spell.effectDescription});
     } else if (spell.id === 'feeblemind') {
-      window.applyState(unit, {...source, id:spell.id, modifiers:{int:-spell.intPenalty}});
+      if (!sameSide(caster, unit) && !mindImmune(unit)) window.applySpellOnEntity(unit, {
+        ...source, id: spell.id, name: spell.name, icon: spell.svg,
+        description: spell.effectDescription, modifiers: { int: -spell.intPenalty }
+      });
     } else if (spell.id === 'silence-mark') {
       window.applyState(unit, {...source, id:spell.id, remaining:spell.casts, silenceTurns:spell.silenceTurns});
     } else if (spell.id === 'second-wind') window.applyState(unit, {...source, id:spell.id});

@@ -38,7 +38,7 @@
       state.icon = sprite('spell-mind-sleep');
       continue;
     }
-    if (['feeblemind', 'silence-mark', 'silence', 'second-wind', 'undead', 'fire-entity', 'corrosive-gel', 'corrosion', 'icebound'].includes(state.id) || state.id === 'petrification' || state.id === 'all-around-vision') continue;
+    if (['silence-mark', 'silence', 'second-wind', 'undead', 'fire-entity', 'corrosive-gel', 'corrosion', 'icebound'].includes(state.id) || state.id === 'petrification' || state.id === 'all-around-vision') continue;
     state.icon = icon(`${artRoot}states/state-${state.id}.png?v=${stateVersions[state.id] ?? '20261207-black'}`);
   }
 

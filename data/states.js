@@ -346,7 +346,6 @@ window.getStateInteractionNotes = function(id) {
 };
 
 for (const [id, name, description, iconPath] of [
-  ['feeblemind', 'Слабоумие', '−3 INT.', 'assets/homm2/spells/spell-feeblemind.png'],
   ['silence-mark', 'Метка Молчания', 'После двух заклинаний наступает Молчание на 2 хода.', 'assets/homm2/spells/spell-silence-mark.png?v=2'],
   ['silence', 'Молчание', 'Нельзя использовать заклинания.', 'assets/homm2/states/state-silence.png'],
   ['second-wind', 'Второе дыхание', 'Штрафы Слабости и Истощения временно не действуют.', 'assets/homm2/spells/spell-second-wind.png']

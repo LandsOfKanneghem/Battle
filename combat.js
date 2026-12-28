@@ -123,7 +123,7 @@ function removeLatestStack(entity, stateId) {
   entity.states = entity.states.filter(state => state !== latest);
 }
 
-const mindStates = new Set(['fear', 'sleep', 'paralysis', 'feeblemind', 'silence-mark', 'silence']);
+const mindStates = new Set(['fear', 'sleep', 'paralysis', 'silence-mark', 'silence']);
 window.blocksState = function(entity, id, casterId) {
   if (hasActiveState(entity, 'spirit') && (!casterId || casterId !== entity.id)) return true;
   if (mindStates.has(id) && window.isDamageImmune(entity, 'mind')) return true;

@@ -34,8 +34,8 @@
   }
   const stateVersions = { surrounded: 'four-arrows-2', disease: 'rotten-heart-1', rooted: 'thorn-vine-1' };
   for (const state of stateTypes.values()) {
-    if (state.id === 'fear' || state.id === 'sleep') {
-      state.icon = sprite('spell-mind-' + state.id);
+    if (state.id === 'sleep') {
+      state.icon = sprite('spell-mind-sleep');
       continue;
     }
     if (['feeblemind', 'silence-mark', 'silence', 'second-wind', 'undead', 'fire-entity', 'corrosive-gel', 'corrosion', 'icebound'].includes(state.id) || state.id === 'petrification' || state.id === 'all-around-vision') continue;

@@ -181,7 +181,7 @@ const FEAR = {
   id: 'fear', name: 'Страх', description: 'Цель тратит ОП, чтобы максимально удалиться от источника Страха, и пропускает остальные действия. После окончания восстанавливает 40% + CHA% максимальных ОВ.',
   duration: 1, tickOnTargetTurn: true, stackable: false, mpBonus: 0, initiativeBonus: 0,
   casterName: '', suppressed: false, overrides: [], neutralizes: [], blocks: [], permanent: false, innate: false,
-  icon: '<svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" fill="#000"/><path d="M10 10Q20 1 30 10L32 25Q29 36 20 37Q11 36 8 25Z" fill="#6d617e"/><ellipse cx="14" cy="16" rx="4" ry="5" fill="#fff"/><ellipse cx="26" cy="16" rx="4" ry="5" fill="#fff"/><ellipse cx="20" cy="28" rx="5" ry="7" fill="#150c22"/></svg>'
+  icon: '<svg viewBox="0 0 64 64" aria-hidden="true"><image href="assets/homm2/states/state-fear.png" width="64" height="64"/></svg>'
 };
 const stateTypes = new Map([[POLYMORPH_BAT.id, POLYMORPH_BAT], [FEAR.id, FEAR], [PHOTOPHOBIA.id, PHOTOPHOBIA], [SHADOW_INVISIBILITY.id, SHADOW_INVISIBILITY], [FLIGHT.id, FLIGHT], [DISARMED.id, DISARMED], [MAIMED.id, MAIMED], [WEAK_POISON.id, WEAK_POISON], [INVISIBILITY.id, INVISIBILITY], [SHARP_SHELL.id, SHARP_SHELL], [OLD_AGE.id, OLD_AGE], [LEVITATION.id, LEVITATION], [WATER_ENTITY.id, WATER_ENTITY], [SPEED.id, SPEED], [SLOWNESS.id, SLOWNESS], [FREEZE.id, FREEZE], [BURNING.id, BURNING], [WET.id, WET], [HEAVY.id, HEAVY], [LIGHT.id, LIGHT], [CHILL.id, CHILL], [ADRENALINE.id, ADRENALINE], [ADRENALINE_CRASH.id, ADRENALINE_CRASH], [WEAKNESS.id, WEAKNESS], [EXHAUSTION.id, EXHAUSTION], [VIGOR.id, VIGOR], [BLEEDING.id, BLEEDING]]);
 
@@ -345,13 +345,12 @@ window.getStateInteractionNotes = function(id) {
   return [...new Set(notes.length ? notes : ['Особых взаимодействий с другими состояниями нет.'])];
 };
 
-for (const [id, name, description, art] of [
-  ['feeblemind', 'Слабоумие', '−3 INT.', 'feeblemind'],
-  ['silence-mark', 'Метка Молчания', 'После двух заклинаний наступает Молчание на 2 хода.', 'silence-mark'],
-  ['silence', 'Молчание', 'Нельзя использовать заклинания.', 'silence-mark'],
-  ['second-wind', 'Второе дыхание', 'Штрафы Слабости и Истощения временно не действуют.', 'second-wind']
+for (const [id, name, description, iconPath] of [
+  ['feeblemind', 'Слабоумие', '−3 INT.', 'assets/homm2/spells/spell-feeblemind.png'],
+  ['silence-mark', 'Метка Молчания', 'После двух заклинаний наступает Молчание на 2 хода.', 'assets/homm2/spells/spell-silence-mark.png?v=2'],
+  ['silence', 'Молчание', 'Нельзя использовать заклинания.', 'assets/homm2/states/state-silence.png'],
+  ['second-wind', 'Второе дыхание', 'Штрафы Слабости и Истощения временно не действуют.', 'assets/homm2/spells/spell-second-wind.png']
 ]) {
-  const iconPath = 'assets/homm2/spells/spell-' + art + '.png';
   stateTypes.set(id, { id, name, description, iconPath, duration: 0, mpBonus: 0, initiativeBonus: 0,
     overrides: id === 'second-wind' ? ['weakness', 'exhaustion'] : [], neutralizes: [], blocks: [],
     icon: `<svg viewBox="0 0 64 64"><image href="${iconPath}" width="64" height="64"/></svg>` });

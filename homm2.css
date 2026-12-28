@@ -362,6 +362,8 @@ button:focus-visible { outline: 2px solid #ffe8a0; outline-offset: 2px; }
 #close-game-help { position: static; width: 28px; height: 28px; padding: 0; }
 #game-help-content { min-height: 0; overflow-y: auto; scrollbar-gutter: stable; }
 .game-help-entry { display: block; width: 100%; padding: 10px 6px; text-align: left; border: 0; border-bottom: 1px solid #98764e; background: transparent; color: #4d2e15; font: inherit; cursor: pointer; }
+.game-help-entry[data-state-id] { display: flex; align-items: center; gap: 10px; min-height: calc(1lh + 21px); padding-block: 4px; overflow-wrap: anywhere; }
+.game-help-entry .game-help-state-icon { flex-basis: 34px; width: 34px; height: 34px; border-width: 1px; }
 .game-help-entry:hover { background: #cdb58e; }
 #game-help-dialog :focus-visible { outline: 2px solid #76532a; outline-offset: -2px; }
 #game-help-title:focus { outline: none; }

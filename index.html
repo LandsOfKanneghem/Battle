@@ -6,7 +6,7 @@
   <title>Поле волшебника</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css?v=mind-1">
-  <link rel="stylesheet" href="homm2.css?v=amorphous-1">
+  <link rel="stylesheet" href="homm2.css?v=help-state-icons-1">
   <link rel="stylesheet" href="mapLibrary.css">
 </head>
 <body>
@@ -301,17 +301,27 @@
     const gameHelpBack = document.getElementById('game-help-back');
     let gameHelpPage = 'categories', lastHelpState = null;
     const stateNameOrder = new Intl.Collator('ru', { sensitivity: 'base' });
+    function createHelpStateIcon(state) {
+      const icon = document.createElement('span');
+      icon.className = 'game-help-state-icon';
+      icon.setAttribute('aria-hidden', 'true');
+      icon.innerHTML = state.icon;
+      return icon;
+    }
     function renderGameHelp(page, stateId = null) {
       gameHelpPage = page;
       gameHelpBack.hidden = page === 'categories';
       gameHelpContent.replaceChildren();
       gameHelpContent.scrollTop = 0;
-      const addEntry = (name, action, stateId) => {
+      const addEntry = (name, action, state) => {
         const button = document.createElement('button');
         button.type = 'button';
         button.className = 'game-help-entry';
         button.textContent = name;
-        if (stateId) button.dataset.stateId = stateId;
+        if (state) {
+          button.dataset.stateId = state.id;
+          button.prepend(createHelpStateIcon(state));
+        }
         button.addEventListener('click', action);
         gameHelpContent.appendChild(button);
         return button;
@@ -340,7 +350,7 @@
       } else if (page === 'states') {
         gameHelpTitle.textContent = 'Состояния';
         const states = [...stateTypes.values()].sort((a, b) => stateNameOrder.compare(a.name, b.name) || a.id.localeCompare(b.id));
-        for (const state of states) addEntry(state.name, () => renderGameHelp('state', state.id), state.id);
+        for (const state of states) addEntry(state.name, () => renderGameHelp('state', state.id), state);
       } else {
         const state = stateTypes.get(stateId);
         if (!state) { renderGameHelp('states'); return; }
@@ -348,13 +358,9 @@
         gameHelpTitle.textContent = state.name;
         const details = document.createElement('div');
         details.className = 'game-help-state';
-        const icon = document.createElement('div');
-        icon.className = 'game-help-state-icon';
-        icon.setAttribute('aria-hidden', 'true');
-        icon.innerHTML = state.icon;
         const description = document.createElement('p');
         description.textContent = state.description ?? 'Описание пока отсутствует.';
-        details.append(icon, description);
+        details.append(createHelpStateIcon(state), description);
         gameHelpContent.appendChild(details);
         window.appendStateInteractionNotes(gameHelpContent, state.id);
       }

@@ -3,7 +3,6 @@
 (() => {
   const artRoot = 'assets/homm2/';
   const icon = path => `<svg viewBox="0 0 40 40" aria-hidden="true"><image href="${path}" width="40" height="40"/></svg>`;
-  const sprite = name => icon(`${artRoot}${name.startsWith('spell-') ? 'spells' : 'states'}/${name}.png`);
   const templates = window.CREATURE_TEMPLATES;
   // Every portrait consumer (panel, turn order, next-turn preview) shares this URL.
   const portraitVersions = { specter: '20261208-clean', zombie: '20261209-zombie-colors', vampire: '20261209-vampire-purple-bite', skeleton: '20261209-skeleton-white' };
@@ -35,7 +34,7 @@
   const stateVersions = { surrounded: 'four-arrows-2', disease: 'rotten-heart-1', rooted: 'thorn-vine-1' };
   for (const state of stateTypes.values()) {
     if (state.id === 'sleep') {
-      state.icon = sprite('spell-mind-sleep');
+      state.icon = icon(SPELL_SCHOOLS.mind.find(spell => spell.id === 'mind-sleep').iconPath);
       continue;
     }
     if (['silence-mark', 'silence', 'second-wind', 'undead', 'fire-entity', 'corrosive-gel', 'corrosion', 'icebound'].includes(state.id) || state.id === 'petrification' || state.id === 'all-around-vision') continue;

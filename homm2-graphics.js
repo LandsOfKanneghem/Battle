@@ -33,10 +33,6 @@
   }
   const stateVersions = { surrounded: 'four-arrows-2', disease: 'rotten-heart-1', rooted: 'thorn-vine-1' };
   for (const state of stateTypes.values()) {
-    if (state.id === 'sleep') {
-      state.icon = icon(SPELL_SCHOOLS.mind.find(spell => spell.id === 'mind-sleep').iconPath);
-      continue;
-    }
     if (['silence-mark', 'silence', 'second-wind', 'undead', 'fire-entity', 'corrosive-gel', 'corrosion', 'icebound'].includes(state.id) || state.id === 'petrification' || state.id === 'all-around-vision') continue;
     state.icon = icon(`${artRoot}states/state-${state.id}.png?v=${stateVersions[state.id] ?? '20261207-black'}`);
   }

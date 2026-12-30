@@ -231,12 +231,12 @@ window.isSpellPreviewTarget = function(entity, spell, caster, center) {
 };
 
 // Проверяем применимость эффекта, а не величину урона после защиты.
-window.spellTargetReason = function(spell, caster, unit, legal) {
+window.spellTargetReason = function(spell, caster, unit, legal, atCenter = true) {
   const state = window.gameState;
   const ally = state.isAlly(unit) === state.isAlly(caster);
   const active = id => window.hasActiveState(unit, id);
   const blocked = id => window.blocksState(unit, id, caster.id);
-  if (spell.requiresEmptyCell || spell.isSummon || spell.isTeleport || spell.id === 'leap')
+  if (atCenter && (spell.requiresEmptyCell || spell.isSummon || spell.isTeleport || spell.id === 'leap'))
     return 'Требуется пустая клетка';
   if (spell.target === 'ally' && !ally) return 'Требуемая цель: союзник';
   if (spell.target === 'enemy' && ally) return 'Требуемая цель: враг';
@@ -249,7 +249,7 @@ window.spellTargetReason = function(spell, caster, unit, legal) {
     if (reason) return reason;
     if (spell.id === 'suggestion' && !legal) return 'Невозможно переместить';
   }
-  if (spell.target === 'none' || spell.isRing || spell.isWindRose || spell.isGlobal) return null;
+  if (spell.target === 'none' || spell.isWindRose) return null;
   if (spell.willTransfer && ally) return unit.maxWP ? null : 'Нет ОВ';
   if (spell.damageType === 'will' && !unit.maxWP && !active('spirit')) return 'Нет ОВ';
   if (spell.isHealHarm && ally) return active('undead') && !active('bleeding') ? 'Иммунитет' : null;
@@ -275,13 +275,10 @@ window.spellTargetReason = function(spell, caster, unit, legal) {
   return null;
 };
 
-function previewHoveredUnit(center, spell, legal) {
+function previewUnit(unit, spell, legal, atCenter) {
   const state = window.gameState, caster = state.activeEntity();
-  const unit = state.entities.find(e => e.hp > 0 && state.keyOf(e.position) === state.keyOf(center)
-    && !state.isHiddenFromPlayer(e) && !state.isHiddenFrom(e, caster));
-  if (!unit) return null;
-  const reason = window.spellTargetReason(spell, caster, unit, legal);
-  const cell = state.cells[center.y * state.SIZE + center.x];
+  const reason = window.spellTargetReason(spell, caster, unit, legal, atCenter);
+  const cell = state.cells[unit.position.y * state.SIZE + unit.position.x];
   if (reason) {
     cell.classList.add('spell-invalid');
     state.highlightedCells.push(cell);
@@ -296,7 +293,7 @@ function previewHoveredUnit(center, spell, legal) {
     cell.appendChild(badge);
     state.effectBadges.push(badge);
   }
-  return reason ? unit : null;
+  return !!reason;
 }
 
 window.highlightSpellRange = function(center = null) {
@@ -321,10 +318,17 @@ window.highlightSpellRange = function(center = null) {
   const inReach = legal || (spell.maneuver
     ? window.spellDistance(spell, caster.position, center) <= spell.range
     : window.inSpellReach(center, spell));
-  const invalid = !stepping && inReach ? previewHoveredUnit(center, spell, legal) : null;
+  const state = window.gameState;
+  const previewEntities = state.entities.filter(unit => unit.hp > 0 && !state.isHiddenFromPlayer(unit)
+    && !state.isHiddenFrom(unit, caster));
+  const centerKey = state.keyOf(center);
+  if (!legal && inReach && !stepping) {
+    const unit = previewEntities.find(unit => state.keyOf(unit.position) === centerKey);
+    if (unit) previewUnit(unit, spell, false, true);
+  }
   if (legal) {
     // Превью строится по видимым существам; настоящий каст использует полный список.
-    const previewEntities = window.gameState.entities.filter(entity => !window.gameState.isHiddenFromPlayer(entity));
+    const invalid = new Set();
     const area = window.affectedCells(center, spell, window.gameState.activeEntity(), previewEntities, window.gameState.obstacles, window.gameState.terrain, window.gameState.keyOf, window.gameState.SIZE, window.gameState.HEIGHT);
     for (const point of area) {
       const cell = window.gameState.cells[point.y * window.gameState.SIZE + point.x];
@@ -334,8 +338,12 @@ window.highlightSpellRange = function(center = null) {
     window.drawSpellAreaOverlay(area, center);
     const keys = new Set(area.map(window.gameState.keyOf));
     for (const entity of previewEntities) {
-      if (entity !== invalid && keys.has(window.gameState.keyOf(entity.position))
-        && window.isSpellPreviewTarget(entity, spell, window.gameState.activeEntity(), center)) {
+      const key = state.keyOf(entity.position);
+      if (!keys.has(key)) continue;
+      // Ограничения на дальность и свободную клетку относятся только к точке каста.
+      if (!stepping && previewUnit(entity, spell, true, key === centerKey)) {
+        invalid.add(entity);
+      } else if (window.isSpellPreviewTarget(entity, spell, caster, center)) {
         entity.svg?.classList?.add('spell-target');
       }
     }
@@ -360,7 +368,7 @@ window.showEffectPreview = function(area, spell, center = area[0], invalid = nul
   const keys = new Set(area.map(window.gameState.keyOf));
   const primary = spell.isSparks ? window.gameState.entities.find(entity => window.gameState.keyOf(entity.position) === window.gameState.keyOf(center)) : null;
   for (const entity of window.gameState.entities) {
-    if (entity === invalid || entity.hp <= 0 || window.gameState.isHiddenFromPlayer(entity) || !keys.has(window.gameState.keyOf(entity.position))) continue;
+    if (invalid?.has(entity) || entity.hp <= 0 || window.gameState.isHiddenFromPlayer(entity) || !keys.has(window.gameState.keyOf(entity.position))) continue;
     if (spell.isTonguePull && caster && window.gameState.isAlly(entity) === window.gameState.isAlly(caster)) continue;
     if (spell.target === 'enemy' && window.gameState.isAlly(entity) === window.gameState.isAlly(caster)) continue;
     const badge = document.createElement('span');

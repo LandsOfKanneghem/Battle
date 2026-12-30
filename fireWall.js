@@ -21,22 +21,25 @@ window.FireWall = (() => {
     });
   }
 
-  // Draw at half resolution. Sample in world coordinates so neighbouring flames join.
+  // One self-contained fire per tile, with a different flicker phase on each cell.
   const palette = ['#a31206', '#ec2b06', '#ff7105', '#ffc415', '#fff39c'];
   function draw() {
-    const t = performance.now() / 155;
-    for (const { ctx, p, horizontal } of tiles.values()) {
+    const time = performance.now() / 155;
+    for (const { ctx, p } of tiles.values()) {
       ctx.clearRect(0, 0, 24, 24);
-      // Seen along its length, the wall has three overlapping rows of flames.
-      const width = horizontal ? 24 : 10;
-      for (let base = horizontal ? 20 : 8; base <= 24; base += 8) {
-        for (let x = 0; x < width; x++) {
-          const u = x + p.x * 24 + p.y * 11 + base;
-          const height = 11 + 4 * Math.sin(u * .7 + t) + 2 * Math.cos(u * 1.5 - t) + 2 * Math.sin(u * .25 + t * 2);
-          for (let band = 0; band < palette.length; band++) {
-            const h = Math.max(1, Math.round(height * (1 - band * .21)));
-            ctx.fillStyle = palette[band];
-            ctx.fillRect(horizontal ? x : x + 7, base - h, 1, h);
+      const t = time + p.x * 2.4 + p.y * 3.7;
+      const peaks = [10 + 3 * Math.sin(t), 16 + 2 * Math.cos(t * .8), 11 + 3 * Math.sin(t + 2)];
+      for (let band = 0; band < palette.length; band++) {
+        ctx.fillStyle = palette[band];
+        for (let i = 0; i < peaks.length; i++) {
+          const height = Math.round(peaks[i] * (1 - band * .19));
+          const base = i === 1 ? 21 : 20;
+          for (let y = 0; y < height; y++) {
+            const rise = y / height;
+            const sway = rise * (2 * Math.sin(t + i + y * .5) + i - 1);
+            const x = 12 + (i - 1) * 5 + sway;
+            const width = (i === 1 ? 5 : 4) * (1 - rise) * (1 - band * .1);
+            ctx.fillRect(Math.floor(x - width), base - y, Math.ceil(x + width) - Math.floor(x - width), 1);
           }
         }
       }
@@ -52,8 +55,7 @@ window.FireWall = (() => {
       canvas.setAttribute('aria-hidden', 'true');
       canvas.style.cssText = 'position:absolute;left:0;bottom:0;width:48px;height:48px;pointer-events:none;image-rendering:pixelated;z-index:2';
       state.cells[p.y * state.SIZE + p.x].append(canvas);
-      tiles.set(state.keyOf(p), { p, ctx: canvas.getContext('2d'), caster, spell, duration,
-        horizontal: caster.position.y !== p.y });
+      tiles.set(state.keyOf(p), { p, ctx: canvas.getContext('2d'), caster, spell, duration });
     }
     window.Surfaces.react('wall', points, caster.id);
     draw();

@@ -7,14 +7,17 @@ window.Mind = (() => {
   const cha = unit => window.getEffectiveStat(unit, 'cha');
   const mindImmune = unit => window.isDamageImmune(unit, 'mind') || active(unit, 'spirit');
   const controls = ['sleep', 'fear', 'paralysis'];
-  const recovery = { sleep: 30, fear: 40 };
   function limit(caster, target, base) {
-    const shift = Math.min(20, Math.max(-20, (cha(caster) - cha(target)) * 2));
-    return Math.floor(target.maxWP * (base + shift) / 100);
+    return Math.max(0, Math.floor(base + cha(caster) - cha(target)));
+  }
+  function controlReason(caster, target, base) {
+    if (mindImmune(target)) return 'Иммунитет';
+    if (controls.some(id => active(target, id))) return 'Уже под контролем';
+    const required = limit(caster, target, base);
+    return target.wp > required ? `Требуется ОВ: ${required}` : null;
   }
   function susceptible(caster, target, base) {
-    return target.hp > 0 && !mindImmune(target)
-      && target.wp <= limit(caster, target, base) && !controls.some(id => active(target, id));
+    return target.hp > 0 && !controlReason(caster, target, base);
   }
   function restore(target, amount) {
     if (target.hp <= 0 || !target.maxWP) return;
@@ -25,9 +28,7 @@ window.Mind = (() => {
     }
   }
   function released(target, effect) {
-    if (!effect || !recovery[effect.id]) return;
-    const pct = recovery[effect.id] + Math.max(0, cha(target));
-    restore(target, Math.floor(target.maxWP * pct / 100));
+    if (controls.includes(effect?.id)) restore(target, Math.floor(15 + cha(target)));
   }
   function wake(target) {
     if (active(target, 'sleep')) window.removeState(target, 'sleep');
@@ -73,20 +74,6 @@ window.Mind = (() => {
     if (spell.id === 'feeblemind') return !ally && !mindImmune(unit);
     return ally === (spell.target === 'ally') && !window.blocksState(unit, spell.id, caster.id);
   }
-  function preview(p, spell) {
-    if (!spell.threshold || spell.id === 'phantom') return;
-    const caster = board.activeEntity(), unit = at(p);
-    if (!unit || board.isHiddenFrom(unit, caster)
-        || board.suggestionTarget || sameSide(unit, caster) || !window.inSpellReach(p, spell)) return;
-    const badge = document.createElement('span');
-    badge.className = 'effect-preview detailed-preview';
-    badge.style.color = canTarget(p, spell) ? '#86fa8d' : '#ff8585';
-    badge.textContent = mindImmune(unit)
-      ? 'Иммунитет' : `ОВ: ${unit.wp}\nПорог: ${limit(caster, unit, spell.threshold)}`;
-    board.cells[p.y * board.SIZE + p.x].append(badge);
-    board.effectBadges.push(badge);
-  }
-
   // No entity, occupancy or initiative slot for an illusion.
   const phantoms = [];
   function vanish(f) {
@@ -143,6 +130,6 @@ window.Mind = (() => {
       window.applyState(unit, {...source, id:spell.id, remaining:spell.casts, silenceTurns:spell.silenceTurns});
     } else if (spell.id === 'second-wind') window.applyState(unit, {...source, id:spell.id});
   }
-  return { limit, susceptible, released, wake, canCast, onCast, canTarget, preview, apply,
+  return { limit, susceptible, released, wake, canCast, onCast, canTarget, controlReason, apply,
     at, tick, lure, vanish, hitArea, reset() { phantoms.slice().forEach(vanish); board.suggestionTarget = null; } };
 })();

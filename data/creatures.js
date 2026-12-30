@@ -67,8 +67,8 @@ window.captureInitialStats = function(creature) {
     const wisBonus = Math.floor(attributes.wis / 20);
     const endBonus = Math.floor(attributes.end / 20);
     const level = loadout.progression?.level ?? template.level ?? 1;
-    const maxHP = template.baseHP + template.hpPerLevel * level;
-    const maxWP = template.baseWP + template.wpPerLevel * level;
+    const maxHP = Math.floor(template.baseHP + template.hpPerLevel * level);
+    const maxWP = Math.floor(template.baseWP + template.wpPerLevel * level);
     const equipmentDefinition = loadout.equipment === undefined ? template.Equipment
       : Object.fromEntries(Object.entries(loadout.equipment).map(([slot, id]) => [slot, id === null ? null : window.EQUIPMENT_ITEMS[id]]));
     const Equipment = window.createEquipment(equipmentDefinition);

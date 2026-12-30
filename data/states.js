@@ -178,7 +178,7 @@ const MAIMED = {
   icon: '<svg viewBox="0 0 64 64" aria-hidden="true"><image href="assets/homm2/states/state-maimed.png" width="64" height="64"/></svg>'
 };
 const FEAR = {
-  id: 'fear', name: 'Страх', description: 'Цель тратит ОП, чтобы максимально удалиться от источника Страха, и пропускает остальные действия. После окончания восстанавливает 40% + CHA% максимальных ОВ.',
+  id: 'fear', name: 'Страх', description: 'Цель тратит ОП, чтобы максимально удалиться от источника Страха, и пропускает остальные действия. После окончания восстанавливает 15 + CHA ОВ.',
   duration: 1, tickOnTargetTurn: true, stackable: false, mpBonus: 0, initiativeBonus: 0,
   casterName: '', suppressed: false, overrides: [], neutralizes: [], blocks: [], permanent: false, innate: false,
   icon: '<svg viewBox="0 0 64 64" aria-hidden="true"><image href="assets/homm2/states/state-fear.png" width="64" height="64"/></svg>'
@@ -271,7 +271,7 @@ stateTypes.set('petrification', {
 
 // Сон отсчитывается по личным ходам цели.
 stateTypes.set('sleep', {
-  id:'sleep', name:'Сон', tickOnTargetTurn:true, description:'Пропускает ход. Потеря ОЗ или помощь союзника пробуждает цель. При пробуждении восстанавливает 30% + CHA% максимальных ОВ.',
+  id:'sleep', name:'Сон', tickOnTargetTurn:true, description:'Пропускает ход. Потеря ОЗ или помощь союзника пробуждает цель. При пробуждении восстанавливает 15 + CHA ОВ.',
   duration:1, mpBonus:0, initiativeBonus:0, overrides:[], neutralizes:[], blocks:[],
   icon:'<svg viewBox="0 0 32 32"><path fill="#d9daff" d="M21 3A14 14 0 1 0 29 23 14 14 0 0 1 21 3Z"/></svg>'
 });

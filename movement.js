@@ -356,7 +356,7 @@ window.clearHighlight = function() {
   for (const badge of window.gameState.effectBadges) badge.remove();
   window.gameState.effectBadges = [];
   for (const cell of window.gameState.highlightedCells) {
-    cell.classList.remove('path-reachable', 'path-over-budget', 'path-slide', 'spell-aoe');
+    cell.classList.remove('path-reachable', 'path-over-budget', 'path-slide', 'spell-aoe', 'spell-invalid');
   }
   window.gameState.highlightedCells = [];
   for (const cell of window.gameState.rangeHighlightedCells) cell.classList.remove('spell-range');

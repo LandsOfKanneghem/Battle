@@ -188,7 +188,7 @@ window.showSpellTooltip = function(icon, spell) {
   }
   if (spell.fearWPThreshold !== undefined) addLine('Эффект', `Страх на ${spell.durationBase} ход, если пройден порог после урона`);
   if (spell.threshold || spell.fearWPThreshold) addLine('Порог ОВ',
-    `≤ ${spell.threshold ?? spell.fearWPThreshold}% от максимума, поправка за разницу CHA по 2 п.п. (до ±20 п.п.)`);
+    `≤ ${spell.threshold ?? spell.fearWPThreshold} + CHA заклинателя − CHA цели (минимум 0)`);
   if (spell.baseAccuracy !== undefined && (spell.abilityType === 'weapon-strike' || spell.isShot)) {
     const accuracy = window.shiftHeld ? spell.baseAccuracy : Math.max(0, window.getRawHitChance(spell, caster, null));
     const color = window.shiftHeld || accuracy === spell.baseAccuracy ? ''

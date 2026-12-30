@@ -230,6 +230,75 @@ window.isSpellPreviewTarget = function(entity, spell, caster, center) {
   return true;
 };
 
+// Проверяем применимость эффекта, а не величину урона после защиты.
+window.spellTargetReason = function(spell, caster, unit, legal) {
+  const state = window.gameState;
+  const ally = state.isAlly(unit) === state.isAlly(caster);
+  const active = id => window.hasActiveState(unit, id);
+  const blocked = id => window.blocksState(unit, id, caster.id);
+  if (spell.requiresEmptyCell || spell.isSummon || spell.isTeleport || spell.id === 'leap')
+    return 'Требуется пустая клетка';
+  if (spell.target === 'ally' && !ally) return 'Требуемая цель: союзник';
+  if (spell.target === 'enemy' && ally) return 'Требуемая цель: враг';
+  if (spell.target === 'self' && caster !== unit) return 'Требуемая цель: заклинатель';
+  if (spell.control && ally) return active(spell.control) ? null
+    : spell.control === 'sleep' ? 'Цель не спит' : 'Нет Страха';
+  if (spell.threshold && !ally) {
+    if (spell.control && blocked(spell.control)) return 'Иммунитет';
+    const reason = window.Mind.controlReason(caster, unit, spell.threshold);
+    if (reason) return reason;
+    if (spell.id === 'suggestion' && !legal) return 'Невозможно переместить';
+  }
+  if (spell.target === 'none' || spell.isRing || spell.isWindRose || spell.isGlobal) return null;
+  if (spell.willTransfer && ally) return unit.maxWP ? null : 'Нет ОВ';
+  if (spell.damageType === 'will' && !unit.maxWP && !active('spirit')) return 'Нет ОВ';
+  if (spell.isHealHarm && ally) return active('undead') && !active('bleeding') ? 'Иммунитет' : null;
+  if (spell.isWeaknessVigor && blocked(ally ? 'vigor' : 'weakness')) return 'Иммунитет';
+  if (spell.removesState && !active(spell.removesState)) return 'Нет Окаменения';
+  if (spell.requiresIce && !window.Surfaces.onIce(unit)) return 'Требуется Ледяная поверхность';
+  if (spell.costsChill && !window.shortestChill(unit)) return 'Требуется Охлаждение';
+  if ((spell.isEnchantStones || ['fire-weapon', 'ghost-touch'].includes(spell.id))
+      && !window.canEnchantWeapon(unit, spell)) return 'Неподходящее оружие';
+  if (spell.id === 'feeblemind' && (active('spirit') || window.isDamageImmune(unit,'mind'))) return 'Иммунитет';
+  if (['silence-mark','second-wind'].includes(spell.id) && blocked(spell.id)) return 'Иммунитет';
+  if (!legal) return spell.id === 'backstab' ? 'Требуется удар со спины' : 'Недопустимая цель';
+
+  const effect = spell.stateId || (spell.appliesBurning && 'burning')
+    || (spell.id === 'slashing-strike' && 'bleeding');
+  const damage = spell.damageBase !== undefined || spell.damage > 0;
+  if (effect && !blocked(effect)) return null;
+  if (!damage) return effect ? 'Иммунитет' : null;
+  // Перемещение и другие дополнительные эффекты работают независимо от урона.
+  if (spell.isTonguePull || spell.isShieldBash || (spell.id === 'crushing-strike' && !window.isFrozen(unit))) return null;
+  if (window.isFrozen(unit) || window.attackParts(spell, unit, caster)
+    .every(part => window.immuneToPart(spell, unit, part))) return 'Иммунитет';
+  return null;
+};
+
+function previewHoveredUnit(center, spell, legal) {
+  const state = window.gameState, caster = state.activeEntity();
+  const unit = state.entities.find(e => e.hp > 0 && state.keyOf(e.position) === state.keyOf(center)
+    && !state.isHiddenFromPlayer(e) && !state.isHiddenFrom(e, caster));
+  if (!unit) return null;
+  const reason = window.spellTargetReason(spell, caster, unit, legal);
+  const cell = state.cells[center.y * state.SIZE + center.x];
+  if (reason) {
+    cell.classList.add('spell-invalid');
+    state.highlightedCells.push(cell);
+  }
+  const base = spell.threshold ?? spell.fearWPThreshold;
+  const required = base != null && state.isAlly(unit) !== state.isAlly(caster)
+    ? 'Требуется ОВ: ' + window.Mind.limit(caster, unit, base) : '';
+  if (window.altHeld && (reason || required)) {
+    const badge = document.createElement('span');
+    badge.className = 'effect-preview detailed-preview target-reason';
+    badge.textContent = reason || required;
+    cell.appendChild(badge);
+    state.effectBadges.push(badge);
+  }
+  return reason ? unit : null;
+}
+
 window.highlightSpellRange = function(center = null) {
   window.clearHighlight();
   const spell = window.getPreparedSpell?.() ?? window.gameState.activeEntity()?.availableSpells.find(item => item.id === window.gameState.preparedSpellId);
@@ -245,9 +314,15 @@ window.highlightSpellRange = function(center = null) {
     cell.classList.add('spell-range');
     window.gameState.rangeHighlightedCells.push(cell);
   }
-  if (center && !stepping) window.Mind?.preview(center, spell);
-  if (center && window.canTarget(center, spell)) {
-    window.gameState.spellPreviewCenter = { ...center };
+  if (!center) return;
+  window.gameState.spellPreviewCenter = { ...center };
+  const legal = window.canTarget(center, spell);
+  const caster = window.gameState.activeEntity();
+  const inReach = legal || (spell.maneuver
+    ? window.spellDistance(spell, caster.position, center) <= spell.range
+    : window.inSpellReach(center, spell));
+  const invalid = !stepping && inReach ? previewHoveredUnit(center, spell, legal) : null;
+  if (legal) {
     // Превью строится по видимым существам; настоящий каст использует полный список.
     const previewEntities = window.gameState.entities.filter(entity => !window.gameState.isHiddenFromPlayer(entity));
     const area = window.affectedCells(center, spell, window.gameState.activeEntity(), previewEntities, window.gameState.obstacles, window.gameState.terrain, window.gameState.keyOf, window.gameState.SIZE, window.gameState.HEIGHT);
@@ -259,17 +334,18 @@ window.highlightSpellRange = function(center = null) {
     window.drawSpellAreaOverlay(area, center);
     const keys = new Set(area.map(window.gameState.keyOf));
     for (const entity of previewEntities) {
-      if (keys.has(window.gameState.keyOf(entity.position))
+      if (entity !== invalid && keys.has(window.gameState.keyOf(entity.position))
         && window.isSpellPreviewTarget(entity, spell, window.gameState.activeEntity(), center)) {
         entity.svg?.classList?.add('spell-target');
       }
     }
     if (!spell.isRune) window.highlightTorchChanges?.(area, spell, window.gameState.activeEntity());
-    window.showEffectPreview(area, spell, center);
+    window.showEffectPreview(area, spell, center, invalid);
   }
+  if (window.altHeld && window.gameState.effectBadges.length) window.layoutDetailedPreviews();
 };
 
-window.showEffectPreview = function(area, spell, center = area[0]) {
+window.showEffectPreview = function(area, spell, center = area[0], invalid = null) {
   if (!window.altHeld || spell.isRune || spell.isFireWall || spell.id === 'static-charge') return;
   // Бейдж нужен только для урона; дальность и зона подсвечиваются отдельно.
   if (spell.damageBase === undefined && !(spell.damage > 0)) return;
@@ -284,7 +360,7 @@ window.showEffectPreview = function(area, spell, center = area[0]) {
   const keys = new Set(area.map(window.gameState.keyOf));
   const primary = spell.isSparks ? window.gameState.entities.find(entity => window.gameState.keyOf(entity.position) === window.gameState.keyOf(center)) : null;
   for (const entity of window.gameState.entities) {
-    if (entity.hp <= 0 || window.gameState.isHiddenFromPlayer(entity) || !keys.has(window.gameState.keyOf(entity.position))) continue;
+    if (entity === invalid || entity.hp <= 0 || window.gameState.isHiddenFromPlayer(entity) || !keys.has(window.gameState.keyOf(entity.position))) continue;
     if (spell.isTonguePull && caster && window.gameState.isAlly(entity) === window.gameState.isAlly(caster)) continue;
     if (spell.target === 'enemy' && window.gameState.isAlly(entity) === window.gameState.isAlly(caster)) continue;
     const badge = document.createElement('span');
@@ -316,7 +392,7 @@ window.showEffectPreview = function(area, spell, center = area[0]) {
     window.gameState.cells[entity.position.y * window.gameState.SIZE + entity.position.x].appendChild(badge);
     window.gameState.effectBadges.push(badge);
   }
-  if (window.altHeld) window.layoutDetailedPreviews();
+
 };
 
 window.layoutDetailedPreviews = function() {

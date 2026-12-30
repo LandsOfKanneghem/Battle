@@ -80,7 +80,7 @@ window.recalculateStateStats = function(entity) {
       resolveStateSuppression(entity);
     }
   }
-  entity.maxHP = entity.baseHP + entity.hpPerLevel * entity.level + window.getEquipmentBonus(entity,'maxHP');
+  entity.maxHP = Math.floor(entity.baseHP + entity.hpPerLevel * entity.level + window.getEquipmentBonus(entity,'maxHP'));
   const hpDelta = entity.maxHP - oldMaxHP;
   // Сохраняем полученные ранения; снятие дебаффа не оживляет погибшее существо.
   if (hpDelta !== 0 && entity.hp > 0) {
@@ -91,7 +91,7 @@ window.recalculateStateStats = function(entity) {
     return;
   }
   const oldMaxWP = entity.maxWP;
-  entity.maxWP = entity.baseWP + entity.wpPerLevel * entity.level + window.getEquipmentBonus(entity,'maxWP');
+  entity.maxWP = Math.floor(entity.baseWP + entity.wpPerLevel * entity.level + window.getEquipmentBonus(entity,'maxWP'));
   const wpDelta = entity.maxWP - oldMaxWP;
   // Сохраняем потраченный WP; долг ресурса допустим и не означает смерть.
   if (wpDelta !== 0) entity.wp += wpDelta;
@@ -126,6 +126,7 @@ function removeLatestStack(entity, stateId) {
 const mindStates = new Set(['fear', 'sleep', 'paralysis', 'silence-mark', 'silence']);
 window.blocksState = function(entity, id, casterId) {
   if (hasActiveState(entity, 'spirit') && (!casterId || casterId !== entity.id)) return true;
+  if (id === 'light' && blocksWeightlessness(entity)) return true;
   if (mindStates.has(id) && window.isDamageImmune(entity, 'mind')) return true;
   if (stateTypes.get(id)?.damageType === 'poison' && window.isDamageImmune(entity, 'poison')) return true;
   return entity.states.some(state => !state.suppressed && state.blocks?.includes(id));
@@ -157,7 +158,6 @@ window.applyState = function(entity, stateOrId, duration, casterName) {
     return false;
   }
   if (input.id === 'light') {
-    if (blocksWeightlessness(entity)) return false;
     // Поддерживаем постоянную Тяжесть, добавленную вручную без метки порядка.
     for (const state of entity.states) {
       if (state.id === 'heavy' && state.permanent && state.appliedOrder === undefined) state.appliedOrder = 0;
@@ -371,7 +371,6 @@ window.removeCasterEffects = function(casterId) {
 
 window.applySpellOnEntity = function(entity, spellOnMe) {
   if (spellOnMe.stateId && window.blocksState(entity, spellOnMe.stateId, spellOnMe.casterId)) return;
-  if (spellOnMe.stateId === 'light' && blocksWeightlessness(entity)) return;
   const hadMpBonus = (entity.mpBonuses ?? []).some(bonus => bonus.turnsLeft > 0);
   // Каждый наложенный бафф имеет собственный срок и источник.
   // Его истечение не снимает состояние: оба таймера живут независимо.
@@ -618,13 +617,8 @@ window.isDamageImmune = function(entity, type, enchantment) {
     || (type === 'fire' && hasActiveState(entity, 'fire-entity'));
 };
 
-window.damageBreakdown = function(spell, entity, attacker = null, detailed = false,
-  block = window.getBlockChance(spell, attacker, entity) === 100) {
-  // Здесь damage уже вычислен вызывающим кодом: INT и штрафы повторно не применяем.
-  if (isFrozen(entity)) return { absorbed: 0, hpDamage: 0 };
-  if (spell.damageType === 'water' && hasActiveState(entity, 'water-entity') && !spell.pairedDamageType && !spell.bonusDamage?.length && !window.weaponFireBonus(spell, attacker)) {
-    return { absorbed: 0, hpDamage: 0 }; // Иммунитет сохраняет и HP, и ES.
-  }
+// Preview and combat share damage types, including temporary weapon enchantments.
+window.attackParts = function(spell, entity, attacker) {
   const enchantment = window.getStoneEnchantment(spell, attacker);
   const hasModifier = spell.projectileType === 'sling-stone' && (attacker?.appliedEffects ?? [])
     .some(effect => effect.isEnchantStones && effect.duration > 0 && !effect.suppressed);
@@ -640,12 +634,27 @@ window.damageBreakdown = function(spell, entity, attacker = null, detailed = fal
   const ghostTouch = spell.abilityType === 'weapon-strike' && (spell.fromEquipment || spell.requiresWeapon)
     && !spell.isShieldBash && attacker?.Equipment?.rightHand?.attack
     && attacker.appliedEffects.some(effect => effect.id === 'ghost-touch' && effect.duration > 0 && !effect.suppressed);
+  if (ghostTouch) for (const part of parts) part.enchantment = 'spirit';
+  return parts;
+};
+
+window.immuneToPart = (spell, entity, part) =>
+  (spell.abilityType === 'weapon-strike' && part.damageType === 'physical' && hasActiveState(entity, 'amorphous'))
+  || window.isDamageImmune(entity, part.damageType, part.enchantment ?? spell.enchantment);
+
+window.damageBreakdown = function(spell, entity, attacker = null, detailed = false,
+  block = window.getBlockChance(spell, attacker, entity) === 100) {
+  // Здесь damage уже вычислен вызывающим кодом: INT и штрафы повторно не применяем.
+  if (isFrozen(entity)) return { absorbed: 0, hpDamage: 0 };
+  if (spell.damageType === 'water' && hasActiveState(entity, 'water-entity') && !spell.pairedDamageType && !spell.bonusDamage?.length && !window.weaponFireBonus(spell, attacker)) {
+    return { absorbed: 0, hpDamage: 0 }; // Иммунитет сохраняет и HP, и ES.
+  }
+  const parts = window.attackParts(spell, entity, attacker);
   const contributions = [];
-  const ignoresWeaponDamage = spell.abilityType === 'weapon-strike' && hasActiveState(entity, 'amorphous');
   const defense = physicalDefense(spell, entity, attacker, block);
   let remainingES = getCurrentES(entity), absorbed = 0, hpDamage = 0, wpDamage = 0;
   for (const part of parts) {
-    const immune = (ignoresWeaponDamage && part.damageType === 'physical') || window.isDamageImmune(entity, part.damageType, ghostTouch ? 'spirit' : spell.enchantment);
+    const immune = window.immuneToPart(spell, entity, part);
     const { armor, blockReduction } = !immune && part.damageType === 'physical'
       ? defense.absorb(Math.max(0, part.damage)) : { armor: 0, blockReduction: 0 };
     const damageAfterBlock = part.damage - blockReduction;

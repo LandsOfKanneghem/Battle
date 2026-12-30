@@ -7,7 +7,7 @@
       gaze: name === 'up' ? [26] : Array.from({ length: 12 }, (_, i) => (name === 'down' ? 52 : 40) + i) }]));
   const gaze = {
     id: 'terrifying-gaze', name: 'Ужасающий взгляд', abilityType: 'spell', magicSchool: 'dark', isShot: false,
-    description: 'Отнимает у вражеской цели Очки Воли и, если после урона её Воля достаточно подавлена, накладывает Страх на 1 ход.',
+    description: 'Отнимает у вражеской цели Очки Воли и, если после урона её Воля достаточно подавлена, накладывает Страх на 1 ход. Эффективность заклинания зависит от разницы CHA заклинателя и цели.',
     damageBase: 8, damagePerCha: 1, damageType: 'will', noCrit: true,
     fearWPThreshold: SPELL_SCHOOLS.mind.find(s => s.control === 'fear').threshold, durationBase: 1, durationPerInt: 0,
     apCost: 3, maxUsesPerTurn: 1, maxCooldown: 0,

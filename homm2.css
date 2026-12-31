@@ -231,7 +231,7 @@ button { -webkit-tap-highlight-color: transparent; }
 .spell-slot, .equipment-slot {
   padding: 1px;
   border-color: transparent;
-  background: #a64330 url('assets/homm2/ui/slot.png') center / 100% 100% no-repeat border-box;
+  background: #510808 url('assets/homm2/ui/slot.png?v=2') center / 100% 100% no-repeat border-box;
   image-rendering: pixelated;
 }
 .spell-slot.school-fire { border-color: #b85b35; }
@@ -390,7 +390,7 @@ button:focus-visible { outline: 2px solid #ffe8a0; outline-offset: 2px; }
 .equipment-slot:hover, .equipment-slot:focus-visible { border-color: #e9cf8a; }
 .equipment-art { width: var(--spell-image-size); height: var(--spell-image-size); display: grid; place-items: center; }
 .equipment-art svg, .equipment-art img { height: var(--spell-image-size); width: var(--spell-image-size); image-rendering: pixelated; object-fit: contain; }
-.equipment-outline { opacity: .82; filter: brightness(.28) drop-shadow(1px 1px #ff967a); }
+.equipment-outline { opacity: .82; filter: brightness(1.2) drop-shadow(1px 1px #280604); }
 .equipment-slot[data-slot="other1"] .equipment-outline,
 .equipment-slot[data-slot="other2"] .equipment-outline {
   width: calc(var(--spell-image-size) / 2);

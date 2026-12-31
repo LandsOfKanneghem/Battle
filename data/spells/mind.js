@@ -21,7 +21,7 @@
       cast(2, 1, 5, 'any', { willTransfer: true, damageType: 'will', damageBase: 6, fixedDamage: true, noCrit: true })),
     entry('feeblemind', 'Слабоумие', 1, 'Временно снижает интеллект врага.',
       cast(2, 3, 5, 'enemy', { durationBase: 3, effectDescription: '−3 INT', intPenalty: 3 })),
-    entry('ghost-touch', 'Призрачное касание', 1,
+    entry('ghost-touch', 'Зачарование оружия: Призрачное касание', 1,
       'Временно зачаровывает оружие союзника, позволяя наносить урон Духам. Нельзя применить на оружие, у которого уже есть зачарование.',
       cast(2, 3, 4, 'ally', { durationBase: 3, effectDescription: 'Оружие наносит урон по Духам',
         restriction: 'действует только на союзную цель, у которой в руках есть оружие без зачарования.' })),

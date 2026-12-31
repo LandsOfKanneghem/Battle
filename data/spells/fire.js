@@ -107,7 +107,7 @@ SPELL_SCHOOLS.fire = [{
   iconPath: 'assets/homm2/spells/spell-cauterize.png?v=7',
   svg: '<svg viewBox="0 0 64 64" aria-hidden="true"><image href="assets/homm2/spells/spell-cauterize.png?v=7" width="64" height="64"/></svg>'
 }, {
-  id: 'fire-weapon', name: 'Огненное оружие', abilityType: 'spell', level: 2, magicSchool: 'fire',
+  id: 'fire-weapon', name: 'Зачарование оружия: Огненное оружие', abilityType: 'spell', level: 2, magicSchool: 'fire',
   description: 'Временно зачаровывает оружие в руках союзника, давая ему дополнительный урон огнем. Нельзя применить на оружие, у которого уже есть зачарование.',
   restriction: 'действует только на союзную цель, у которой в руках есть оружие без зачарования.',
   weaponFireBase: 4, effectValuePerLvl: 0.25,

@@ -620,8 +620,7 @@ window.updatePanel = function() {
     return current > initial ? '#166534' : current < initial ? '#ff4d4d' : undefined;
   };
   window.renderEquipment?.(active?.tactics?.mode === 'gear' ? active : displayed);
-  const facingArrow = {up:'↑', down:'↓', right:'→', left:'←'}[displayed?.facing] ?? '';
-  document.getElementById('character-name').textContent = displayed ? `${displayed.name} ${displayed.level} ур. ${facingArrow}` : (window.turnQueue.effect(window.gameState.activeEntityId)?.name
+  document.getElementById('character-name').textContent = displayed ? `${displayed.name} ${displayed.level} ур.` : (window.turnQueue.effect(window.gameState.activeEntityId)?.name
     ?? window.GelatinousCube?.bound.get(window.gameState.activeEntityId)?.name ?? '—');
   // Максимумы сравниваем со стартовыми; текущие AP/MP сохраняют подсветку бонуса хода.
   function statLabel(label) {

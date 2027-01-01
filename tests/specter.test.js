@@ -130,7 +130,7 @@ test('Mind thresholds are absolute and inclusive, with no negative limit',()=>{
  a.attributes.cha=30; a.wp=0;
  assert.equal(ctx.Mind.limit(actor,a,8),0);
  assert(ctx.Mind.susceptible(actor,a,8));
- assert.equal(ctx.createCreature('monk',{x:0,y:0}).maxWP,22);
+ assert.equal(ctx.createCreature('monk',{x:0,y:0}).maxWP,16);
 });
 
 test('Sleep and Fear restore 15 + target CHA once on release, capped at max WP',()=>{

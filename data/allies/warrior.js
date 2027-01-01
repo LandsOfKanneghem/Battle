@@ -1,7 +1,7 @@
 // Воин: союзный герой с собственным оружейным умением.
 window.CREATURE_TEMPLATES.warrior = {
   name: 'Воин', type: 'warrior', partyOrder: 3,
-  level: 1, baseHP: 20, hpPerLevel: 4.5, baseWP: 10, wpPerLevel: 3,
+  level: 1, baseHP: 20, hpPerLevel: 4.5, baseWP: 12, wpPerLevel: 3,
   baseAP: 6, baseMP: 4, baseES: 0, baseVS: 0, baseRA: 0,
   baseCRI: 0, baseEVA: 0, baseGuaranteedEvasions: 0, baseSFC: 0, baseBLO: 0, baseGuaranteedBlocks: 0, baseINI: 0,
   baseAC: 0, basePhysical: 0, baseFire: 0, baseWater: 0, baseAir: 0,

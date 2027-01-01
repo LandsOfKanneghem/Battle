@@ -2,7 +2,7 @@
 window.CREATURE_TEMPLATES['monk'] = {
   name: 'Монах', type: 'monk',
   partyOrder: 2,
-  level: 1, baseHP: 12, hpPerLevel: 3, baseWP: 18, wpPerLevel: 4.5, 
+  level: 1, baseHP: 12, hpPerLevel: 3, baseWP: 12, wpPerLevel: 4,
   baseAP: 6, baseMP: 4, baseES: 0, baseVS: 0, baseRA: 0,
   baseCRI: 0, baseEVA: 0, baseGuaranteedEvasions: 0, baseSFC: 0, baseBLO: 0, baseGuaranteedBlocks: 0, baseINI: 0,
   baseAC: 0, basePhysical: 0, baseFire: 0, baseWater: 0, baseAir: 0,

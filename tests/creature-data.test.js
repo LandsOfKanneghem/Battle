@@ -155,7 +155,7 @@ test('warrior is the third allied hero with separate body armor and shield and a
   assert.equal(warrior.id, 'warrior'); assert(ctx.gameState.isAlly(warrior));
   assert.equal(warrior.ai, undefined); assert.equal(warrior.partyOrder, 3);
   assert.equal(warrior.baseHP, 16); assert.equal(warrior.hpPerLevel, 8); assert.equal(warrior.maxHP, 40);
-  assert.equal(warrior.baseWP, 10); assert.equal(warrior.wpPerLevel, 4); assert.equal(warrior.maxWP, 14);
+  assert.equal(warrior.baseWP, 12); assert.equal(warrior.wpPerLevel, 3); assert.equal(warrior.maxWP, 15);
   assert.equal(warrior.maxAP, 6); assert.equal(warrior.maxMP, 4);
   assert.equal(JSON.stringify(warrior.attributes), JSON.stringify({vit:2,str:2,att:2,int:0,wis:1,cha:0,luc:1}));
   assert.equal(ctx.getEffectiveStat(warrior, 'ac'), 5);

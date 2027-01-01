@@ -47,8 +47,8 @@ test('will damage retains common ES absorption and supports mixed HP/WP damage p
  ctx.applyDamage({damage:3,damageType:'dark',bonusDamage:[{damage:2,damageType:'will'}]},a,actor);
  assert.equal(a.hp,97);assert.equal(a.wp,43);
 });
-test('gaze checks WP after damage: 14 is safe, 13 triggers Fear; no dodge roll',()=>{
- for(const [wp,feared] of [[23,false],[22,true],[9,true]]){
+test('gaze checks WP after damage: 18 is safe, 17 triggers Fear; no dodge roll',()=>{
+ for(const [wp,feared] of [[27,false],[26,true],[9,true]]){
   const h=setup();h.a.wp=wp;h.a.eva=100;h.a.guaranteedEvasions=100;h.ctx.Math.random=()=>.999;
   h.effect(h.a);assert.equal(h.a.hp,100);assert.equal(h.a.wp,Math.max(0,wp-9));assert.equal(h.ctx.isFeared(h.a),feared);
  }
@@ -61,7 +61,7 @@ test('gaze cannot harm an ally, requires LOS and uses immutable 1..5 range',()=>
  h.state.obstacles.set('7,5','crate');assert(!can());
 });
 test('Fear survives the source turn, skips exactly the target next turn, and grants no damage immunity',()=>{
- const h=setup();h.a.wp=22;h.effect(h.a);h.ctx.tickCasterEffects(h.actor.id);assert(h.ctx.isFeared(h.a));
+ const h=setup();h.a.wp=26;h.effect(h.a);h.ctx.tickCasterEffects(h.actor.id);assert(h.ctx.isFeared(h.a));
  h.ctx.applyDamage({damage:3,damageType:'physical'},h.a,h.actor);assert.equal(h.a.hp,97);
  h.a.ai=null;h.ctx.turnQueue={activate:()=>h.a};let skipped=0;h.ctx.endTurn=()=>skipped++;
  h.ctx.beginTurn();assert(h.state.isSkippingTurn);assert(!h.ctx.activeMover());h.flush();assert.equal(skipped,1);assert(!h.ctx.isFeared(h.a));
@@ -75,7 +75,7 @@ test('AI chooses a kill within two strikes before fearing another target',()=>{
  h.turn();assert.deepEqual(h.casts,[['spectral-strike',h.a.id],['spectral-strike',h.a.id]]);assert.equal(h.a.hp,0);
 });
 test('AI chooses Fear before nonlethal HP damage',()=>{
- const h=setup();h.hide();h.a.wp=22;h.b.hp=80;h.turn();
+ const h=setup();h.hide();h.a.wp=26;h.b.hp=80;h.turn();
  assert.deepEqual(h.casts[0],['terrifying-gaze',h.a.id]);assert(h.ctx.isFeared(h.a));assert.deepEqual(h.casts[1],['spectral-strike',h.b.id]);
 });
 test('fallback gazes at lowest WP then damages lowest HP',()=>{
@@ -116,7 +116,7 @@ test('Mind thresholds are absolute and inclusive, with no negative limit',()=>{
  const {ctx,actor,a}=setup();
  actor.attributes.cha=9; a.attributes.cha=3;
  const spells=vm.runInContext('SPELL_SCHOOLS.mind',ctx);
- for(const [id,base] of Object.entries({'mind-sleep':8,'mind-fear':12,suggestion:15,phantom:20})){
+ for(const [id,base] of Object.entries({'mind-sleep':4,'mind-fear':16,suggestion:30,phantom:16})){
   const spell=spells.find(s=>s.id===id);
   assert.equal(spell.threshold,base);
   a.wp=base+6;
@@ -125,7 +125,7 @@ test('Mind thresholds are absolute and inclusive, with no negative limit',()=>{
   assert(!ctx.Mind.susceptible(actor,a,base));
   assert.equal(ctx.Mind.controlReason(actor,a,base),'Требуется ОВ: '+(base+6));
  }
- assert.equal(ctx.getSpellDamage(spells.find(s=>s.id==='will-pulse'),actor),6);
+ assert.equal(ctx.getSpellDamage(spells.find(s=>s.id==='will-pulse'),actor),4);
  assert.equal(ctx.getSpellDamage(spells.find(s=>s.id==='will-surge'),actor),12);
  a.attributes.cha=30; a.wp=0;
  assert.equal(ctx.Mind.limit(actor,a,8),0);
@@ -160,4 +160,18 @@ test('Target feedback distinguishes wrong side and immunity from numeric resista
  assert.equal(ctx.spellTargetReason(attack,actor,a,true),'Иммунитет');
  assert.equal(ctx.spellTargetReason({...attack,pairedDamageType:'water'},actor,a,true),null);
  assert.equal(ctx.spellTargetReason({...attack,stateId:'chill'},actor,a,true),null);
+});
+
+test('Mind rank changes cost, cooldown, duration and will transfer without mutating apprentice values',()=>{
+ const {ctx}=setup();
+ const spells=vm.runInContext('SPELL_SCHOOLS.mind',ctx);
+ for(const [id,key,base,expert] of [
+  ['mind-sleep','apCost',4,3],['will-pulse','damageBase',4,6],
+  ['feeblemind','maxCooldown',3,2],['ghost-touch','durationBase',2,3],['suggestion','maxCooldown',2,1]
+ ]){
+  const spell=spells.find(s=>s.id===id);
+  const rank=n=>ctx.getSpellDefinitionForCaster(spell,{type:'wizard',skills:['mind-magic-'+n]});
+  assert.equal(rank(2)[key],expert);
+  assert.equal(rank(1)[key],base);
+ }
 });
